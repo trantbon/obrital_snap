@@ -209,7 +209,7 @@
     .subtitle {
       color: #94a3b8;
       font-size: 0.92rem;
-      max-width: 380px;
+      max-width: 410px;
       line-height: 1.5;
       margin-bottom: 1.5rem;
     }
@@ -373,10 +373,10 @@
       </div>
     </div>
 
-    <!-- In-Game Score HUD -->
+    <!-- In-Game Score & Active Powerups Overlay -->
     <div class="play-overlay" id="play-hud" style="display:none;">
       <div class="score-big" id="score-display">0</div>
-      <div class="combo-text" id="combo-display"></div>
+      <div class="combo-text" id="combo-display">Aim the dotted line at the next ring!</div>
     </div>
 
     <!-- Game Canvas -->
@@ -392,7 +392,7 @@
     <!-- HOME SCREEN -->
     <div class="screen-overlay active" id="home-screen">
       <div class="game-title">ORBIT SNAP 🪐</div>
-      <p class="subtitle">Tap, click, or press <strong>Space</strong> to snap onto the glowing target ring. Hit the gold zone for bonus coins!</p>
+      <p class="subtitle">Orbit around each planet and tap, click, or press <strong>Space</strong> to launch across space into the next ring!</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Best Score</span>
@@ -409,8 +409,8 @@
 
     <!-- GAME OVER SCREEN -->
     <div class="screen-overlay" id="gameover-screen">
-      <div class="game-title" style="font-size:2.1rem;">ORBIT MISSED 💥</div>
-      <p class="subtitle" id="gameover-reason">You snapped outside the target ring!</p>
+      <div class="game-title" style="font-size:2.1rem;">DRIFTED INTO SPACE 💥</div>
+      <p class="subtitle" id="gameover-reason">You missed the next planet's gravity ring!</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Score</span>
@@ -480,8 +480,8 @@
     ];
 
     const powerupsCatalog = [
-      { id: "shield", name: "🛡️ Orbit Shield", desc: "Auto-saves you from 1 missed snap.", price: 20 },
-      { id: "slow", name: "⏳ Chrono Slow", desc: "Slows orbit speed by 40% for 10 seconds.", price: 25 },
+      { id: "shield", name: "🛡️ Orbit Shield", desc: "Auto-warps you into the target ring if you fly off-screen.", price: 20 },
+      { id: "slow", name: "⏳ Chrono Slow", desc: "Slows orbit rotation by 45% for 10 seconds.", price: 25 },
       { id: "double", name: "⚡ 2x Coin Magnet", desc: "Doubles coins earned on your next run.", price: 40 }
     ];
 
@@ -510,7 +510,15 @@
       gain.connect(audioCtx.destination);
       const now = audioCtx.currentTime;
 
-      if (type === "snap") {
+      if (type === "launch") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.1);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (type === "snap") {
         osc.type = "sine";
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(840, now + 0.08);
@@ -550,35 +558,47 @@
       e.target.textContent = soundEnabled ? "🔊" : "🔇";
     });
 
-    // Game State & Zoomed-Out Scale Variables
-    let gameState = "HOME";
+    // Multi-Ring Orbit Hopping Physics
+    let gameState = "HOME"; // HOME, PLAYING, GAMEOVER, SHOP
+    let orbMode = "ORBITING"; // ORBITING or FLYING
     let score = 0;
     let runCoins = 0;
     let combo = 0;
-    let angle = 0;
-    let orbitRadius = 115;
-    let targetRadius = 85;
-    let targetThickness = 15;
-    let speed = 2.2;
-    let direction = 1;
     let slowTimer = 0;
     let doubleActiveThisRun = false;
+
+    let rings = []; // Array of planet nodes in world space
+    let currentRingIndex = 0;
+    let angle = 0;
+    let orbitDir = 1;
+    let orbitSpeed = 2.6;
+
+    let orbX = 0;
+    let orbY = 0;
+    let orbVx = 0;
+    let orbVy = 0;
+
+    let camX = 0;
+    let camY = 0;
+
     let trail = [];
     let particles = [];
     let stars = [];
-    let pulseEffect = 0;
 
     let viewW = 0;
     let viewH = 0;
 
+    const planetColors = ["#38bdf8", "#a855f7", "#f43f5e", "#10b981", "#f59e0b", "#6366f1"];
+
     function initStars() {
       stars = [];
-      for (let i = 0; i < 65; i++) {
+      for (let i = 0; i < 75; i++) {
         stars.push({
           x: Math.random() * viewW,
           y: Math.random() * viewH,
           r: 0.6 + Math.random() * 1.4,
-          alpha: 0.25 + Math.random() * 0.65
+          alpha: 0.25 + Math.random() * 0.65,
+          parallax: 0.15 + Math.random() * 0.35
         });
       }
     }
@@ -594,6 +614,51 @@
     }
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
+
+    function spawnNextRing() {
+      const prev = rings[rings.length - 1];
+      const stepDist = 220 + Math.random() * 75;
+      // Keep progression generally moving upward-right or gently winding
+      const dirAngle = -Math.PI * 0.22 + (Math.random() - 0.5) * 0.75;
+      const difficultyShrink = Math.min(22, score * 0.7);
+      const captureRadius = Math.max(46, 68 - difficultyShrink);
+
+      rings.push({
+        x: prev.x + Math.cos(dirAngle) * stepDist,
+        y: prev.y + Math.sin(dirAngle) * stepDist,
+        coreRadius: 15,
+        orbitRadius: captureRadius,
+        color: planetColors[rings.length % planetColors.length],
+        pulse: 0
+      });
+    }
+
+    function resetWorld() {
+      rings = [
+        {
+          x: 0,
+          y: 0,
+          coreRadius: 15,
+          orbitRadius: 68,
+          color: "#38bdf8",
+          pulse: 0
+        }
+      ];
+      for (let i = 0; i < 4; i++) {
+        spawnNextRing();
+      }
+      currentRingIndex = 0;
+      orbMode = "ORBITING";
+      angle = -Math.PI / 2;
+      orbitDir = 1;
+      orbitSpeed = 2.6;
+      orbX = rings[0].x + Math.cos(angle) * rings[0].orbitRadius;
+      orbY = rings[0].y + Math.sin(angle) * rings[0].orbitRadius;
+      camX = (rings[0].x + rings[1].x) / 2;
+      camY = (rings[0].y + rings[1].y) / 2;
+      trail = [];
+      particles = [];
+    }
 
     function showScreen(screenName) {
       homeScreen.classList.remove("active");
@@ -623,15 +688,7 @@
       score = 0;
       runCoins = 0;
       combo = 0;
-      angle = 0;
-      orbitRadius = 115;
-      targetRadius = 85;
-      targetThickness = 15;
-      speed = 2.2;
-      direction = 1;
       slowTimer = 0;
-      trail = [];
-      particles = [];
 
       if (inventory.double > 0) {
         inventory.double--;
@@ -644,14 +701,18 @@
         doubleBadgeEl.style.color = "#7dd3fc";
       }
 
+      resetWorld();
       saveData();
       updateInGameHUD();
+      comboDisplay.textContent = "Aim the dotted line at the next ring!";
       showScreen("PLAYING");
     }
 
     function updateInGameHUD() {
       scoreDisplay.textContent = score;
-      comboDisplay.textContent = combo > 1 ? `🔥 ${combo}x Streak!` : "";
+      if (score > 0) {
+        comboDisplay.textContent = combo > 1 ? `🔥 ${combo}x Streak!` : "";
+      }
       useSlowBtn.disabled = inventory.slow <= 0 || slowTimer > 0;
       slowCountEl.textContent = inventory.slow;
       shieldCountEl.textContent = inventory.shield;
@@ -672,67 +733,23 @@
       }
     }
 
-    function handleSnap() {
-      if (gameState !== "PLAYING") return;
+    function launchOrb() {
+      if (gameState !== "PLAYING" || orbMode !== "ORBITING") return;
 
-      const cx = viewW / 2;
-      const cy = viewH / 2 + 12;
-      const orbX = cx + Math.cos(angle) * orbitRadius;
-      const orbY = cy + Math.sin(angle) * orbitRadius;
-
-      const diff = Math.abs(orbitRadius - targetRadius);
-
-      if (diff <= targetThickness) {
-        const isPerfect = diff <= 5;
-        combo++;
-        const pointsGained = isPerfect ? 2 : 1;
-        score += pointsGained;
-
-        let coinGain = isPerfect ? 2 : (score % 2 === 0 ? 1 : 0);
-        if (doubleActiveThisRun) coinGain *= 2;
-        runCoins += coinGain;
-        coins += coinGain;
-
-        playSound(isPerfect ? "perfect" : "snap");
-        pulseEffect = 1;
-        spawnParticles(orbX, orbY, isPerfect ? "#fde047" : "#38bdf8", isPerfect ? 18 : 10);
-
-        direction *= -1;
-        speed = Math.min(5.2, 2.2 + score * 0.06);
-        const maxSafeR = Math.min(viewW, viewH) * 0.34;
-        targetRadius = 50 + Math.random() * Math.max(60, maxSafeR - 55);
-        targetThickness = Math.max(10, 15 - score * 0.1);
-        orbitRadius = targetRadius + (Math.random() > 0.5 ? 42 : -36);
-        orbitRadius = Math.max(30, Math.min(maxSafeR + 20, orbitRadius));
-
-        saveData();
-        updateInGameHUD();
-      } else {
-        if (inventory.shield > 0) {
-          inventory.shield--;
-          playSound("shield");
-          spawnParticles(orbX, orbY, "#38bdf8", 20);
-          orbitRadius = targetRadius;
-          saveData();
-          updateInGameHUD();
-          comboDisplay.textContent = "🛡️ SHIELD SAVED YOU!";
-        } else {
-          playSound("gameover");
-          spawnParticles(orbX, orbY, "#ef4444", 24);
-          if (score > bestScore) bestScore = score;
-          saveData();
-          finalScoreEl.textContent = score;
-          earnedCoinsEl.textContent = `+${runCoins} 🪙`;
-          showScreen("GAMEOVER");
-        }
-      }
+      // Tangent direction of current circular orbit
+      const tangentAngle = angle + (orbitDir * Math.PI) / 2;
+      const launchSpeed = 560; // pixels per second across space
+      orbVx = Math.cos(tangentAngle) * launchSpeed;
+      orbVy = Math.sin(tangentAngle) * launchSpeed;
+      orbMode = "FLYING";
+      playSound("launch");
     }
 
-    canvas.addEventListener("pointerdown", handleSnap);
+    canvas.addEventListener("pointerdown", launchOrb);
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space" && gameState === "PLAYING") {
         e.preventDefault();
-        handleSnap();
+        launchOrb();
       } else if (e.code === "KeyE" && gameState === "PLAYING") {
         activateSlowMo();
       }
@@ -837,31 +854,29 @@
       });
     }
 
+    resetWorld();
+
     let lastTime = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
       ctx.clearRect(0, 0, viewW, viewH);
-      const cx = viewW / 2;
-      const cy = viewH / 2 + 12;
 
-      // Draw Starfield & Outer Reference Rings (gives zoomed-out sense of scale)
+      // Draw Parallax Starfield
       for (const s of stars) {
+        const sx = ((s.x - camX * s.parallax) % viewW + viewW) % viewW;
+        const sy = ((s.y - camY * s.parallax) % viewH + viewH) % viewH;
         ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
-      ctx.lineWidth = 1;
-      for (const r of [140, 200, 260]) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      const currentRing = rings[currentRingIndex];
+      const nextRing = rings[currentRingIndex + 1];
 
+      // Update Physics
       if (gameState === "PLAYING") {
         if (slowTimer > 0) {
           slowTimer -= dt;
@@ -870,39 +885,156 @@
             updateInGameHUD();
           }
         }
-        const effectiveSpeed = slowTimer > 0 ? speed * 0.55 : speed;
-        angle += effectiveSpeed * direction * dt;
-        orbitRadius += Math.sin(now * 0.004) * 24 * dt;
+
+        if (orbMode === "ORBITING") {
+          const effectiveSpeed = slowTimer > 0 ? orbitSpeed * 0.55 : orbitSpeed;
+          angle += effectiveSpeed * orbitDir * dt;
+          orbX = currentRing.x + Math.cos(angle) * currentRing.orbitRadius;
+          orbY = currentRing.y + Math.sin(angle) * currentRing.orbitRadius;
+        } else if (orbMode === "FLYING") {
+          orbX += orbVx * dt;
+          orbY += orbVy * dt;
+
+          // Check if orb entered the next ring's gravity capture zone!
+          const dx = orbX - nextRing.x;
+          const dy = orbY - nextRing.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist <= nextRing.orbitRadius + 10) {
+            // Captured by next planet!
+            const isPerfect = dist <= nextRing.orbitRadius * 0.55;
+            currentRingIndex++;
+            orbMode = "ORBITING";
+            angle = Math.atan2(orbY - nextRing.y, orbX - nextRing.x);
+            orbitDir *= -1;
+            orbitSpeed = Math.min(4.8, 2.6 + score * 0.07);
+            nextRing.pulse = 1;
+
+            combo++;
+            score += isPerfect ? 2 : 1;
+
+            let coinGain = isPerfect ? 2 : 1;
+            if (doubleActiveThisRun) coinGain *= 2;
+            runCoins += coinGain;
+            coins += coinGain;
+
+            playSound(isPerfect ? "perfect" : "snap");
+            spawnParticles(orbX, orbY, isPerfect ? "#fde047" : nextRing.color, isPerfect ? 20 : 12);
+
+            spawnNextRing();
+            saveData();
+            updateInGameHUD();
+            if (isPerfect) {
+              comboDisplay.textContent = `✨ BULLSEYE! +${coinGain} 🪙`;
+            }
+          } else {
+            // Check if orb flew completely out of bounds
+            const distFromNext = Math.hypot(orbX - nextRing.x, orbY - nextRing.y);
+            if (distFromNext > 560) {
+              if (inventory.shield > 0) {
+                // Shield rescues you onto the next ring!
+                inventory.shield--;
+                currentRingIndex++;
+                orbMode = "ORBITING";
+                angle = -Math.PI / 2;
+                orbX = nextRing.x + Math.cos(angle) * nextRing.orbitRadius;
+                orbY = nextRing.y + Math.sin(angle) * nextRing.orbitRadius;
+                nextRing.pulse = 1;
+                playSound("shield");
+                spawnParticles(orbX, orbY, "#38bdf8", 22);
+                spawnNextRing();
+                saveData();
+                updateInGameHUD();
+                comboDisplay.textContent = "🛡️ SHIELD WARPED YOU IN!";
+              } else {
+                playSound("gameover");
+                if (score > bestScore) bestScore = score;
+                saveData();
+                finalScoreEl.textContent = score;
+                earnedCoinsEl.textContent = `+${runCoins} 🪙`;
+                showScreen("GAMEOVER");
+              }
+            }
+          }
+        }
       } else {
-        angle += 1.1 * dt;
+        // Gentle idle orbit on Home / Shop screens
+        angle += 1.4 * dt;
+        orbX = currentRing.x + Math.cos(angle) * currentRing.orbitRadius;
+        orbY = currentRing.y + Math.sin(angle) * currentRing.orbitRadius;
       }
 
-      if (pulseEffect > 0) pulseEffect = Math.max(0, pulseEffect - dt * 3);
+      // Smoothly pan camera to frame both the active planet and the next target planet
+      const focusX = (rings[currentRingIndex].x + rings[currentRingIndex + 1].x) / 2;
+      const focusY = (rings[currentRingIndex].y + rings[currentRingIndex + 1].y) / 2;
+      camX += (focusX - camX) * Math.min(1, dt * 5);
+      camY += (focusY - camY) * Math.min(1, dt * 5);
 
-      // Draw Target Ring
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, targetRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = pulseEffect > 0 ? `rgba(253, 224, 71, ${0.35 + pulseEffect * 0.55})` : "rgba(56, 189, 248, 0.22)";
-      ctx.lineWidth = targetThickness * 2;
-      ctx.stroke();
+      ctx.translate(viewW / 2 - camX, viewH / 2 - camY);
 
-      // Perfect inner line
-      ctx.beginPath();
-      ctx.arc(cx, cy, targetRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
+      // Draw connecting guide line between active planet and next target planet
+      if (rings[currentRingIndex + 1]) {
+        ctx.beginPath();
+        ctx.setLineDash([6, 8]);
+        ctx.moveTo(rings[currentRingIndex].x, rings[currentRingIndex].y);
+        ctx.lineTo(rings[currentRingIndex + 1].x, rings[currentRingIndex + 1].y);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
-      // Draw Center Planet Core (smaller, sharper scale)
-      const coreGrad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 16);
-      coreGrad.addColorStop(0, "#38bdf8");
-      coreGrad.addColorStop(1, "#1e1b4b");
-      ctx.beginPath();
-      ctx.arc(cx, cy, 16 + pulseEffect * 4, 0, Math.PI * 2);
-      ctx.fillStyle = coreGrad;
-      ctx.fill();
+      // Draw all visible Planet Rings
+      for (let i = Math.max(0, currentRingIndex - 1); i < rings.length; i++) {
+        const r = rings[i];
+        if (r.pulse > 0) r.pulse = Math.max(0, r.pulse - dt * 3);
+
+        const isNextTarget = i === currentRingIndex + 1;
+        const isCurrent = i === currentRingIndex;
+
+        // Outer gravity ring
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.orbitRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = isNextTarget
+          ? "rgba(253, 224, 71, 0.65)"
+          : isCurrent
+          ? "rgba(56, 189, 248, 0.45)"
+          : "rgba(148, 163, 184, 0.2)";
+        ctx.lineWidth = isNextTarget ? 3 : 2;
+        ctx.stroke();
+
+        // Subtle gravity field fill for next target
+        if (isNextTarget) {
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.orbitRadius, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(253, 224, 71, 0.06)";
+          ctx.fill();
+        }
+
+        // Planet core
+        const grad = ctx.createRadialGradient(r.x - 4, r.y - 4, 2, r.x, r.y, r.coreRadius);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.35, r.color);
+        grad.addColorStop(1, "#0f172a");
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.coreRadius + r.pulse * 5, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      // Draw Dotted Launch Trajectory Sightline when orbiting
+      if (gameState === "PLAYING" && orbMode === "ORBITING") {
+        const tangentAngle = angle + (orbitDir * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.setLineDash([5, 6]);
+        ctx.moveTo(orbX, orbY);
+        ctx.lineTo(orbX + Math.cos(tangentAngle) * 140, orbY + Math.sin(tangentAngle) * 140);
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       // Determine Skin Colors
       const activeSkin = skinsCatalog.find((s) => s.id === equippedSkin) || skinsCatalog[0];
@@ -910,10 +1042,7 @@
       const orbColor = activeSkin.color === "rainbow" ? `hsl(${hue}, 90%, 60%)` : activeSkin.color;
       const trailColor = activeSkin.trail === "rainbow" ? `hsla(${hue}, 90%, 60%, 0.4)` : activeSkin.trail;
 
-      // Orb Position & Trail
-      const orbX = cx + Math.cos(angle) * orbitRadius;
-      const orbY = cy + Math.sin(angle) * orbitRadius;
-
+      // Orb Trail
       trail.push({ x: orbX, y: orbY });
       if (trail.length > 16) trail.shift();
 
@@ -925,16 +1054,16 @@
         ctx.fill();
       }
 
-      // Draw Player Orb
+      // Player Orb
       ctx.beginPath();
-      ctx.arc(orbX, orbY, 7.5, 0, Math.PI * 2);
+      ctx.arc(orbX, orbY, 8, 0, Math.PI * 2);
       ctx.fillStyle = orbColor;
       ctx.shadowBlur = 14;
       ctx.shadowColor = orbColor;
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Draw Particles
+      // Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
@@ -952,6 +1081,7 @@
         ctx.globalAlpha = 1;
       }
 
+      ctx.restore();
       requestAnimationFrame(loop);
     }
 
