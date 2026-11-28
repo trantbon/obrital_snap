@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Orbit Snap 🪐 | Arcade & Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 65%, #03050a 100%);
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      height: 100vh;
+      max-height: 860px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 560px) {
+      .game-shell {
+        height: 92vh;
+        border-radius: 28px;
+      }
+    }
+
+    /* Top HUD Bar */
+    .top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      gap: 0.5rem;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .hud-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.45rem 0.8rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: #fb923c;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .shop-trigger {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+
+    .coin-badge {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 0.42rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    /* Canvas */
+    canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* In-Game Score & Active Powerups Overlay */
+    .play-overlay {
+      position: absolute;
+      top: 74px;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .score-big {
+      font-size: 3.4rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .combo-text {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fbbf24;
+      min-height: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .powerup-dock {
+      position: absolute;
+      bottom: 24px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      z-index: 15;
+      padding: 0 1rem;
+    }
+
+    .active-item-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 0.55rem 0.95rem;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .active-item-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      border-color: #38bdf8;
+    }
+
+    .active-item-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* Screens (Home, Game Over, Shop) */
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      top: 62px;
+      background: rgba(9, 13, 22, 0.86);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.75rem;
+      text-align: center;
+      z-index: 30;
+    }
+
+    .screen-overlay.active {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .game-title {
+      font-size: 2.6rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #38bdf8, #fb923c, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.92rem;
+      max-width: 340px;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 0.8rem 1.25rem;
+      border-radius: 16px;
+      min-width: 120px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-box strong {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .big-play-btn {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 1rem 2.6rem;
+      border-radius: 18px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s ease;
+      margin-bottom: 0.85rem;
+    }
+
+    .big-play-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .secondary-link {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      padding: 0.6rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* Shop Layout */
+    .shop-screen {
+      justify-content: flex-start;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .shop-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .shop-header h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .section-label {
+      width: 100%;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin: 0.75rem 0 0.5rem;
+    }
+
+    .shop-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .item-card {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .item-card h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .item-card p {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      border: none;
+      padding: 0.45rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .buy-btn.equipped {
+      background: #16a34a;
+      cursor: default;
+    }
+
+    .buy-btn.owned {
+      background: #334155;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Persistent Top Bar -->
+    <div class="top-hud">
+      <div class="hud-left">
+        <button class="hud-btn" id="home-btn">🏠 Home</button>
+        <button class="hud-btn" id="sfx-btn">🔊</button>
+      </div>
+      <div class="hud-right">
+        <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
+        <button class="hud-btn shop-trigger" id="shop-btn">🛒 Shop</button>
+      </div>
+    </div>
+
+    <!-- In-Game Score HUD -->
+    <div class="play-overlay" id="play-hud" style="display:none;">
+      <div class="score-big" id="score-display">0</div>
+      <div class="combo-text" id="combo-display"></div>
+    </div>
+
+    <!-- Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Game Power-Up Bar -->
+    <div class="powerup-dock" id="powerup-dock" style="display:none;">
+      <button class="active-item-btn" id="use-slow-btn">⏳ Slow-Mo (<span id="slow-count">0</span>)</button>
+      <div class="active-item-btn" style="cursor:default;">🛡️ Shields: <span id="shield-count">0</span></div>
+      <div class="active-item-btn" style="cursor:default;" id="double-badge">⚡ 2x Coins: Off</div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div class="screen-overlay active" id="home-screen">
+      <div class="game-title">ORBIT SNAP 🪐</div>
+      <p class="subtitle">Tap or press <strong>Space</strong> to snap onto the glowing target ring. Hit the gold zone for bonus coins!</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Best Score</span>
+          <strong id="best-score-display">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Wallet</span>
+          <strong id="home-coin-display">0 🪙</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="start-btn">▶ Play Orbit Snap</button>
+      <a href="index.html" class="secondary-link">🔥 Back to RoastBot Chat</a>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div class="screen-overlay" id="gameover-screen">
+      <div class="game-title" style="font-size:2.1rem;">ORBIT MISSED 💥</div>
+      <p class="subtitle" id="gameover-reason">You snapped outside the target ring!</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Score</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Coins Earned</span>
+          <strong id="earned-coins" style="color:#fde047;">+0 🪙</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="retry-btn">↻ Play Again</button>
+      <button class="secondary-link" id="go-shop-btn">🛒 Spend Coins in Shop</button>
+    </div>
+
+    <!-- SHOP SCREEN -->
+    <div class="screen-overlay shop-screen" id="shop-screen">
+      <div class="shop-header">
+        <h2>🛒 Orbit Armory & Skins</h2>
+        <button class="hud-btn" id="close-shop-btn">✕ Back</button>
+      </div>
+
+      <div class="section-label">⚡ Power-Ups (Stackable Inventory)</div>
+      <div class="shop-grid" id="powerups-grid"></div>
+
+      <div class="section-label">🎨 Orb Skins (Permanent Unlocks)</div>
+      <div class="shop-grid" id="skins-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    // Screens & UI
+    const homeScreen = document.getElementById("home-screen");
+    const gameoverScreen = document.getElementById("gameover-screen");
+    const shopScreen = document.getElementById("shop-screen");
+    const playHud = document.getElementById("play-hud");
+    const powerupDock = document.getElementById("powerup-dock");
+
+    const coinDisplay = document.getElementById("coin-display");
+    const homeCoinDisplay = document.getElementById("home-coin-display");
+    const bestScoreDisplay = document.getElementById("best-score-display");
+    const scoreDisplay = document.getElementById("score-display");
+    const comboDisplay = document.getElementById("combo-display");
+    const finalScoreEl = document.getElementById("final-score");
+    const earnedCoinsEl = document.getElementById("earned-coins");
+
+    const slowCountEl = document.getElementById("slow-count");
+    const shieldCountEl = document.getElementById("shield-count");
+    const doubleBadgeEl = document.getElementById("double-badge");
+    const useSlowBtn = document.getElementById("use-slow-btn");
+
+    // Shared Wallet with RoastBot (uses the same "rb_coins" key!)
+    let coins = parseInt(localStorage.getItem("rb_coins") || "25", 10);
+    let bestScore = parseInt(localStorage.getItem("os_best") || "0", 10);
+    let unlockedSkins = JSON.parse(localStorage.getItem("os_skins") || '["ember"]');
+    let equippedSkin = localStorage.getItem("os_equipped") || "ember";
+    let inventory = JSON.parse(localStorage.getItem("os_inv") || '{"shield":1,"slow":1,"double":0}');
+
+    let soundEnabled = true;
+
+    const skinsCatalog = [
+      { id: "ember", name: "🔥 Solar Ember", desc: "Classic blazing orange orb & plasma trail.", price: 0, color: "#fb923c", trail: "rgba(249, 115, 22, 0.45)" },
+      { id: "neon", name: "👾 Cyber Neon", desc: "Electric cyan core with magenta vapor trail.", price: 30, color: "#22d3ee", trail: "rgba(217, 70, 239, 0.45)" },
+      { id: "gold", name: "👑 24K Supernova", desc: "Pure gold orb for high-score flexers.", price: 60, color: "#fde047", trail: "rgba(234, 179, 8, 0.5)" },
+      { id: "prism", name: "🌈 Void Prism", desc: "Shifts through every color of the spectrum.", price: 100, color: "rainbow", trail: "rainbow" }
+    ];
+
+    const powerupsCatalog = [
+      { id: "shield", name: "🛡️ Orbit Shield", desc: "Auto-saves you from 1 missed snap.", price: 20 },
+      { id: "slow", name: "⏳ Chrono Slow", desc: "Slows orbit speed by 40% for 10 seconds.", price: 25 },
+      { id: "double", name: "⚡ 2x Coin Magnet", desc: "Doubles coins earned on your next run.", price: 40 }
+    ];
+
+    function saveData() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_best", bestScore.toString());
+      localStorage.setItem("os_skins", JSON.stringify(unlockedSkins));
+      localStorage.setItem("os_equipped", equippedSkin);
+      localStorage.setItem("os_inv", JSON.stringify(inventory));
+
+      coinDisplay.textContent = coins;
+      homeCoinDisplay.textContent = `${coins} 🪙`;
+      bestScoreDisplay.textContent = bestScore;
+      slowCountEl.textContent = inventory.slow;
+      shieldCountEl.textContent = inventory.shield;
+    }
+
+    // Web Audio Sound Effects
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === "snap") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(840, now + 0.08);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === "perfect") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(990, now + 0.07);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      } else if (type === "shield") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.2);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === "gameover") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.35);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+
+    document.getElementById("sfx-btn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    // Game State Variables
+    let gameState = "HOME"; // HOME, PLAYING, GAMEOVER, SHOP
+    let score = 0;
+    let runCoins = 0;
+    let combo = 0;
+    let angle = 0;
+    let orbitRadius = 135;
+    let targetRadius = 115;
+    let targetThickness = 22;
+    let speed = 2.4;
+    let direction = 1;
+    let slowTimer = 0;
+    let doubleActiveThisRun = false;
+    let trail = [];
+    let particles = [];
+    let pulseEffect = 0;
+
+    function resizeCanvas() {
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function showScreen(screenName) {
+      homeScreen.classList.remove("active");
+      gameoverScreen.classList.remove("active");
+      shopScreen.classList.remove("active");
+      playHud.style.display = "none";
+      powerupDock.style.display = "none";
+
+      if (screenName === "HOME") {
+        gameState = "HOME";
+        homeScreen.classList.add("active");
+      } else if (screenName === "PLAYING") {
+        gameState = "PLAYING";
+        playHud.style.display = "flex";
+        powerupDock.style.display = "flex";
+      } else if (screenName === "GAMEOVER") {
+        gameState = "GAMEOVER";
+        gameoverScreen.classList.add("active");
+      } else if (screenName === "SHOP") {
+        gameState = "SHOP";
+        renderShop();
+        shopScreen.classList.add("active");
+      }
+    }
+
+    function startNewRun() {
+      score = 0;
+      runCoins = 0;
+      combo = 0;
+      angle = 0;
+      orbitRadius = 145;
+      targetRadius = 115;
+      targetThickness = 24;
+      speed = 2.3;
+      direction = 1;
+      slowTimer = 0;
+      trail = [];
+      particles = [];
+
+      if (inventory.double > 0) {
+        inventory.double--;
+        doubleActiveThisRun = true;
+        doubleBadgeEl.textContent = "⚡ 2x Coins: ON!";
+        doubleBadgeEl.style.color = "#fde047";
+      } else {
+        doubleActiveThisRun = false;
+        doubleBadgeEl.textContent = "⚡ 2x Coins: Off";
+        doubleBadgeEl.style.color = "#7dd3fc";
+      }
+
+      saveData();
+      updateInGameHUD();
+      showScreen("PLAYING");
+    }
+
+    function updateInGameHUD() {
+      scoreDisplay.textContent = score;
+      comboDisplay.textContent = combo > 1 ? `🔥 ${combo}x Streak!` : "";
+      useSlowBtn.disabled = inventory.slow <= 0 || slowTimer > 0;
+      slowCountEl.textContent = inventory.slow;
+      shieldCountEl.textContent = inventory.shield;
+    }
+
+    function spawnParticles(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const v = 2 + Math.random() * 4;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function handleSnap() {
+      if (gameState !== "PLAYING") return;
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 20;
+      const orbX = cx + Math.cos(angle) * orbitRadius;
+      const orbY = cy + Math.sin(angle) * orbitRadius;
+
+      const diff = Math.abs(orbitRadius - targetRadius);
+
+      if (diff <= targetThickness) {
+        // Successful Snap!
+        const isPerfect = diff <= 7;
+        combo++;
+        const pointsGained = isPerfect ? 2 : 1;
+        score += pointsGained;
+
+        // Earn coins every 2 points or on Perfect hits
+        let coinGain = isPerfect ? 2 : (score % 2 === 0 ? 1 : 0);
+        if (doubleActiveThisRun) coinGain *= 2;
+        runCoins += coinGain;
+        coins += coinGain;
+
+        playSound(isPerfect ? "perfect" : "snap");
+        pulseEffect = 1;
+        spawnParticles(orbX, orbY, isPerfect ? "#fde047" : "#38bdf8", isPerfect ? 22 : 12);
+
+        // Next ring setup
+        direction *= -1;
+        speed = Math.min(5.6, 2.3 + score * 0.065);
+        targetRadius = 65 + Math.random() * 85;
+        targetThickness = Math.max(13, 24 - score * 0.15);
+        orbitRadius = targetRadius + (Math.random() > 0.5 ? 55 : -45);
+        orbitRadius = Math.max(35, Math.min(175, orbitRadius));
+
+        saveData();
+        updateInGameHUD();
+      } else {
+        // Missed Snap! Check for Shield
+        if (inventory.shield > 0) {
+          inventory.shield--;
+          playSound("shield");
+          spawnParticles(orbX, orbY, "#38bdf8", 24);
+          orbitRadius = targetRadius; // Snap safely onto ring
+          saveData();
+          updateInGameHUD();
+          comboDisplay.textContent = "🛡️ SHIELD SAVED YOU!";
+        } else {
+          // Game Over
+          playSound("gameover");
+          spawnParticles(orbX, orbY, "#ef4444", 30);
+          if (score > bestScore) bestScore = score;
+          saveData();
+          finalScoreEl.textContent = score;
+          earnedCoinsEl.textContent = `+${runCoins} 🪙`;
+          showScreen("GAMEOVER");
+        }
+      }
+    }
+
+    // Controls
+    canvas.addEventListener("pointerdown", handleSnap);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && gameState === "PLAYING") {
+        e.preventDefault();
+        handleSnap();
+      } else if (e.code === "KeyE" && gameState === "PLAYING") {
+        activateSlowMo();
+      }
+    });
+
+    function activateSlowMo() {
+      if (inventory.slow > 0 && slowTimer <= 0 && gameState === "PLAYING") {
+        inventory.slow--;
+        slowTimer = 10; // 10 seconds
+        playSound("shield");
+        saveData();
+        updateInGameHUD();
+      }
+    }
+    useSlowBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      activateSlowMo();
+    });
+
+    // Navigation Buttons
+    document.getElementById("start-btn").addEventListener("click", startNewRun);
+    document.getElementById("retry-btn").addEventListener("click", startNewRun);
+    document.getElementById("home-btn").addEventListener("click", () => showScreen("HOME"));
+    document.getElementById("shop-btn").addEventListener("click", () => showScreen("SHOP"));
+    document.getElementById("go-shop-btn").addEventListener("click", () => showScreen("SHOP"));
+    document.getElementById("close-shop-btn").addEventListener("click", () => showScreen("HOME"));
+
+    // Shop Rendering
+    function renderShop() {
+      const pGrid = document.getElementById("powerups-grid");
+      const sGrid = document.getElementById("skins-grid");
+      pGrid.innerHTML = "";
+      sGrid.innerHTML = "";
+
+      powerupsCatalog.forEach((item) => {
+        const ownedCount = inventory[item.id] || 0;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <h3>${item.name} (${ownedCount})</h3>
+            <p>${item.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn";
+        btn.textContent = `Buy (${item.price} 🪙)`;
+        btn.disabled = coins < item.price;
+        btn.addEventListener("click", () => {
+          if (coins >= item.price) {
+            coins -= item.price;
+            inventory[item.id] = (inventory[item.id] || 0) + 1;
+            playSound("perfect");
+            saveData();
+            renderShop();
+          }
+        });
+        card.appendChild(btn);
+        pGrid.appendChild(card);
+      });
+
+      skinsCatalog.forEach((skin) => {
+        const owned = unlockedSkins.includes(skin.id);
+        const equipped = equippedSkin === skin.id;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <h3>${skin.name}</h3>
+            <p>${skin.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn";
+        if (equipped) {
+          btn.textContent = "✓ Equipped";
+          btn.classList.add("equipped");
+        } else if (owned) {
+          btn.textContent = "Equip";
+          btn.classList.add("owned");
+          btn.addEventListener("click", () => {
+            equippedSkin = skin.id;
+            playSound("snap");
+            saveData();
+            renderShop();
+          });
+        } else {
+          btn.textContent = `Unlock (${skin.price} 🪙)`;
+          btn.disabled = coins < skin.price;
+          btn.addEventListener("click", () => {
+            if (coins >= skin.price) {
+              coins -= skin.price;
+              unlockedSkins.push(skin.id);
+              equippedSkin = skin.id;
+              playSound("perfect");
+              saveData();
+              renderShop();
+            }
+          });
+        }
+        card.appendChild(btn);
+        sGrid.appendChild(card);
+      });
+    }
+
+    // Main Animation Loop
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2 + 20;
+
+      // Update timers & orbit physics
+      if (gameState === "PLAYING") {
+        if (slowTimer > 0) {
+          slowTimer -= dt;
+          if (slowTimer <= 0) {
+            slowTimer = 0;
+            updateInGameHUD();
+          }
+        }
+        const effectiveSpeed = slowTimer > 0 ? speed * 0.55 : speed;
+        angle += effectiveSpeed * direction * dt;
+        // Subtle breathing radius oscillation so timing stays dynamic
+        orbitRadius += Math.sin(now * 0.004) * 28 * dt;
+      } else {
+        angle += 1.2 * dt;
+      }
+
+      if (pulseEffect > 0) pulseEffect = Math.max(0, pulseEffect - dt * 3);
+
+      // Draw Target Ring
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, targetRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = pulseEffect > 0 ? `rgba(253, 224, 71, ${0.4 + pulseEffect * 0.6})` : "rgba(56, 189, 248, 0.25)";
+      ctx.lineWidth = targetThickness * 2;
+      ctx.stroke();
+
+      // Perfect inner line
+      ctx.beginPath();
+      ctx.arc(cx, cy, targetRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Center Planet Core
+      const coreGrad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 26);
+      coreGrad.addColorStop(0, "#38bdf8");
+      coreGrad.addColorStop(1, "#1e1b4b");
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26 + pulseEffect * 5, 0, Math.PI * 2);
+      ctx.fillStyle = coreGrad;
+      ctx.fill();
+
+      // Determine Skin Colors
+      const activeSkin = skinsCatalog.find((s) => s.id === equippedSkin) || skinsCatalog[0];
+      const hue = (now * 0.15) % 360;
+      const orbColor = activeSkin.color === "rainbow" ? `hsl(${hue}, 90%, 60%)` : activeSkin.color;
+      const trailColor = activeSkin.trail === "rainbow" ? `hsla(${hue}, 90%, 60%, 0.4)` : activeSkin.trail;
+
+      // Orb Position & Trail
+      const orbX = cx + Math.cos(angle) * orbitRadius;
+      const orbY = cy + Math.sin(angle) * orbitRadius;
+
+      trail.push({ x: orbX, y: orbY });
+      if (trail.length > 16) trail.shift();
+
+      for (let i = 0; i < trail.length; i++) {
+        const ratio = i / trail.length;
+        ctx.beginPath();
+        ctx.arc(trail[i].x, trail[i].y, 11 * ratio, 0, Math.PI * 2);
+        ctx.fillStyle = trailColor;
+        ctx.fill();
+      }
+
+      // Draw Player Orb
+      ctx.beginPath();
+      ctx.arc(orbX, orbY, 12, 0, Math.PI * 2);
+      ctx.fillStyle = orbColor;
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = orbColor;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Draw Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= dt * 2;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    saveData();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
