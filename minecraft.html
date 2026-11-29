@@ -445,7 +445,7 @@
     <div id="viewport">
       <canvas id="game-canvas"></canvas>
       <div class="crosshair" id="crosshair"></div>
-      <div class="info-pill" id="info-pill">XYZ: 0, 20, 0 • Endless Biome • 60 FPS</div>
+      <div class="info-pill" id="info-pill">XYZ: 0, 14, 0 • Endless • 60 FPS</div>
       <div class="survival-bars" id="survival-bars">
         <span style="color:#f87171;" id="hp-display">❤️❤️❤️❤️❤️ 20/20</span>
         <span style="color:#fbbf24;" id="hunger-display">🍗🍗🍗🍗🍗 20/20</span>
@@ -454,7 +454,6 @@
       <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse / Arrows • Mine: Left Click / F • Place/Eat: Right Click / E • Craft: C</div>
     </div>
 
-    <!-- LOBBY OVERLAY -->
     <div class="screen-overlay active" id="lobby-screen">
       <div class="game-title">VOXEL CRAFT 🧱</div>
       <p class="subtitle">Explore an <strong>endless textured 3D world</strong> in Survival Mode! Gather wood, stone, gold & diamonds, craft planks, bricks & Golden Apples, and earn shared <strong>🪙 Coins</strong>.</p>
@@ -476,14 +475,12 @@
       <button class="secondary-link" id="lobby-craft-btn">🔨 Open Survival Crafting</button>
     </div>
 
-    <!-- GAME OVER OVERLAY -->
     <div class="screen-overlay" id="death-screen">
       <div class="game-title" style="font-size:2.2rem; background:linear-gradient(to right, #f87171, #ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">YOU DIED 💀</div>
-      <p class="subtitle">You ran out of health in the wild! Respawn at camp with full health and hunger.</p>
+      <p class="subtitle">You ran out of health in the wild! Respawn safely on solid ground with full health and hunger.</p>
       <button class="big-play-btn" id="respawn-btn">↻ Respawn</button>
     </div>
 
-    <!-- SURVIVAL CRAFTING TABLE -->
     <div class="screen-overlay scroll-screen" id="craft-screen">
       <div class="panel-header">
         <h2>🔨 Survival Crafting Table</h2>
@@ -506,7 +503,6 @@
     const hotbarEl = document.getElementById("hotbar");
     const controlsHint = document.getElementById("controls-hint");
 
-    // Shared Wallet across all Popular Games!
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
     let blocksMined = parseInt(localStorage.getItem("vc_mined") || "0", 10);
@@ -540,16 +536,9 @@
       osc.stop(now + 0.07);
     }
 
-    // Procedural 16x16 Pixel Texture Generator for Detailed Blocks!
+    // Procedural 16x16 Pixel Textures (split R, G, B channels for zero bit-unpacking overhead in loop)
     const TEX_SIZE = 16;
-    const blockTextures = {}; // id -> { top: Uint32Array(256), side: Uint32Array(256) }
-
-    function packRGB(r, g, b) {
-      r = Math.max(0, Math.min(255, Math.floor(r)));
-      g = Math.max(0, Math.min(255, Math.floor(g)));
-      b = Math.max(0, Math.min(255, Math.floor(b)));
-      return (255 << 24) | (b << 16) | (g << 8) | r;
-    }
+    const blockTextures = {};
 
     function hash2(x, y) {
       const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -558,107 +547,97 @@
 
     function buildBlockTextures() {
       const makeTex = (fn) => {
-        const arr = new Uint32Array(TEX_SIZE * TEX_SIZE);
-        for (let y = 0; y < TEX_SIZE; y++) {
-          for (let x = 0; x < TEX_SIZE; x++) {
+        const r = new Uint8Array(256);
+        const g = new Uint8Array(256);
+        const b = new Uint8Array(256);
+        for (let y = 0; y < 16; y++) {
+          for (let x = 0; x < 16; x++) {
             const n = hash2(x, y);
-            arr[y * TEX_SIZE + x] = fn(x, y, n);
+            const [cr, cg, cb] = fn(x, y, n);
+            const idx = (y << 4) | x;
+            r[idx] = Math.max(0, Math.min(255, cr));
+            g[idx] = Math.max(0, Math.min(255, cg));
+            b[idx] = Math.max(0, Math.min(255, cb));
           }
         }
-        return arr;
+        return { r, g, b };
       };
 
-      // 1: Grass
       blockTextures[1] = {
-        top: makeTex((x, y, n) => packRGB(62 + n * 35, 185 + n * 42, 68 + n * 28)),
+        top: makeTex((x, y, n) => [62 + n * 35, 185 + n * 42, 68 + n * 28]),
         side: makeTex((x, y, n) => {
-          const grassDepth = 3 + Math.floor(hash2(x, 0) * 3);
-          if (y < grassDepth) return packRGB(65 + n * 30, 185 + n * 35, 70 + n * 25);
-          return packRGB(115 + n * 28, 82 + n * 22, 50 + n * 18);
+          const grassDepth = 3 + ((x * 7) % 3);
+          if (y < grassDepth) return [65 + n * 30, 185 + n * 35, 70 + n * 25];
+          return [115 + n * 28, 82 + n * 22, 50 + n * 18];
         })
       };
 
-      // 2: Dirt
       const dirtTex = makeTex((x, y, n) => {
         const pebble = hash2(x + 9, y + 4) > 0.85 ? -22 : 0;
-        return packRGB(115 + n * 28 + pebble, 82 + n * 22 + pebble, 50 + n * 18 + pebble);
+        return [115 + n * 28 + pebble, 82 + n * 22 + pebble, 50 + n * 18 + pebble];
       });
       blockTextures[2] = { top: dirtTex, side: dirtTex };
 
-      // 3: Stone
       const stoneTex = makeTex((x, y, n) => {
         const crack = (y % 5 === 0 && (x + y) % 4 === 0) ? -24 : 0;
         const v = 122 + n * 30 + crack;
-        return packRGB(v, v + 4, v + 10);
+        return [v, v + 4, v + 10];
       });
       blockTextures[3] = { top: stoneTex, side: stoneTex };
 
-      // 4: Oak Log
       blockTextures[4] = {
         top: makeTex((x, y, n) => {
-          const dist = Math.hypot(x - 7.5, y - 7.5);
-          const ring = Math.floor(dist) % 2 === 0 ? 18 : -12;
-          return packRGB(165 + ring + n * 12, 128 + ring + n * 10, 78 + ring + n * 8);
+          const ring = (Math.floor(Math.hypot(x - 7.5, y - 7.5)) & 1) === 0 ? 18 : -12;
+          return [165 + ring + n * 12, 128 + ring + n * 10, 78 + ring + n * 8];
         }),
         side: makeTex((x, y, n) => {
           const bark = (x % 3 === 0) ? -22 : 10;
-          return packRGB(96 + bark + n * 18, 64 + bark + n * 14, 34 + bark + n * 10);
+          return [96 + bark + n * 18, 64 + bark + n * 14, 34 + bark + n * 10];
         })
       };
 
-      // 5: Leaves
       const leafTex = makeTex((x, y, n) => {
         const gap = n < 0.25 ? -35 : 15;
-        return packRGB(42 + gap + n * 22, 148 + gap + n * 35, 52 + gap + n * 20);
+        return [42 + gap + n * 22, 148 + gap + n * 35, 52 + gap + n * 20];
       });
       blockTextures[5] = { top: leafTex, side: leafTex };
 
-      // 6: Sand
-      const sandTex = makeTex((x, y, n) => packRGB(228 + n * 22, 210 + n * 20, 142 + n * 22));
+      const sandTex = makeTex((x, y, n) => [228 + n * 22, 210 + n * 20, 142 + n * 22]);
       blockTextures[6] = { top: sandTex, side: sandTex };
 
-      // 7: Planks
       const plankTex = makeTex((x, y, n) => {
-        const seam = (y % 4 === 0 || (x === 8 && Math.floor(y / 4) % 2 === 0)) ? -32 : 0;
-        return packRGB(192 + seam + n * 18, 144 + seam + n * 14, 82 + seam + n * 12);
+        const seam = (y % 4 === 0 || (x === 8 && ((y >> 2) & 1) === 0)) ? -32 : 0;
+        return [192 + seam + n * 18, 144 + seam + n * 14, 82 + seam + n * 12];
       });
       blockTextures[7] = { top: plankTex, side: plankTex };
 
-      // 8: Gold Ore
       const goldTex = makeTex((x, y, n) => {
-        const vein = hash2(x * 2, y * 2) > 0.72;
-        if (vein) return packRGB(252, 208 + n * 35, 36);
+        if (hash2(x * 2, y * 2) > 0.72) return [252, 208 + n * 35, 36];
         const v = 120 + n * 26;
-        return packRGB(v, v + 3, v + 8);
+        return [v, v + 3, v + 8];
       });
       blockTextures[8] = { top: goldTex, side: goldTex };
 
-      // 9: Diamond Ore
       const diaTex = makeTex((x, y, n) => {
-        const vein = hash2(x * 3, y * 3) > 0.74;
-        if (vein) return packRGB(56, 225 + n * 25, 252);
+        if (hash2(x * 3, y * 3) > 0.74) return [56, 225 + n * 25, 252];
         const v = 115 + n * 26;
-        return packRGB(v, v + 4, v + 10);
+        return [v, v + 4, v + 10];
       });
       blockTextures[9] = { top: diaTex, side: diaTex };
 
-      // 10: Glowstone
       const glowTex = makeTex((x, y, n) => {
         const darkFrame = (x === 0 || x === 15 || y === 0 || y === 15) ? -45 : 0;
-        return packRGB(252 + darkFrame, 232 + darkFrame + n * 20, 110 + darkFrame + n * 40);
+        return [252 + darkFrame, 232 + darkFrame + n * 20, 110 + darkFrame + n * 40];
       });
       blockTextures[10] = { top: glowTex, side: glowTex };
 
-      // 11: Bricks
       const brickTex = makeTex((x, y, n) => {
-        const mortar = (y % 4 === 0 || ((x + Math.floor(y / 4) * 4) % 8 === 0));
-        if (mortar) return packRGB(195, 195, 200);
-        return packRGB(178 + n * 28, 62 + n * 18, 52 + n * 16);
+        if (y % 4 === 0 || ((x + (y >> 2) * 4) % 8 === 0)) return [195, 195, 200];
+        return [178 + n * 28, 62 + n * 18, 52 + n * 16];
       });
       blockTextures[11] = { top: brickTex, side: brickTex };
 
-      // 12: Golden Apple (Food Item)
-      const appleTex = makeTex((x, y, n) => packRGB(250, 204, 21));
+      const appleTex = makeTex(() => [250, 204, 21]);
       blockTextures[12] = { top: appleTex, side: appleTex };
     }
     buildBlockTextures();
@@ -679,7 +658,6 @@
       12: { name: "Gold Apple", swatch: "#fbbf24", reward: 0, placeable: false, food: true }
     };
 
-    // Survival Inventory & Hotbar
     const hotbarOrder = [7, 3, 1, 4, 11, 10, 6, 12, 9];
     let inventory = {
       1: 12,
@@ -696,6 +674,7 @@
       12: 2
     };
     let selectedSlot = 0;
+    let creativeMode = false;
 
     const craftingRecipes = [
       { name: "🪵 Oak Planks (×4)", desc: "Craft 4 sturdy wooden planks from 1 Oak Log.", cost: { 4: 1 }, outId: 7, outQty: 4 },
@@ -770,10 +749,27 @@
       });
     }
 
-    // Endless Procedural Terrain Generator + Sparse Edits Map!
+    // Endless Procedural Terrain Generator + Fast Column Height Cache
     let worldSeed = Math.random() * 500;
-    const worldEdits = new Map(); // "x,y,z" -> blockId (0 = air)
-    const MAX_Y = 36;
+    const worldEdits = new Map();
+    const heightCache = new Map();
+    const MAX_Y = 34;
+
+    function getGroundHeight(x, z) {
+      const key = (x + 32768) * 65536 + (z + 32768);
+      const cached = heightCache.get(key);
+      if (cached !== undefined) return cached;
+
+      const wx = x + worldSeed;
+      const wz = z + worldSeed;
+      const h1 = Math.sin(wx * 0.085) * 3.6;
+      const h2 = Math.cos(wz * 0.085) * 3.6;
+      const h3 = Math.sin((wx + wz) * 0.045) * 2.8;
+      const groundH = Math.max(4, Math.min(22, Math.floor(11 + h1 + h2 + h3)));
+      if (heightCache.size > 20000) heightCache.clear();
+      heightCache.set(key, groundH);
+      return groundH;
+    }
 
     function hash3(x, y, z) {
       const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + worldSeed) * 43758.5453;
@@ -783,41 +779,29 @@
     function getProceduralBlock(x, y, z) {
       if (y < 0 || y >= MAX_Y) return 0;
 
-      // Smooth rolling terrain height at any endless (x, z)
-      const wx = x + worldSeed;
-      const wz = z + worldSeed;
-      const h1 = Math.sin(wx * 0.09) * 3.8;
-      const h2 = Math.cos(wz * 0.09) * 3.8;
-      const h3 = Math.sin((wx + wz) * 0.045) * 3.0;
-      const groundH = Math.max(4, Math.min(24, Math.floor(12 + h1 + h2 + h3)));
-
+      const groundH = getGroundHeight(x, z);
       if (y <= groundH) {
-        if (y === groundH) return groundH <= 7 ? 6 : 1; // Sand beaches or Grass hills
-        if (y >= groundH - 2) return groundH <= 7 ? 6 : 2; // Dirt layer
+        if (y === groundH) return groundH <= 7 ? 6 : 1;
+        if (y >= groundH - 2) return groundH <= 7 ? 6 : 2;
         const ore = hash3(x, y, z);
-        if (y < 5 && ore < 0.04) return 9; // Diamond
-        if (y < 9 && ore < 0.07) return 8; // Gold
-        return 3; // Stone
+        if (y < 5 && ore < 0.04) return 9;
+        if (y < 9 && ore < 0.07) return 8;
+        return 3;
       }
 
-      // Deterministic Endless Trees on grid cells
-      const cellX = Math.floor(x / 7);
-      const cellZ = Math.floor(z / 7);
-      const treeChance = hash2(cellX + worldSeed, cellZ - worldSeed);
-      if (treeChance < 0.34) {
-        const tx = cellX * 7 + 3;
-        const tz = cellZ * 7 + 3;
-        const twx = tx + worldSeed;
-        const twz = tz + worldSeed;
-        const th = Math.max(4, Math.min(24, Math.floor(12 + Math.sin(twx * 0.09) * 3.8 + Math.cos(twz * 0.09) * 3.8 + Math.sin((twx + twz) * 0.045) * 3.0)));
-
+      const cellX = Math.floor(x / 8);
+      const cellZ = Math.floor(z / 8);
+      if (hash2(cellX + worldSeed, cellZ - worldSeed) < 0.32) {
+        const tx = cellX * 8 + 4;
+        const tz = cellZ * 8 + 4;
+        const th = getGroundHeight(tx, tz);
         if (th > 8) {
-          if (x === tx && z === tz && y > th && y <= th + 4) return 4; // Trunk
+          if (x === tx && z === tz && y > th && y <= th + 4) return 4;
           const dy = y - (th + 4);
           const dx = Math.abs(x - tx);
           const dz = Math.abs(z - tz);
           if (dy >= -1 && dy <= 1 && dx <= 2 && dz <= 2 && dx + dz + Math.abs(dy) <= 3) {
-            return 5; // Leaves
+            return 5;
           }
         }
       }
@@ -839,34 +823,46 @@
 
     const player = {
       x: 0.5,
-      y: 22,
+      y: 14,
       z: 0.5,
       vx: 0,
       vy: 0,
       vz: 0,
       yaw: 0,
       pitch: -0.15,
-      onGround: false,
+      onGround: true,
       flying: false,
       hp: 20,
       maxHp: 20,
       hunger: 20,
       maxHunger: 20,
-      highestY: 22
+      highestY: 14
     };
 
-    let creativeMode = false;
-
+    // Finds the exact solid ground height at spawn so you NEVER fall from the sky!
     function resetPlayerToSpawn() {
-      player.x = 0.5;
-      player.y = 25;
-      player.z = 0.5;
+      let spawnX = 0;
+      let spawnZ = 0;
+      let topSolidY = getGroundHeight(spawnX, spawnZ);
+
+      // Scan upward in case a tree is at (0,0), and stand right on top of the highest solid block
+      for (let y = topSolidY + 1; y < MAX_Y; y++) {
+        if (getBlock(spawnX, y, spawnZ) !== 0) {
+          topSolidY = y;
+        }
+      }
+
+      const eyeY = topSolidY + 2.62; // Feet at topSolidY + 1.12 (safely resting right above block top!)
+      player.x = spawnX + 0.5;
+      player.y = eyeY;
+      player.z = spawnZ + 0.5;
       player.vx = 0;
       player.vy = 0;
       player.vz = 0;
+      player.onGround = true;
       player.hp = 20;
       player.hunger = 20;
-      player.highestY = 25;
+      player.highestY = eyeY;
       updateSurvivalUI();
     }
 
@@ -877,9 +873,9 @@
       document.getElementById("hunger-display").textContent = `${foodIcons} ${Math.ceil(player.hunger)}/20`;
     }
 
-    // Internal Pixel Buffer for 60 FPS Textured 3D Voxel Raycaster
-    const RW = 320;
-    const RH = 200;
+    // High-Speed 220x136 Pixel Buffer for Silky 60 FPS Raycasted 3D Voxels
+    const RW = 220;
+    const RH = 136;
     const offCanvas = document.createElement("canvas");
     offCanvas.width = RW;
     offCanvas.height = RH;
@@ -951,6 +947,7 @@
     document.getElementById("regen-btn").addEventListener("click", () => {
       worldSeed = Math.random() * 500;
       worldEdits.clear();
+      heightCache.clear();
       resetPlayerToSpawn();
     });
 
@@ -1028,7 +1025,6 @@
     window.addEventListener("mouseup", () => { dragging = false; });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // 3D DDA Voxel Raycaster with Exact Texture UV Hit Coordinates
     function castRay(ox, oy, oz, dx, dy, dz, maxDist) {
       let mapX = Math.floor(ox);
       let mapY = Math.floor(oy);
@@ -1098,7 +1094,6 @@
 
         const block = getBlock(mapX, mapY, mapZ);
         if (block !== 0) {
-          // Compute exact hit point for 16x16 pixel UV lookup
           const hx = ox + dx * dist;
           const hy = oy + dy * dist;
           const hz = oz + dz * dist;
@@ -1134,7 +1129,6 @@
       const heldId = hotbarOrder[selectedSlot];
       const heldInfo = BLOCKS[heldId];
 
-      // Eat Golden Apple on Right-Click / E
       if (isPlace && heldInfo && heldInfo.food) {
         if ((creativeMode || (inventory[heldId] || 0) > 0) && (player.hp < 20 || player.hunger < 20)) {
           if (!creativeMode) inventory[heldId]--;
@@ -1196,71 +1190,72 @@
       return false;
     }
 
+    // Pre-allocated NDC coordinate lookup tables for fast ray generation
+    const ndcXArr = new Float32Array(RW);
+    const ndcYArr = new Float32Array(RH);
+    const fov = 0.78;
+    const aspect = RW / RH;
+    for (let px = 0; px < RW; px++) ndcXArr[px] = ((2 * px) / RW - 1) * fov * aspect;
+    for (let py = 0; py < RH; py++) ndcYArr[py] = (1 - (2 * py) / RH) * fov;
+
     function render3DWorld() {
       const sinY = Math.sin(player.yaw);
       const cosY = Math.cos(player.yaw);
       const sinP = Math.sin(player.pitch);
       const cosP = Math.cos(player.pitch);
 
-      const fov = 0.78;
-      const aspect = RW / RH;
-
       const centerDir = getLookDir();
       targetedBlock = castRay(player.x, player.y, player.z, centerDir.x, centerDir.y, centerDir.z, 6.5);
 
+      const tX = targetedBlock ? targetedBlock.x : -999999;
+      const tY = targetedBlock ? targetedBlock.y : -999999;
+      const tZ = targetedBlock ? targetedBlock.z : -999999;
+
       for (let py = 0; py < RH; py++) {
-        const ndcY = (1 - (2 * py) / RH) * fov;
+        const ndcY = ndcYArr[py];
+        const ry0 = ndcY * cosP + sinP;
+        const rz0 = ndcY * sinP - cosP;
+        const rz0SinY = rz0 * sinY;
+        const rz0CosY = rz0 * cosY;
+        const rowOffset = py * RW;
+
         for (let px = 0; px < RW; px++) {
-          const ndcX = ((2 * px) / RW - 1) * fov * aspect;
-
-          const ry0 = ndcY * cosP + sinP;
-          const rz0 = ndcY * sinP - cosP;
-          const dx = ndcX * cosY + rz0 * sinY;
+          const ndcX = ndcXArr[px];
+          const dx = ndcX * cosY + rz0SinY;
           const dy = ry0;
-          const dz = -ndcX * sinY + rz0 * cosY;
+          const dz = -ndcX * sinY + rz0CosY;
 
-          const hit = castRay(player.x, player.y, player.z, dx, dy, dz, 34);
+          const hit = castRay(player.x, player.y, player.z, dx, dy, dz, 26);
           let r, g, b;
 
           if (!hit) {
             const t = Math.max(0, Math.min(1, 0.5 + dy * 0.9));
-            r = Math.floor(140 - t * 65);
-            g = Math.floor(210 - t * 55);
-            b = Math.floor(252 - t * 15);
+            r = (140 - t * 65) | 0;
+            g = (210 - t * 55) | 0;
+            b = (252 - t * 15) | 0;
           } else {
             const texSet = blockTextures[hit.block] || blockTextures[3];
-            const isTop = hit.side === 1 && hit.stepY < 0;
-            const texArr = isTop ? texSet.top : texSet.side;
+            const texArr = (hit.side === 1 && hit.stepY < 0) ? texSet.top : texSet.side;
 
-            const tx = Math.max(0, Math.min(15, Math.floor(hit.u * 16)));
-            const ty = Math.max(0, Math.min(15, Math.floor(hit.v * 16)));
-            const packed = texArr[ty * 16 + tx];
-
-            const tr = packed & 255;
-            const tg = (packed >> 8) & 255;
-            const tb = (packed >> 16) & 255;
+            const tx = Math.max(0, Math.min(15, (hit.u * 16) | 0));
+            const ty = Math.max(0, Math.min(15, (hit.v * 16) | 0));
+            const tIdx = (ty << 4) | tx;
 
             let shade = hit.side === 1 ? (hit.stepY < 0 ? 1.0 : 0.55) : hit.side === 0 ? 0.85 : 0.74;
-            const fog = Math.max(0, Math.min(1, (hit.dist - 19) / 15));
+            const fog = hit.dist > 14 ? Math.min(1, (hit.dist - 14) * 0.083) : 0;
 
-            const isTarget =
-              targetedBlock &&
-              hit.x === targetedBlock.x &&
-              hit.y === targetedBlock.y &&
-              hit.z === targetedBlock.z;
-
-            if (isTarget) {
-              // Crisp dark block border on targeted block edges
+            if (hit.x === tX && hit.y === tY && hit.z === tZ) {
               if (tx === 0 || tx === 15 || ty === 0 || ty === 15) shade *= 0.35;
               else shade = Math.min(1.35, shade * 1.18);
             }
 
-            r = Math.floor(tr * shade * (1 - fog) + 125 * fog);
-            g = Math.floor(tg * shade * (1 - fog) + 205 * fog);
-            b = Math.floor(tb * shade * (1 - fog) + 250 * fog);
+            const invFog = 1 - fog;
+            r = (texArr.r[tIdx] * shade * invFog + 125 * fog) | 0;
+            g = (texArr.g[tIdx] * shade * invFog + 205 * fog) | 0;
+            b = (texArr.b[tIdx] * shade * invFog + 250 * fog) | 0;
           }
 
-          buf32[py * RW + px] = (255 << 24) | (b << 16) | (g << 8) | r;
+          buf32[rowOffset + px] = (255 << 24) | (b << 16) | (g << 8) | r;
         }
       }
 
@@ -1322,7 +1317,6 @@
           }
         }
 
-        // Endless horizontal movement (no map border!)
         const nx = player.x + player.vx * dt;
         if (!collidesAt(nx, player.y, player.z)) player.x = nx;
 
@@ -1336,14 +1330,14 @@
           player.onGround = false;
         } else {
           if (player.vy < 0) {
-            // Survival Fall Damage check
             if (!creativeMode && !player.onGround) {
               const fallDist = player.highestY - player.y;
-              if (fallDist > 4.5) {
-                const dmg = Math.floor((fallDist - 3.5) * 1.8);
+              if (fallDist > 5.0) {
+                const dmg = Math.floor((fallDist - 4.0) * 1.8);
                 if (dmg > 0) {
                   player.hp = Math.max(0, player.hp - dmg);
                   playPop(140);
+                  updateSurvivalUI();
                 }
               }
             }
@@ -1353,7 +1347,6 @@
           player.vy = 0;
         }
 
-        // Survival Health Regeneration & Starvation check
         if (!creativeMode) {
           regenTimer += dt;
           if (regenTimer >= 2.0) {
