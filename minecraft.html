@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Voxel Craft 🧱 | Endless Survival</title>
+  <title>Voxel Craft 🧱 | WebGL2 Endless Survival</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -117,10 +117,16 @@
     }
 
     canvas {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-      image-rendering: pixelated;
+    }
+
+    #hand-canvas {
+      pointer-events: none;
+      z-index: 12;
     }
 
     .crosshair {
@@ -161,10 +167,10 @@
       top: calc(50% + 18px);
       left: 50%;
       transform: translateX(-50%);
-      width: 64px;
+      width: 68px;
       height: 7px;
       background: rgba(9, 13, 24, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 999px;
       overflow: hidden;
       pointer-events: none;
@@ -342,7 +348,7 @@
     .subtitle {
       color: #cbd5e1;
       font-size: 0.9rem;
-      max-width: 540px;
+      max-width: 560px;
       line-height: 1.5;
       margin-bottom: 1.35rem;
     }
@@ -485,24 +491,25 @@
     </div>
 
     <div id="viewport">
-      <canvas id="game-canvas"></canvas>
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="hand-canvas"></canvas>
       <div class="crosshair" id="crosshair"></div>
       <div class="mine-bar-wrap" id="mine-bar-wrap">
         <div class="mine-bar-fill" id="mine-bar-fill"></div>
       </div>
-      <div class="info-pill" id="info-pill">XYZ: 0, 14, 0 • Endless • 60 FPS</div>
-      <div class="tool-pill" id="tool-pill">✊ Bare Hands • 🪓 No Axe</div>
+      <div class="info-pill" id="info-pill">XYZ: 0, 14, 0 • WebGL2 • 60 FPS</div>
+      <div class="tool-pill" id="tool-pill">✊ Bare Hands • No Axe</div>
       <div class="survival-bars" id="survival-bars">
         <span style="color:#f87171;" id="hp-display">❤️❤️❤️❤️❤️ 20/20</span>
         <span style="color:#fbbf24;" id="hunger-display">🍗🍗🍗🍗🍗 20/20</span>
       </div>
       <div class="hotbar" id="hotbar"></div>
-      <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse / Arrows • Hold Mine: Left Click / F • Place/Eat: Right Click / E • Craft Tools: C</div>
+      <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse / Arrows • Hold Mine: Left Click / F • Place/Eat: Right Click / E • Craft: C</div>
     </div>
 
     <div class="screen-overlay active" id="lobby-screen">
       <div class="game-title">VOXEL CRAFT 🧱</div>
-      <p class="subtitle">Start with an <strong>empty inventory</strong> in an endless textured 3D world! Punch trees, craft <strong>Pickaxes & Axes</strong> to mine faster, and earn shared <strong>🪙 Coins</strong>.</p>
+      <p class="subtitle">Full-HD <strong>WebGL2 GPU Chunk Engine</strong>! Explore endless hills, lakes, and underground caves, start with an <strong>empty survival inventory</strong>, craft tools, and earn shared <strong>🪙 Coins</strong>.</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Blocks Mined</span>
@@ -517,7 +524,7 @@
           <strong id="lobby-shard-display" style="color:#7dd3fc;">0 💠</strong>
         </div>
       </div>
-      <button class="big-play-btn" id="play-btn">▶ Start Survival</button>
+      <button class="big-play-btn" id="play-btn">▶ Enter WebGL World</button>
       <button class="secondary-link" id="lobby-craft-btn">🔨 Open Crafting Table</button>
     </div>
 
@@ -537,8 +544,9 @@
   </div>
 
   <script>
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const glCanvas = document.getElementById("gl-canvas");
+    const handCanvas = document.getElementById("hand-canvas");
+    const handCtx = handCanvas.getContext("2d");
     const viewport = document.getElementById("viewport");
     const lobbyScreen = document.getElementById("lobby-screen");
     const deathScreen = document.getElementById("death-screen");
@@ -552,6 +560,7 @@
     const hotbarEl = document.getElementById("hotbar");
     const controlsHint = document.getElementById("controls-hint");
 
+    // Shared Wallet across all Popular Games
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
     let blocksMined = parseInt(localStorage.getItem("vc_mined") || "0", 10);
@@ -585,162 +594,230 @@
       osc.stop(now + 0.06);
     }
 
-    const blockTextures = {};
+    // =========================================================================
+    // 1. ZERO-DEPENDENCY WEBGL2 ENGINE & TEXTURE ATLAS GENERATOR
+    // =========================================================================
+    const gl = glCanvas.getContext("webgl2", { antialias: false, powerPreference: "high-performance" });
+    if (!gl) {
+      alert("WebGL2 is not supported on this browser.");
+    }
 
+    const VS_SRC = `#version 300 es
+      precision highp float;
+      layout(location = 0) in vec3 aPos;
+      layout(location = 1) in vec2 aUv;
+      layout(location = 2) in float aLight;
+
+      uniform mat4 uProj;
+      uniform mat4 uView;
+
+      out vec2 vUv;
+      out float vLight;
+      out float vDist;
+
+      void main() {
+        vec4 viewPos = uView * vec4(aPos, 1.0);
+        gl_Position = uProj * viewPos;
+        vUv = aUv;
+        vLight = aLight;
+        vDist = length(viewPos.xyz);
+      }
+    `;
+
+    const FS_SRC = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      in float vLight;
+      in float vDist;
+
+      uniform sampler2D uAtlas;
+      uniform vec3 uSkyColor;
+
+      out vec4 fragColor;
+
+      void main() {
+        vec4 tex = texture(uAtlas, vUv);
+        if (tex.a < 0.1) discard;
+        vec3 lit = tex.rgb * vLight;
+        float fog = clamp((vDist - 26.0) / 22.0, 0.0, 1.0);
+        vec3 finalCol = mix(lit, uSkyColor, fog);
+        fragColor = vec4(finalCol, tex.a);
+      }
+    `;
+
+    function compileShader(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, compileShader(gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const uProjLoc = gl.getUniformLocation(program, "uProj");
+    const uViewLoc = gl.getUniformLocation(program, "uView");
+    const uSkyColorLoc = gl.getUniformLocation(program, "uSkyColor");
+
+    // 16-tile horizontal Texture Atlas (256x16 pixels, each tile 16x16)
+    // Tile 0: Grass Top | 1: Grass Side | 2: Dirt | 3: Stone | 4: Oak Top | 5: Oak Side
+    // Tile 6: Leaves | 7: Sand | 8: Planks | 9: Gold Ore | 10: Diamond Ore | 11: Glowstone
+    // Tile 12: Bricks | 13: Water | 14: Coal Ore
+    const ATLAS_TILES = 16;
     function hash2(x, y) {
       const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
       return n - Math.floor(n);
     }
 
-    function buildBlockTextures() {
-      const makeTex = (fn) => {
-        const r = new Uint8Array(256);
-        const g = new Uint8Array(256);
-        const b = new Uint8Array(256);
+    function createTextureAtlas() {
+      const c = document.createElement("canvas");
+      c.width = 16 * ATLAS_TILES;
+      c.height = 16;
+      const g = c.getContext("2d");
+
+      const paintTile = (tileIdx, fn) => {
         for (let y = 0; y < 16; y++) {
           for (let x = 0; x < 16; x++) {
-            const n = hash2(x, y);
-            const [cr, cg, cb] = fn(x, y, n);
-            const idx = (y << 4) | x;
-            r[idx] = Math.max(0, Math.min(255, cr));
-            g[idx] = Math.max(0, Math.min(255, cg));
-            b[idx] = Math.max(0, Math.min(255, cb));
+            const n = hash2(x + tileIdx * 19, y);
+            const [r, gr, b, a = 1] = fn(x, y, n);
+            g.fillStyle = `rgba(${Math.max(0, Math.min(255, r | 0))},${Math.max(0, Math.min(255, gr | 0))},${Math.max(0, Math.min(255, b | 0))},${a})`;
+            g.fillRect(tileIdx * 16 + x, y, 1, 1);
           }
         }
-        return { r, g, b };
       };
 
-      blockTextures[1] = {
-        top: makeTex((x, y, n) => [62 + n * 35, 185 + n * 42, 68 + n * 28]),
-        side: makeTex((x, y, n) => {
-          const grassDepth = 3 + ((x * 7) % 3);
-          if (y < grassDepth) return [65 + n * 30, 185 + n * 35, 70 + n * 25];
-          return [115 + n * 28, 82 + n * 22, 50 + n * 18];
-        })
-      };
-
-      const dirtTex = makeTex((x, y, n) => {
-        const pebble = hash2(x + 9, y + 4) > 0.85 ? -22 : 0;
-        return [115 + n * 28 + pebble, 82 + n * 22 + pebble, 50 + n * 18 + pebble];
+      // 0: Grass Top
+      paintTile(0, (x, y, n) => [60 + n * 35, 188 + n * 42, 66 + n * 28]);
+      // 1: Grass Side
+      paintTile(1, (x, y, n) => {
+        const depth = 3 + ((x * 7) % 3);
+        if (y < depth) return [64 + n * 32, 186 + n * 38, 68 + n * 25];
+        return [116 + n * 28, 82 + n * 22, 50 + n * 18];
       });
-      blockTextures[2] = { top: dirtTex, side: dirtTex };
-
-      const stoneTex = makeTex((x, y, n) => {
+      // 2: Dirt
+      paintTile(2, (x, y, n) => {
+        const pebble = hash2(x + 9, y + 4) > 0.85 ? -22 : 0;
+        return [116 + n * 28 + pebble, 82 + n * 22 + pebble, 50 + n * 18 + pebble];
+      });
+      // 3: Stone
+      paintTile(3, (x, y, n) => {
         const crack = (y % 5 === 0 && (x + y) % 4 === 0) ? -24 : 0;
         const v = 122 + n * 30 + crack;
         return [v, v + 4, v + 10];
       });
-      blockTextures[3] = { top: stoneTex, side: stoneTex };
-
-      blockTextures[4] = {
-        top: makeTex((x, y, n) => {
-          const ring = (Math.floor(Math.hypot(x - 7.5, y - 7.5)) & 1) === 0 ? 18 : -12;
-          return [165 + ring + n * 12, 128 + ring + n * 10, 78 + ring + n * 8];
-        }),
-        side: makeTex((x, y, n) => {
-          const bark = (x % 3 === 0) ? -22 : 10;
-          return [96 + bark + n * 18, 64 + bark + n * 14, 34 + bark + n * 10];
-        })
-      };
-
-      const leafTex = makeTex((x, y, n) => {
-        const gap = n < 0.25 ? -35 : 15;
-        return [42 + gap + n * 22, 148 + gap + n * 35, 52 + gap + n * 20];
+      // 4: Oak Log Top
+      paintTile(4, (x, y, n) => {
+        const ring = (Math.floor(Math.hypot(x - 7.5, y - 7.5)) & 1) === 0 ? 18 : -12;
+        return [165 + ring + n * 12, 128 + ring + n * 10, 78 + ring + n * 8];
       });
-      blockTextures[5] = { top: leafTex, side: leafTex };
-
-      const sandTex = makeTex((x, y, n) => [228 + n * 22, 210 + n * 20, 142 + n * 22]);
-      blockTextures[6] = { top: sandTex, side: sandTex };
-
-      const plankTex = makeTex((x, y, n) => {
+      // 5: Oak Log Side
+      paintTile(5, (x, y, n) => {
+        const bark = (x % 3 === 0) ? -22 : 10;
+        return [96 + bark + n * 18, 64 + bark + n * 14, 34 + bark + n * 10];
+      });
+      // 6: Leaves
+      paintTile(6, (x, y, n) => {
+        const gap = n < 0.25 ? -35 : 15;
+        return [42 + gap + n * 22, 152 + gap + n * 35, 52 + gap + n * 20];
+      });
+      // 7: Sand
+      paintTile(7, (x, y, n) => [230 + n * 22, 212 + n * 20, 142 + n * 22]);
+      // 8: Planks
+      paintTile(8, (x, y, n) => {
         const seam = (y % 4 === 0 || (x === 8 && ((y >> 2) & 1) === 0)) ? -32 : 0;
         return [192 + seam + n * 18, 144 + seam + n * 14, 82 + seam + n * 12];
       });
-      blockTextures[7] = { top: plankTex, side: plankTex };
-
-      const goldTex = makeTex((x, y, n) => {
+      // 9: Gold Ore
+      paintTile(9, (x, y, n) => {
         if (hash2(x * 2, y * 2) > 0.72) return [252, 208 + n * 35, 36];
         const v = 120 + n * 26;
         return [v, v + 3, v + 8];
       });
-      blockTextures[8] = { top: goldTex, side: goldTex };
-
-      const diaTex = makeTex((x, y, n) => {
+      // 10: Diamond Ore
+      paintTile(10, (x, y, n) => {
         if (hash2(x * 3, y * 3) > 0.74) return [56, 225 + n * 25, 252];
         const v = 115 + n * 26;
         return [v, v + 4, v + 10];
       });
-      blockTextures[9] = { top: diaTex, side: diaTex };
-
-      const glowTex = makeTex((x, y, n) => {
-        const darkFrame = (x === 0 || x === 15 || y === 0 || y === 15) ? -45 : 0;
-        return [252 + darkFrame, 232 + darkFrame + n * 20, 110 + darkFrame + n * 40];
+      // 11: Glowstone
+      paintTile(11, (x, y, n) => {
+        const frame = (x === 0 || x === 15 || y === 0 || y === 15) ? -45 : 0;
+        return [252 + frame, 232 + frame + n * 20, 110 + frame + n * 40];
       });
-      blockTextures[10] = { top: glowTex, side: glowTex };
-
-      const brickTex = makeTex((x, y, n) => {
+      // 12: Bricks
+      paintTile(12, (x, y, n) => {
         if (y % 4 === 0 || ((x + (y >> 2) * 4) % 8 === 0)) return [195, 195, 200];
         return [178 + n * 28, 62 + n * 18, 52 + n * 16];
       });
-      blockTextures[11] = { top: brickTex, side: brickTex };
+      // 13: Water
+      paintTile(13, (x, y, n) => {
+        const wave = ((x + y) % 5 === 0) ? 24 : 0;
+        return [35 + wave, 130 + n * 25 + wave, 235 + n * 18, 0.76];
+      });
+      // 14: Coal Ore
+      paintTile(14, (x, y, n) => {
+        if (hash2(x * 4, y * 4) > 0.68) return [32, 34, 40];
+        const v = 120 + n * 26;
+        return [v, v + 3, v + 8];
+      });
 
-      const appleTex = makeTex(() => [250, 204, 21]);
-      blockTextures[12] = { top: appleTex, side: appleTex };
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
     }
-    buildBlockTextures();
 
-    // Block Registry with Hardness (seconds to break by hand) and Preferred Tool Category
+    const atlasTex = createTextureAtlas();
+
+    // =========================================================================
+    // 2. BLOCKS, TOOLS, CRAFTING & SURVIVAL INVENTORY
+    // =========================================================================
     const BLOCKS = {
-      0: { name: "Air", hardness: 0 },
-      1: { name: "Grass", swatch: "#4ade80", reward: 0, placeable: true, hardness: 0.55, tool: "shovel" },
-      2: { name: "Dirt", swatch: "#78350f", reward: 0, placeable: true, hardness: 0.5, tool: "shovel" },
-      3: { name: "Stone", swatch: "#64748b", reward: 1, placeable: true, hardness: 2.6, tool: "pickaxe", minPick: 1 },
-      4: { name: "Oak Log", swatch: "#713f12", reward: 1, placeable: true, hardness: 1.15, tool: "axe" },
-      5: { name: "Leaves", swatch: "#16a34a", reward: 0, placeable: true, hardness: 0.25, tool: "axe" },
-      6: { name: "Sand", swatch: "#fde047", reward: 0, placeable: true, hardness: 0.45, tool: "shovel" },
-      7: { name: "Planks", swatch: "#d97706", reward: 0, placeable: true, hardness: 0.95, tool: "axe" },
-      8: { name: "Gold Ore", swatch: "#facc15", reward: 15, placeable: true, hardness: 3.4, tool: "pickaxe", minPick: 1 },
-      9: { name: "Diamond", swatch: "#38bdf8", reward: 40, shard: 1, placeable: true, hardness: 4.5, tool: "pickaxe", minPick: 2 },
-      10: { name: "Glowstone", swatch: "#fef08a", reward: 5, placeable: true, hardness: 0.65, tool: "pickaxe" },
-      11: { name: "Bricks", swatch: "#dc2626", reward: 2, placeable: true, hardness: 2.4, tool: "pickaxe", minPick: 1 },
-      12: { name: "Gold Apple", swatch: "#fbbf24", reward: 0, placeable: false, food: true, hardness: 0 }
+      0: { name: "Air", solid: false },
+      1: { name: "Grass", solid: true, top: 0, side: 1, bottom: 2, swatch: "#4ade80", reward: 0, placeable: true, hardness: 0.55, tool: "shovel" },
+      2: { name: "Dirt", solid: true, top: 2, side: 2, bottom: 2, swatch: "#78350f", reward: 0, placeable: true, hardness: 0.5, tool: "shovel" },
+      3: { name: "Stone", solid: true, top: 3, side: 3, bottom: 3, swatch: "#64748b", reward: 1, placeable: true, hardness: 2.5, tool: "pickaxe", minPick: 1 },
+      4: { name: "Oak Log", solid: true, top: 4, side: 5, bottom: 4, swatch: "#713f12", reward: 1, placeable: true, hardness: 1.1, tool: "axe" },
+      5: { name: "Leaves", solid: true, top: 6, side: 6, bottom: 6, swatch: "#16a34a", reward: 0, placeable: true, hardness: 0.25, tool: "axe" },
+      6: { name: "Sand", solid: true, top: 7, side: 7, bottom: 7, swatch: "#fde047", reward: 0, placeable: true, hardness: 0.45, tool: "shovel" },
+      7: { name: "Planks", solid: true, top: 8, side: 8, bottom: 8, swatch: "#d97706", reward: 0, placeable: true, hardness: 0.9, tool: "axe" },
+      8: { name: "Gold Ore", solid: true, top: 9, side: 9, bottom: 9, swatch: "#facc15", reward: 15, placeable: true, hardness: 3.3, tool: "pickaxe", minPick: 1 },
+      9: { name: "Diamond", solid: true, top: 10, side: 10, bottom: 10, swatch: "#38bdf8", reward: 40, shard: 1, placeable: true, hardness: 4.4, tool: "pickaxe", minPick: 2 },
+      10: { name: "Glowstone", solid: true, top: 11, side: 11, bottom: 11, swatch: "#fef08a", reward: 5, placeable: true, hardness: 0.65, tool: "pickaxe" },
+      11: { name: "Bricks", solid: true, top: 12, side: 12, bottom: 12, swatch: "#dc2626", reward: 2, placeable: true, hardness: 2.3, tool: "pickaxe", minPick: 1 },
+      12: { name: "Gold Apple", solid: false, swatch: "#fbbf24", reward: 0, placeable: false, food: true, hardness: 0 },
+      13: { name: "Water", solid: false, liquid: true, top: 13, side: 13, bottom: 13, swatch: "#38bdf8", hardness: 0 },
+      14: { name: "Coal Ore", solid: true, top: 14, side: 14, bottom: 14, swatch: "#334155", reward: 4, placeable: true, hardness: 2.8, tool: "pickaxe", minPick: 1 }
     };
 
-    // Empty Survival Inventory at Spawn!
     const hotbarOrder = [4, 7, 1, 2, 3, 6, 11, 10, 12];
     let inventory = {
-      1: 0,
-      2: 0,
-      3: 0,
-      4: 0,
-      5: 0,
-      6: 0,
-      7: 0,
-      8: 0,
-      9: 0,
-      10: 0,
-      11: 0,
-      12: 0
+      1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 14: 0
     };
     let selectedSlot = 0;
     let creativeMode = false;
 
-    // Craftable Tools (0 = None, 1 = Wood, 2 = Stone, 3 = Diamond)
-    let pickaxeTier = 0;
+    let pickaxeTier = 0; // 0: None, 1: Wood, 2: Stone, 3: Diamond
     let hasAxe = false;
 
     const PICKAXE_NAMES = ["No Pickaxe", "Wooden Pickaxe", "Stone Pickaxe", "Diamond Pickaxe"];
-    const PICKAXE_MULT = [1.0, 2.3, 4.0, 6.8];
+    const PICKAXE_MULT = [1.0, 2.4, 4.2, 7.0];
 
     function updateToolHUD() {
-      const pickTxt = pickaxeTier === 0 ? "✊ No Pickaxe" : `⛏️ ${PICKAXE_NAMES[pickaxeTier]}`;
+      const pickTxt = pickaxeTier === 0 ? "✊ Bare Hands" : `⛏️ ${PICKAXE_NAMES[pickaxeTier]}`;
       const axeTxt = hasAxe ? "🪓 Wood Axe" : "No Axe";
       toolPill.textContent = `${pickTxt} • ${axeTxt}`;
     }
 
     const craftingRecipes = [
       {
-        id: "planks",
         name: "🪵 Oak Planks (×4)",
         desc: "Craft 4 wooden planks from 1 Oak Log.",
         cost: { 4: 1 },
@@ -748,15 +825,13 @@
         outQty: 4
       },
       {
-        id: "wood_pick",
         name: "⛏️ Wooden Pickaxe",
-        desc: "Cost: 3 Planks. Mines Stone & Gold Ore 2.3× faster and lets them drop!",
+        desc: "Cost: 3 Planks. Mines Stone, Coal & Gold 2.4× faster and lets them drop!",
         cost: { 7: 3 },
         toolUpgrade: "pick1",
         owned: () => pickaxeTier >= 1
       },
       {
-        id: "wood_axe",
         name: "🪓 Wooden Axe",
         desc: "Cost: 3 Planks. Chops Oak Logs & Planks 3.0× faster!",
         cost: { 7: 3 },
@@ -764,23 +839,20 @@
         owned: () => hasAxe
       },
       {
-        id: "stone_pick",
         name: "⛏️ Stone Pickaxe",
-        desc: "Cost: 3 Stone + 2 Planks. Mines Stone 4× faster & unlocks Diamond mining!",
+        desc: "Cost: 3 Stone + 2 Planks. Mines Stone 4.2× faster & unlocks Diamond mining!",
         cost: { 3: 3, 7: 2 },
         toolUpgrade: "pick2",
         owned: () => pickaxeTier >= 2
       },
       {
-        id: "dia_pick",
         name: "💎 Diamond Pickaxe",
-        desc: "Cost: 2 Diamond + 2 Planks. Ultimate mining speed (6.8× faster)!",
+        desc: "Cost: 2 Diamond + 2 Planks. Ultimate mining speed (7.0× faster)!",
         cost: { 9: 2, 7: 2 },
         toolUpgrade: "pick3",
         owned: () => pickaxeTier >= 3
       },
       {
-        id: "bricks",
         name: "🧱 Red Bricks (×4)",
         desc: "Cost: 2 Stone. Craft 4 sturdy red brick blocks.",
         cost: { 3: 2 },
@@ -788,15 +860,13 @@
         outQty: 4
       },
       {
-        id: "glowstone",
         name: "💡 Glowstone Lamp (×2)",
-        desc: "Cost: 2 Stone + 1 Planks. Craft 2 glowing blocks.",
-        cost: { 3: 2, 7: 1 },
+        desc: "Cost: 1 Coal Ore + 1 Planks. Craft 2 glowing lamps.",
+        cost: { 14: 1, 7: 1 },
         outId: 10,
         outQty: 2
       },
       {
-        id: "apple",
         name: "🍎 Golden Apple (×1)",
         desc: "Cost: 1 Gold Ore + 2 Leaves. Restores +8 HP & +10 Hunger!",
         cost: { 8: 1, 5: 2 },
@@ -880,11 +950,14 @@
       });
     }
 
-    // Endless Procedural Terrain Generator + Fast Column Height Cache
+    // =========================================================================
+    // 3. ENDLESS WORLD GENERATION (HILLS, WATER LAKES & UNDERGROUND CAVES)
+    // =========================================================================
     let worldSeed = Math.random() * 500;
     const worldEdits = new Map();
     const heightCache = new Map();
-    const MAX_Y = 34;
+    const MAX_Y = 32;
+    const WATER_LEVEL = 7;
 
     function getGroundHeight(x, z) {
       const key = (x + 32768) * 65536 + (z + 32768);
@@ -893,11 +966,11 @@
 
       const wx = x + worldSeed;
       const wz = z + worldSeed;
-      const h1 = Math.sin(wx * 0.085) * 3.6;
-      const h2 = Math.cos(wz * 0.085) * 3.6;
-      const h3 = Math.sin((wx + wz) * 0.045) * 2.8;
-      const groundH = Math.max(4, Math.min(22, Math.floor(11 + h1 + h2 + h3)));
-      if (heightCache.size > 20000) heightCache.clear();
+      const h1 = Math.sin(wx * 0.08) * 4.2;
+      const h2 = Math.cos(wz * 0.08) * 4.2;
+      const h3 = Math.sin((wx + wz) * 0.04) * 3.0;
+      const groundH = Math.max(3, Math.min(22, Math.floor(11 + h1 + h2 + h3)));
+      if (heightCache.size > 30000) heightCache.clear();
       heightCache.set(key, groundH);
       return groundH;
     }
@@ -911,22 +984,42 @@
       if (y < 0 || y >= MAX_Y) return 0;
 
       const groundH = getGroundHeight(x, z);
-      if (y <= groundH) {
-        if (y === groundH) return groundH <= 7 ? 6 : 1;
-        if (y >= groundH - 2) return groundH <= 7 ? 6 : 2;
-        const ore = hash3(x, y, z);
-        if (y < 5 && ore < 0.04) return 9;
-        if (y < 9 && ore < 0.07) return 8;
-        return 3;
+
+      // Hollow 3D Underground Caves (keep y=0 bedrock floor solid)
+      if (y > 0 && y < groundH - 1) {
+        const wx = x + worldSeed;
+        const wz = z + worldSeed;
+        const caveVal =
+          Math.sin(wx * 0.16) * Math.cos(y * 0.24) +
+          Math.sin(wz * 0.16 + y * 0.18);
+        if (caveVal > 1.28) return 0; // Hollow cave tunnel!
       }
 
+      if (y <= groundH) {
+        if (y === groundH) {
+          return groundH <= WATER_LEVEL + 1 ? 6 : 1; // Sand beaches around water, Grass higher up
+        }
+        if (y >= groundH - 2) {
+          return groundH <= WATER_LEVEL + 1 ? 6 : 2;
+        }
+        const ore = hash3(x, y, z);
+        if (y < 5 && ore < 0.04) return 9; // Diamond
+        if (y < 9 && ore < 0.075) return 8; // Gold
+        if (y < 14 && ore < 0.12) return 14; // Coal
+        return 3; // Stone
+      }
+
+      // Fill low basins with Water
+      if (y <= WATER_LEVEL) return 13;
+
+      // Endless Trees on grassy hills
       const cellX = Math.floor(x / 8);
       const cellZ = Math.floor(z / 8);
       if (hash2(cellX + worldSeed, cellZ - worldSeed) < 0.34) {
         const tx = cellX * 8 + 4;
         const tz = cellZ * 8 + 4;
         const th = getGroundHeight(tx, tz);
-        if (th > 8) {
+        if (th > WATER_LEVEL + 1) {
           if (x === tx && z === tz && y > th && y <= th + 4) return 4;
           const dy = y - (th + 4);
           const dx = Math.abs(x - tx);
@@ -947,11 +1040,161 @@
       return getProceduralBlock(x, y, z);
     }
 
+    function isSolidBlock(id) {
+      return id !== 0 && id !== 13;
+    }
+
+    // =========================================================================
+    // 4. FACE-CULLED WEBGL2 CHUNK STREAMER (16x32x16 CHUNKS)
+    // =========================================================================
+    const CHUNK_SIZE = 16;
+    const RENDER_RADIUS = 2; // 5x5 chunks = 80x32x80 blocks rendered smoothly around player
+    const chunks = new Map(); // "cx,cz" -> { vao, count }
+
+    const FACES = [
+      { dir: [0, 1, 0], shade: 1.0, uvKey: "top", corners: [[0, 1, 1, 0, 1], [1, 1, 1, 1, 1], [1, 1, 0, 1, 0], [0, 1, 0, 0, 0]] },
+      { dir: [0, -1, 0], shade: 0.55, uvKey: "bottom", corners: [[0, 0, 0, 0, 0], [1, 0, 0, 1, 0], [1, 0, 1, 1, 1], [0, 0, 1, 0, 1]] },
+      { dir: [1, 0, 0], shade: 0.84, uvKey: "side", corners: [[1, 0, 1, 0, 1], [1, 0, 0, 1, 1], [1, 1, 0, 1, 0], [1, 1, 1, 0, 0]] },
+      { dir: [-1, 0, 0], shade: 0.78, uvKey: "side", corners: [[0, 0, 0, 0, 1], [0, 0, 1, 1, 1], [0, 1, 1, 1, 0], [0, 1, 0, 0, 0]] },
+      { dir: [0, 0, 1], shade: 0.90, uvKey: "side", corners: [[0, 0, 1, 0, 1], [1, 0, 1, 1, 1], [1, 1, 1, 1, 0], [0, 1, 1, 0, 0]] },
+      { dir: [0, 0, -1], shade: 0.72, uvKey: "side", corners: [[1, 0, 0, 0, 1], [0, 0, 0, 1, 1], [0, 1, 0, 1, 0], [1, 1, 0, 0, 0]] }
+    ];
+
+    function buildChunk(cx, cz) {
+      const key = `${cx},${cz}`;
+      if (chunks.has(key)) {
+        const old = chunks.get(key);
+        gl.deleteVertexArray(old.vao);
+        gl.deleteBuffer(old.vbo);
+      }
+
+      const verts = []; // [x, y, z, u, v, light] per vertex (6 verts per quad)
+      const startX = cx * CHUNK_SIZE;
+      const startZ = cz * CHUNK_SIZE;
+      const tileW = 1 / ATLAS_TILES;
+      const pad = 0.0015; // Prevent texture bleeding between atlas tiles
+
+      for (let y = 0; y < MAX_Y; y++) {
+        for (let z = startZ; z < startZ + CHUNK_SIZE; z++) {
+          for (let x = startX; x < startX + CHUNK_SIZE; x++) {
+            const id = getBlock(x, y, z);
+            if (id === 0) continue;
+            const b = BLOCKS[id];
+
+            for (const f of FACES) {
+              const nx = x + f.dir[0];
+              const ny = y + f.dir[1];
+              const nz = z + f.dir[2];
+              const neighbor = getBlock(nx, ny, nz);
+
+              // Hidden-face culling!
+              if (id === 13) {
+                // Water only renders faces touching air
+                if (neighbor !== 0) continue;
+              } else {
+                // Solid blocks hide faces touching other solid blocks
+                if (isSolidBlock(neighbor)) continue;
+              }
+
+              const tileIdx = b[f.uvKey];
+              const u0 = tileIdx * tileW + pad;
+              const u1 = (tileIdx + 1) * tileW - pad;
+              const v0 = pad;
+              const v1 = 1 - pad;
+
+              // Subtle cave darkening deeper underground
+              const depthShade = y < 8 ? 0.78 + (y / 8) * 0.22 : 1.0;
+              const light = f.shade * depthShade;
+
+              const c = f.corners;
+              const quadIdx = [0, 1, 2, 0, 2, 3];
+              for (const qi of quadIdx) {
+                const corner = c[qi];
+                const u = corner[3] === 0 ? u0 : u1;
+                const v = corner[4] === 0 ? v0 : v1;
+                verts.push(x + corner[0], y + corner[1], z + corner[2], u, v, light);
+              }
+            }
+          }
+        }
+      }
+
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+      const stride = 6 * 4;
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 3 * 4);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 1, gl.FLOAT, false, stride, 5 * 4);
+
+      gl.bindVertexArray(null);
+      chunks.set(key, { vao, vbo, count: verts.length / 6 });
+    }
+
     function setBlock(x, y, z, id) {
       if (y < 0 || y >= MAX_Y) return;
       worldEdits.set(`${x},${y},${z}`, id);
+
+      const cx = Math.floor(x / CHUNK_SIZE);
+      const cz = Math.floor(z / CHUNK_SIZE);
+      buildChunk(cx, cz);
+
+      const lx = ((x % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+      const lz = ((z % CHUNK_SIZE) + CHUNK_SIZE) % CHUNK_SIZE;
+      if (lx === 0) buildChunk(cx - 1, cz);
+      if (lx === CHUNK_SIZE - 1) buildChunk(cx + 1, cz);
+      if (lz === 0) buildChunk(cx, cz - 1);
+      if (lz === CHUNK_SIZE - 1) buildChunk(cx, cz + 1);
     }
 
+    function clearAllChunks() {
+      for (const ch of chunks.values()) {
+        gl.deleteVertexArray(ch.vao);
+        gl.deleteBuffer(ch.vbo);
+      }
+      chunks.clear();
+    }
+
+    function updateStreamingChunks(px, pz) {
+      const centerCx = Math.floor(px / CHUNK_SIZE);
+      const centerCz = Math.floor(pz / CHUNK_SIZE);
+      const needed = new Set();
+
+      // Build at most 2 new chunks per frame so movement never stutters
+      let builtThisFrame = 0;
+      for (let dz = -RENDER_RADIUS; dz <= RENDER_RADIUS; dz++) {
+        for (let dx = -RENDER_RADIUS; dx <= RENDER_RADIUS; dx++) {
+          const cx = centerCx + dx;
+          const cz = centerCz + dz;
+          const key = `${cx},${cz}`;
+          needed.add(key);
+          if (!chunks.has(key) && builtThisFrame < 2) {
+            buildChunk(cx, cz);
+            builtThisFrame++;
+          }
+        }
+      }
+
+      // Unload far chunks to keep memory tiny
+      for (const [key, ch] of chunks.entries()) {
+        if (!needed.has(key)) {
+          gl.deleteVertexArray(ch.vao);
+          gl.deleteBuffer(ch.vbo);
+          chunks.delete(key);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. PLAYER MOVEMENT, COLLISION, RAYCASTING & 3D HAND OVERLAY
+    // =========================================================================
     const player = {
       x: 0.5,
       y: 14,
@@ -973,10 +1216,15 @@
     function resetPlayerToSpawn() {
       let spawnX = 0;
       let spawnZ = 0;
-      let topSolidY = getGroundHeight(spawnX, spawnZ);
+      // Find a dry grassy spot if (0,0) happens to be underwater
+      for (let r = 0; r < 16; r++) {
+        if (getGroundHeight(spawnX, spawnZ) > WATER_LEVEL) break;
+        spawnX += 2;
+      }
 
+      let topSolidY = getGroundHeight(spawnX, spawnZ);
       for (let y = topSolidY + 1; y < MAX_Y; y++) {
-        if (getBlock(spawnX, y, spawnZ) !== 0) {
+        if (isSolidBlock(getBlock(spawnX, y, spawnZ))) {
           topSolidY = y;
         }
       }
@@ -1002,32 +1250,27 @@
       document.getElementById("hunger-display").textContent = `${foodIcons} ${Math.ceil(player.hunger)}/20`;
     }
 
-    const RW = 220;
-    const RH = 136;
-    const offCanvas = document.createElement("canvas");
-    offCanvas.width = RW;
-    offCanvas.height = RH;
-    const offCtx = offCanvas.getContext("2d", { alpha: false });
-    const imgData = offCtx.createImageData(RW, RH);
-    const buf32 = new Uint32Array(imgData.data.buffer);
-
-    function resizeCanvas() {
-      canvas.width = viewport.clientWidth;
-      canvas.height = viewport.clientHeight;
-      ctx.imageSmoothingEnabled = false;
+    function resizeCanvases() {
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      const w = viewport.clientWidth;
+      const h = viewport.clientHeight;
+      glCanvas.width = Math.floor(w * dpr);
+      glCanvas.height = Math.floor(h * dpr);
+      handCanvas.width = w;
+      handCanvas.height = h;
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
     }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
 
     let isPlaying = false;
     const keys = {};
     let lastSpaceTap = 0;
-
-    // Hold-to-mine state
     let mouseMining = false;
     let mineProgress = 0;
     let miningKey = "";
     let mineSoundTimer = 0;
+    let handSwing = 0;
 
     function toggleMode() {
       creativeMode = !creativeMode;
@@ -1050,8 +1293,8 @@
       toolPill.style.display = creativeMode ? "none" : "block";
       hotbarEl.style.display = "flex";
       controlsHint.style.display = "block";
-      if (canvas.requestPointerLock) {
-        try { canvas.requestPointerLock(); } catch (e) {}
+      if (glCanvas.requestPointerLock) {
+        try { glCanvas.requestPointerLock(); } catch (e) {}
       }
     }
 
@@ -1061,9 +1304,9 @@
       startGame();
     });
 
-    canvas.addEventListener("click", () => {
-      if (isPlaying && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
-        try { canvas.requestPointerLock(); } catch (e) {}
+    glCanvas.addEventListener("click", () => {
+      if (isPlaying && document.pointerLockElement !== glCanvas && glCanvas.requestPointerLock) {
+        try { glCanvas.requestPointerLock(); } catch (e) {}
       }
     });
 
@@ -1088,6 +1331,7 @@
       worldSeed = Math.random() * 500;
       worldEdits.clear();
       heightCache.clear();
+      clearAllChunks();
       resetPlayerToSpawn();
     });
 
@@ -1146,22 +1390,23 @@
     let lastMouse = { x: 0, y: 0 };
     document.addEventListener("mousemove", (e) => {
       if (!isPlaying) return;
-      if (document.pointerLockElement === canvas) {
+      if (document.pointerLockElement === glCanvas) {
         player.yaw -= e.movementX * 0.0026;
-        player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - e.movementY * 0.0024));
+        player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - e.movementY * 0.0024));
       } else if (dragging) {
         player.yaw -= (e.clientX - lastMouse.x) * 0.005;
-        player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - (e.clientY - lastMouse.y) * 0.005));
+        player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - (e.clientY - lastMouse.y) * 0.005));
       }
       lastMouse = { x: e.clientX, y: e.clientY };
     });
 
-    canvas.addEventListener("mousedown", (e) => {
+    glCanvas.addEventListener("mousedown", (e) => {
       if (!isPlaying) return;
       dragging = true;
       lastMouse = { x: e.clientX, y: e.clientY };
       if (e.button === 0) {
         mouseMining = true;
+        handSwing = 1.0;
         if (creativeMode) finishBreakBlock();
       } else if (e.button === 2) {
         placeOrEat();
@@ -1175,7 +1420,7 @@
         mineBarWrap.style.display = "none";
       }
     });
-    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    glCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     function castRay(ox, oy, oz, dx, dy, dz, maxDist) {
       let mapX = Math.floor(ox);
@@ -1187,56 +1432,29 @@
       const deltaDistZ = dz === 0 ? 1e30 : Math.abs(1 / dz);
 
       let stepX, sideDistX;
-      if (dx < 0) {
-        stepX = -1;
-        sideDistX = (ox - mapX) * deltaDistX;
-      } else {
-        stepX = 1;
-        sideDistX = (mapX + 1.0 - ox) * deltaDistX;
-      }
+      if (dx < 0) { stepX = -1; sideDistX = (ox - mapX) * deltaDistX; }
+      else { stepX = 1; sideDistX = (mapX + 1.0 - ox) * deltaDistX; }
 
       let stepY, sideDistY;
-      if (dy < 0) {
-        stepY = -1;
-        sideDistY = (oy - mapY) * deltaDistY;
-      } else {
-        stepY = 1;
-        sideDistY = (mapY + 1.0 - oy) * deltaDistY;
-      }
+      if (dy < 0) { stepY = -1; sideDistY = (oy - mapY) * deltaDistY; }
+      else { stepY = 1; sideDistY = (mapY + 1.0 - oy) * deltaDistY; }
 
       let stepZ, sideDistZ;
-      if (dz < 0) {
-        stepZ = -1;
-        sideDistZ = (oz - mapZ) * deltaDistZ;
-      } else {
-        stepZ = 1;
-        sideDistZ = (mapZ + 1.0 - oz) * deltaDistZ;
-      }
+      if (dz < 0) { stepZ = -1; sideDistZ = (oz - mapZ) * deltaDistZ; }
+      else { stepZ = 1; sideDistZ = (mapZ + 1.0 - oz) * deltaDistZ; }
 
-      let side = 0;
       let dist = 0;
       let prevX = mapX, prevY = mapY, prevZ = mapZ;
 
       while (dist < maxDist) {
-        prevX = mapX;
-        prevY = mapY;
-        prevZ = mapZ;
+        prevX = mapX; prevY = mapY; prevZ = mapZ;
 
         if (sideDistX < sideDistY && sideDistX < sideDistZ) {
-          dist = sideDistX;
-          sideDistX += deltaDistX;
-          mapX += stepX;
-          side = 0;
+          dist = sideDistX; sideDistX += deltaDistX; mapX += stepX;
         } else if (sideDistY < sideDistZ) {
-          dist = sideDistY;
-          sideDistY += deltaDistY;
-          mapY += stepY;
-          side = 1;
+          dist = sideDistY; sideDistY += deltaDistY; mapY += stepY;
         } else {
-          dist = sideDistZ;
-          sideDistZ += deltaDistZ;
-          mapZ += stepZ;
-          side = 2;
+          dist = sideDistZ; sideDistZ += deltaDistZ; mapZ += stepZ;
         }
 
         if (mapY < 0 || mapY >= MAX_Y) {
@@ -1245,22 +1463,8 @@
         }
 
         const block = getBlock(mapX, mapY, mapZ);
-        if (block !== 0) {
-          const hx = ox + dx * dist;
-          const hy = oy + dy * dist;
-          const hz = oz + dz * dist;
-          let u, v;
-          if (side === 0) {
-            u = hz - Math.floor(hz);
-            v = 1 - (hy - Math.floor(hy));
-          } else if (side === 1) {
-            u = hx - Math.floor(hx);
-            v = hz - Math.floor(hz);
-          } else {
-            u = hx - Math.floor(hx);
-            v = 1 - (hy - Math.floor(hy));
-          }
-          return { block, dist, side, u, v, x: mapX, y: mapY, z: mapZ, px: prevX, py: prevY, pz: prevZ, stepY };
+        if (isSolidBlock(block)) {
+          return { block, x: mapX, y: mapY, z: mapZ, px: prevX, py: prevY, pz: prevZ };
         }
       }
       return null;
@@ -1288,13 +1492,13 @@
       if (!targetedBlock) return;
       const { x, y, z, block } = targetedBlock;
       const info = BLOCKS[block];
-      if (!info || block === 0) return;
+      if (!info || !isSolidBlock(block)) return;
 
       setBlock(x, y, z, 0);
       playPop(220);
       blocksMined++;
+      handSwing = 1.0;
 
-      // Check if player had the right tool tier to harvest the item drop
       const canHarvest = creativeMode || !info.minPick || pickaxeTier >= info.minPick;
       if (canHarvest) {
         inventory[block] = (inventory[block] || 0) + 1;
@@ -1312,6 +1516,7 @@
     function placeOrEat() {
       const heldId = hotbarOrder[selectedSlot];
       const heldInfo = BLOCKS[heldId];
+      handSwing = 1.0;
 
       if (heldInfo && heldInfo.food) {
         if ((creativeMode || (inventory[heldId] || 0) > 0) && (player.hp < 20 || player.hunger < 20)) {
@@ -1353,92 +1558,109 @@
       for (let x = minX; x <= maxX; x++) {
         for (let y = minY; y <= maxY; y++) {
           for (let z = minZ; z <= maxZ; z++) {
-            if (getBlock(x, y, z) !== 0) return true;
+            if (isSolidBlock(getBlock(x, y, z))) return true;
           }
         }
       }
       return false;
     }
 
-    const ndcXArr = new Float32Array(RW);
-    const ndcYArr = new Float32Array(RH);
-    const fov = 0.78;
-    const aspect = RW / RH;
-    for (let px = 0; px < RW; px++) ndcXArr[px] = ((2 * px) / RW - 1) * fov * aspect;
-    for (let py = 0; py < RH; py++) ndcYArr[py] = (1 - (2 * py) / RH) * fov;
+    // Matrix Helpers for WebGL2 Camera
+    function makePerspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ]);
+    }
 
-    function render3DWorld() {
-      const sinY = Math.sin(player.yaw);
-      const cosY = Math.cos(player.yaw);
-      const sinP = Math.sin(player.pitch);
-      const cosP = Math.cos(player.pitch);
+    function makeViewMatrix(px, py, pz, yaw, pitch) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
 
-      const centerDir = getLookDir();
-      targetedBlock = castRay(player.x, player.y, player.z, centerDir.x, centerDir.y, centerDir.z, 6.5);
+      // Inverse of Translate(p) * RotateY(yaw) * RotateX(pitch)
+      const r00 = cy, r01 = 0, r02 = -sy;
+      const r10 = sy * sp, r11 = cp, r12 = cy * sp;
+      const r20 = sy * cp, r21 = -sp, r22 = cy * cp;
 
-      const tX = targetedBlock ? targetedBlock.x : -999999;
-      const tY = targetedBlock ? targetedBlock.y : -999999;
-      const tZ = targetedBlock ? targetedBlock.z : -999999;
-      const crackStage = (mineProgress * 8) | 0; // 0..7 progressive crack stages on target block
+      return new Float32Array([
+        r00, r10, r20, 0,
+        r01, r11, r21, 0,
+        r02, r12, r22, 0,
+        -(r00 * px + r01 * py + r02 * pz),
+        -(r10 * px + r11 * py + r12 * pz),
+        -(r20 * px + r21 * py + r22 * pz),
+        1
+      ]);
+    }
 
-      for (let py = 0; py < RH; py++) {
-        const ndcY = ndcYArr[py];
-        const ry0 = ndcY * cosP + sinP;
-        const rz0 = ndcY * sinP - cosP;
-        const rz0SinY = rz0 * sinY;
-        const rz0CosY = rz0 * cosY;
-        const rowOffset = py * RW;
+    // Draw First-Person 3D Hand / Held Pickaxe Overlay
+    function renderFirstPersonHand(dt) {
+      handCtx.clearRect(0, 0, handCanvas.width, handCanvas.height);
+      if (!isPlaying) return;
 
-        for (let px = 0; px < RW; px++) {
-          const ndcX = ndcXArr[px];
-          const dx = ndcX * cosY + rz0SinY;
-          const dy = ry0;
-          const dz = -ndcX * sinY + rz0CosY;
+      if (handSwing > 0) handSwing = Math.max(0, handSwing - dt * 4.5);
+      const swingOffset = Math.sin(handSwing * Math.PI) * 55;
+      const swingRot = -Math.sin(handSwing * Math.PI) * 0.45;
 
-          const hit = castRay(player.x, player.y, player.z, dx, dy, dz, 26);
-          let r, g, b;
+      const baseX = handCanvas.width - 135 - swingOffset * 0.6;
+      const baseY = handCanvas.height - 95 + swingOffset;
 
-          if (!hit) {
-            const t = Math.max(0, Math.min(1, 0.5 + dy * 0.9));
-            r = (140 - t * 65) | 0;
-            g = (210 - t * 55) | 0;
-            b = (252 - t * 15) | 0;
-          } else {
-            const texSet = blockTextures[hit.block] || blockTextures[3];
-            const texArr = (hit.side === 1 && hit.stepY < 0) ? texSet.top : texSet.side;
+      handCtx.save();
+      handCtx.translate(baseX, baseY);
+      handCtx.rotate(-0.28 + swingRot);
 
-            const tx = Math.max(0, Math.min(15, (hit.u * 16) | 0));
-            const ty = Math.max(0, Math.min(15, (hit.v * 16) | 0));
-            const tIdx = (ty << 4) | tx;
-
-            let shade = hit.side === 1 ? (hit.stepY < 0 ? 1.0 : 0.55) : hit.side === 0 ? 0.85 : 0.74;
-            const fog = hit.dist > 14 ? Math.min(1, (hit.dist - 14) * 0.083) : 0;
-
-            if (hit.x === tX && hit.y === tY && hit.z === tZ) {
-              if (tx === 0 || tx === 15 || ty === 0 || ty === 15) shade *= 0.35;
-              else shade = Math.min(1.35, shade * 1.16);
-
-              // Draw progressive crack lines across block pixels while mining!
-              if (crackStage > 0) {
-                const distCenter = Math.abs(tx - 7.5) + Math.abs(ty - 7.5);
-                if (distCenter <= crackStage * 1.8 && ((tx + ty) % 3 === 0 || (tx - ty + 16) % 4 === 0)) {
-                  shade *= 0.18;
-                }
-              }
-            }
-
-            const invFog = 1 - fog;
-            r = (texArr.r[tIdx] * shade * invFog + 125 * fog) | 0;
-            g = (texArr.g[tIdx] * shade * invFog + 205 * fog) | 0;
-            b = (texArr.b[tIdx] * shade * invFog + 250 * fog) | 0;
-          }
-
-          buf32[rowOffset + px] = (255 << 24) | (b << 16) | (g << 8) | r;
-        }
+      if (pickaxeTier > 0) {
+        // Wooden Handle
+        handCtx.fillStyle = "#92400e";
+        handCtx.fillRect(-10, -30, 18, 125);
+        // Pickaxe Head (Wood / Stone / Diamond)
+        const headColors = ["", "#b45309", "#94a3b8", "#38bdf8"];
+        handCtx.fillStyle = headColors[pickaxeTier];
+        handCtx.fillRect(-58, -46, 114, 22);
+        handCtx.fillStyle = "rgba(0,0,0,0.25)";
+        handCtx.fillRect(-58, -28, 114, 5);
+      } else {
+        // Blocky Survival Arm
+        handCtx.fillStyle = "#d99b72";
+        handCtx.fillRect(-20, -25, 48, 130);
+        handCtx.fillStyle = "#b87a52";
+        handCtx.fillRect(16, -25, 12, 130);
       }
 
-      offCtx.putImageData(imgData, 0, 0);
-      ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+      handCtx.restore();
+    }
+
+    function renderWebGLScene() {
+      gl.clearColor(0.49, 0.83, 0.99, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+      const aspect = glCanvas.width / Math.max(1, glCanvas.height);
+      const proj = makePerspective(1.22, aspect, 0.1, 70.0);
+      const view = makeViewMatrix(player.x, player.y, player.z, player.yaw, player.pitch);
+
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(uProjLoc, false, proj);
+      gl.uniformMatrix4fv(uViewLoc, false, view);
+      gl.uniform3f(uSkyColorLoc, 0.49, 0.83, 0.99);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+
+      for (const ch of chunks.values()) {
+        if (ch.count === 0) continue;
+        gl.bindVertexArray(ch.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, ch.count);
+      }
+      gl.bindVertexArray(null);
     }
 
     resetPlayerToSpawn();
@@ -1456,11 +1678,13 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
+      updateStreamingChunks(player.x, player.z);
+
       if (isPlaying) {
         if (keys["ArrowLeft"]) player.yaw += 2.1 * dt;
         if (keys["ArrowRight"]) player.yaw -= 2.1 * dt;
-        if (keys["ArrowUp"]) player.pitch = Math.min(1.1, player.pitch + 1.6 * dt);
-        if (keys["ArrowDown"]) player.pitch = Math.max(-1.1, player.pitch - 1.6 * dt);
+        if (keys["ArrowUp"]) player.pitch = Math.min(1.45, player.pitch + 1.6 * dt);
+        if (keys["ArrowDown"]) player.pitch = Math.max(-1.45, player.pitch - 1.6 * dt);
 
         const fx = -Math.sin(player.yaw);
         const fz = -Math.cos(player.yaw);
@@ -1480,14 +1704,18 @@
           if (!creativeMode) player.hunger = Math.max(0, player.hunger - 0.14 * dt);
         }
 
-        const speed = player.flying ? 11.5 : 6.2;
+        const inWater = getBlock(Math.floor(player.x), Math.floor(player.y - 0.8), Math.floor(player.z)) === 13;
+        const speed = player.flying ? 12.0 : inWater ? 3.8 : 6.4;
         player.vx = mx * speed;
         player.vz = mz * speed;
 
         if (player.flying) {
           player.vy = 0;
-          if (keys["Space"]) player.vy = 8.5;
-          if (keys["ShiftLeft"] || keys["ShiftRight"]) player.vy = -8.5;
+          if (keys["Space"]) player.vy = 9.0;
+          if (keys["ShiftLeft"] || keys["ShiftRight"]) player.vy = -9.0;
+        } else if (inWater) {
+          player.vy = keys["Space"] ? 4.8 : -2.2;
+          player.highestY = player.y;
         } else {
           player.vy -= 24 * dt;
           if (keys["Space"] && player.onGround) {
@@ -1547,9 +1775,9 @@
         }
       }
 
-      render3DWorld();
+      const centerDir = getLookDir();
+      targetedBlock = castRay(player.x, player.y, player.z, centerDir.x, centerDir.y, centerDir.z, 6.5);
 
-      // Hold-to-Mine Progress Update
       const activelyMining = isPlaying && (mouseMining || keys["KeyF"]);
       if (activelyMining && targetedBlock) {
         const key = `${targetedBlock.x},${targetedBlock.y},${targetedBlock.z}`;
@@ -1567,6 +1795,7 @@
         if (mineSoundTimer >= 0.22) {
           mineSoundTimer = 0;
           playPop(165);
+          handSwing = 0.85;
         }
 
         mineBarWrap.style.display = "block";
@@ -1581,13 +1810,16 @@
         mineBarWrap.style.display = "none";
       }
 
+      renderWebGLScene();
+      renderFirstPersonHand(dt);
+
       fpsCounter++;
       fpsTimer += dt;
       if (fpsTimer >= 0.5) {
         const fps = Math.round(fpsCounter / fpsTimer);
         fpsCounter = 0;
         fpsTimer = 0;
-        infoPill.textContent = `XYZ: ${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} • Endless • ${fps} FPS`;
+        infoPill.textContent = `XYZ: ${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} • WebGL2 • ${fps} FPS`;
       }
     }
 
