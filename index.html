@@ -166,6 +166,11 @@
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
     }
 
+    .voxel-icon {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
+    }
+
     .status-badge {
       font-size: 0.7rem;
       font-weight: 800;
@@ -236,6 +241,11 @@
       box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
     }
 
+    .voxel-link {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35);
+    }
+
     .play-link:hover {
       filter: brightness(1.1);
     }
@@ -256,7 +266,7 @@
 
     <div class="grid-header">
       <h2>All Popular Games</h2>
-      <span>5 Playable • Shared Wallet Enabled</span>
+      <span>6 Playable • Shared Wallet Enabled</span>
     </div>
 
     <main class="games-grid">
@@ -345,7 +355,7 @@
         <div>
           <div class="card-top">
             <div class="game-icon miner-icon">⛏️</div>
-            <span class="status-badge badge-live">● New</span>
+            <span class="status-badge badge-live">● Popular</span>
           </div>
           <div class="card-body" style="margin-top: 1rem;">
             <h3>Astro Miner</h3>
@@ -358,6 +368,26 @@
           </div>
         </div>
         <a href="astrominer.html" class="play-link miner-link">▶ Play Astro Miner</a>
+      </article>
+
+      <!-- Game 6: Voxel Craft -->
+      <article class="game-card playable">
+        <div>
+          <div class="card-top">
+            <div class="game-icon voxel-icon">🧱</div>
+            <span class="status-badge badge-live">● 3D Sandbox</span>
+          </div>
+          <div class="card-body" style="margin-top: 1rem;">
+            <h3>Voxel Craft</h3>
+            <p>Smooth 60 FPS 3D block sandbox! Mine Gold & Diamonds for Coins, build structures, and soar in Creative Flight.</p>
+            <div class="card-stats">
+              <span>⛏️ Mined: <strong id="vc-mined">0</strong></span>
+              <span>•</span>
+              <span>🪽 Creative Fly</span>
+            </div>
+          </div>
+        </div>
+        <a href="minecraft.html" class="play-link voxel-link">▶ Play Voxel Craft</a>
       </article>
     </main>
   </div>
@@ -372,6 +402,7 @@
     const ndBest = parseInt(localStorage.getItem("nd_best_dist") || "0", 10);
     const dhBest = parseInt(localStorage.getItem("dh_best_score") || "0", 10);
     const amBest = parseInt(localStorage.getItem("am_best_depth") || "0", 10);
+    const vcMined = parseInt(localStorage.getItem("vc_mined") || "0", 10);
 
     document.getElementById("hub-coins").textContent = coins.toLocaleString();
     document.getElementById("hub-shards").textContent = shards.toLocaleString();
@@ -382,6 +413,7 @@
     document.getElementById("nd-best").textContent = `${ndBest.toLocaleString()}m`;
     document.getElementById("dh-best").textContent = dhBest.toLocaleString();
     document.getElementById("am-best").textContent = `${amBest.toLocaleString()}m`;
+    document.getElementById("vc-mined").textContent = vcMined.toLocaleString();
   </script>
 </body>
 </html>
