@@ -8,6 +8,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --sq-light: #eeeed2;
+      --sq-dark: #769656;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -27,8 +32,9 @@
     }
 
     .game-shell {
+      position: relative;
       width: 100%;
-      max-width: 1040px;
+      max-width: 1120px;
       background: #0b1120;
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 24px;
@@ -42,7 +48,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.75rem 1.1rem;
+      padding: 0.7rem 1.1rem;
       background: #090d18;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       flex-wrap: wrap;
@@ -52,7 +58,7 @@
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.48rem;
       flex-wrap: wrap;
     }
 
@@ -103,22 +109,99 @@
 
     .arena {
       display: grid;
-      grid-template-columns: 1fr 310px;
+      grid-template-columns: 1fr 370px;
       gap: 1.25rem;
-      padding: 1.25rem;
-      align-items: center;
+      padding: 1.2rem;
+      align-items: start;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 880px) {
       .arena {
         grid-template-columns: 1fr;
       }
     }
 
-    .board-wrap {
+    .board-column {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* ACTIVE OPPONENT BAR ABOVE BOARD */
+    .opponent-bar {
+      width: 100%;
+      max-width: 520px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 0.65rem 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .avatar-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: #1e293b;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar-box svg {
+      width: 52px;
+      height: 52px;
+      animation: botIdle 2.4s ease-in-out infinite;
+    }
+
+    .avatar-box.thinking svg {
+      animation: botThink 0.45s ease-in-out infinite alternate;
+    }
+
+    .avatar-box.happy svg {
+      animation: botBounce 0.35s ease 2;
+    }
+
+    @keyframes botIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-2.5px) rotate(1.5deg); }
+    }
+
+    @keyframes botThink {
+      0% { transform: rotate(-6deg) scale(1.03); }
+      100% { transform: rotate(6deg) scale(1.03); }
+    }
+
+    @keyframes botBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .bot-blink {
+      transform-origin: center;
+      animation: blinkEyes 4.2s infinite;
+    }
+
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    .speech-bubble {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      line-height: 1.35;
+      margin-top: 0.32rem;
     }
 
     .chess-board {
@@ -131,33 +214,33 @@
       border-radius: 16px;
       overflow: hidden;
       border: 4px solid #1e293b;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
     }
 
     .sq {
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: clamp(1.8rem, 4.4vw, 2.75rem);
       cursor: pointer;
       position: relative;
-      transition: background 0.1s ease;
+      padding: 7%;
     }
 
     .sq.light {
-      background: #cbd5e1;
+      background: var(--sq-light);
     }
 
     .sq.dark {
-      background: #475569;
+      background: var(--sq-dark);
     }
 
     .sq.selected {
-      background: #38bdf8 !important;
+      box-shadow: inset 0 0 0 4px #38bdf8;
+      filter: brightness(1.1);
     }
 
     .sq.last-move {
-      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.75);
+      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.85);
     }
 
     .sq.in-check {
@@ -166,94 +249,244 @@
 
     .sq.valid-dot::after {
       content: "";
+      position: absolute;
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.42);
+      background: rgba(15, 23, 42, 0.38);
       pointer-events: none;
     }
 
     .sq.valid-capture::after {
       content: "";
       position: absolute;
-      inset: 8%;
+      inset: 7%;
       border-radius: 50%;
-      border: 4px solid rgba(239, 68, 68, 0.75);
+      border: 4px solid rgba(220, 38, 38, 0.85);
       pointer-events: none;
     }
 
-    .piece-w {
-      color: #ffffff;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 2px #000;
+    .piece-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
+      transition: transform 0.12s ease;
     }
 
-    .piece-b {
-      color: #0f172a;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    .sq:hover .piece-svg {
+      transform: scale(1.06);
     }
 
+    /* RIGHT SIDEBAR: BOT SELECTOR + MATCH LOG */
     .side-panel {
       background: #0f172a;
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 18px;
-      padding: 1.1rem;
+      padding: 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
+      gap: 0.75rem;
+      max-height: 670px;
     }
 
     .status-banner {
       background: #1e293b;
       border-left: 4px solid #38bdf8;
-      padding: 0.75rem 0.9rem;
+      padding: 0.62rem 0.85rem;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 800;
+    }
+
+    .bot-roster {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 275px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .bot-card {
+      background: #1e293b;
+      border: 2px solid rgba(148, 163, 184, 0.16);
+      border-radius: 13px;
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .bot-card:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateX(2px);
+    }
+
+    .bot-card.active {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .bot-mini-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bot-mini-avatar svg {
+      width: 38px;
+      height: 38px;
+    }
+
+    .bot-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bot-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .bot-name-row strong {
+      font-size: 0.84rem;
+      color: #f8fafc;
+    }
+
+    .elo-pill {
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fde047;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    .bot-desc-text {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .bot-flag-row {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
     .captured-box {
       background: #1e293b;
-      padding: 0.7rem 0.85rem;
-      border-radius: 12px;
-      font-size: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 11px;
+      font-size: 0.72rem;
       color: #94a3b8;
       display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .captured-row {
-      min-height: 24px;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
+      justify-content: space-between;
+      gap: 0.5rem;
     }
 
     .move-log {
       background: #090d18;
       border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 12px;
-      padding: 0.7rem;
-      height: 155px;
+      border-radius: 11px;
+      padding: 0.55rem 0.7rem;
+      height: 92px;
       overflow-y: auto;
       font-family: monospace;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: #cbd5e1;
-      line-height: 1.5;
+      line-height: 1.45;
     }
 
     .primary-btn {
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #fff;
       border: none;
-      padding: 0.75rem 1rem;
+      padding: 0.68rem 1rem;
       border-radius: 12px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .primary-btn:hover {
-      transform: translateY(-1px);
+    /* BOARD THEME SETTINGS MODAL */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 1.25rem;
+      z-index: 40;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .settings-card {
+      width: 100%;
+      max-width: 500px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 20px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .theme-option {
+      background: #1e293b;
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      cursor: pointer;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .theme-option.active {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .swatch-checker {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -263,8 +496,9 @@
       <div class="hud-group">
         <a href="index.html" class="hud-btn">🎮 Popular Games</a>
         <a href="updates.html" class="hud-btn">📢 Updates</a>
-        <button class="hud-btn active" id="mode-ai-btn">🤖 vs Smart Bot</button>
-        <button class="hud-btn" id="mode-2p-btn">👥 2 Players (Local)</button>
+        <button class="hud-btn active" id="mode-ai-btn">🤖 vs Bots</button>
+        <button class="hud-btn" id="mode-2p-btn">👥 2 Players</button>
+        <button class="hud-btn" id="settings-btn">⚙️ Settings</button>
       </div>
       <div class="hud-group">
         <div class="shard-badge">💠 <span id="shard-display">0</span></div>
@@ -273,35 +507,63 @@
     </div>
 
     <div class="arena">
-      <div class="board-wrap">
+      <!-- LEFT: OPPONENT AVATAR + SOLID PIECE CHESS BOARD -->
+      <div class="board-column">
+        <div class="opponent-bar" id="opponent-bar">
+          <div class="avatar-box" id="active-bot-avatar"></div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <strong id="active-bot-name" style="font-size:0.95rem;">Martin</strong>
+              <span class="elo-pill" id="active-bot-elo">250 Elo</span>
+              <span id="active-bot-flag" style="font-size:0.8rem; font-weight:700; color:#94a3b8;">🇧🇬 Bulgaria</span>
+            </div>
+            <div class="speech-bubble" id="bot-chat">"Hi! I'm Martin. Let's have a fun game of chess!"</div>
+          </div>
+        </div>
+
         <div class="chess-board" id="board"></div>
       </div>
 
+      <!-- RIGHT: BOT PERSONALITY PICKER & MATCH CONTROLS -->
       <div class="side-panel">
-        <div>
-          <h1 style="font-size:1.35rem; font-weight:900;">GRANDMASTER CHESS ♟️</h1>
-          <p style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">Win matches to earn +75 🪙 Coins & +2 💠 Shards!</p>
-        </div>
-
         <div class="status-banner" id="status-banner">White's Turn</div>
+
+        <div id="bot-picker-section">
+          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; margin-bottom:0.4rem;">
+            🎭 Choose Your Bot Opponent (Chess.com Style):
+          </div>
+          <div class="bot-roster" id="bot-roster"></div>
+        </div>
 
         <div class="captured-box">
           <div>
-            <span>Captured by White:</span>
-            <div class="captured-row" id="cap-by-w"></div>
+            <span>White Captures:</span>
+            <div id="cap-by-w" style="font-weight:800; color:#f8fafc; margin-top:2px;">None</div>
           </div>
           <div>
-            <span>Captured by Black:</span>
-            <div class="captured-row" id="cap-by-b"></div>
+            <span>Black Captures:</span>
+            <div id="cap-by-b" style="font-weight:800; color:#f8fafc; margin-top:2px;">None</div>
           </div>
         </div>
 
         <div>
-          <div style="font-size:0.72rem; font-weight:700; color:#94a3b8; margin-bottom:4px;">Move History</div>
+          <div style="font-size:0.72rem; font-weight:700; color:#94a3b8; margin-bottom:3px;">Move History</div>
           <div class="move-log" id="move-log">Game started. White to move.</div>
         </div>
 
-        <button class="primary-btn" id="reset-btn">↻ New Match</button>
+        <button class="primary-btn" id="reset-btn">↻ Start / Rematch</button>
+      </div>
+    </div>
+
+    <!-- BOARD COLOR SETTINGS MODAL -->
+    <div class="modal-overlay" id="settings-modal">
+      <div class="settings-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="font-size:1.15rem; font-weight:900;">⚙️ Board Color Settings</h2>
+          <button class="hud-btn" id="close-settings-btn">✕ Done</button>
+        </div>
+        <p style="font-size:0.8rem; color:#94a3b8;">Choose a high-contrast board palette so every solid chess piece stands out clearly:</p>
+        <div class="theme-grid" id="theme-grid"></div>
       </div>
     </div>
   </div>
@@ -312,6 +574,8 @@
     const moveLogEl = document.getElementById("move-log");
     const capByWEl = document.getElementById("cap-by-w");
     const capByBEl = document.getElementById("cap-by-b");
+    const botChatEl = document.getElementById("bot-chat");
+    const activeBotAvatarEl = document.getElementById("active-bot-avatar");
 
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
@@ -324,12 +588,355 @@
     }
     syncWallet();
 
-    const SYMBOLS = {
-      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
-      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
-    };
+    // =========================================================================
+    // 1. BOARD COLOR THEMES (SAVED IN LOCALSTORAGE)
+    // =========================================================================
+    const BOARD_THEMES = [
+      { id: "green", name: "Tournament Green", light: "#eeeed2", dark: "#769656" },
+      { id: "walnut", name: "Classic Walnut", light: "#f0d9b5", dark: "#b58863" },
+      { id: "icy", name: "Icy Sea", light: "#dee3e6", dark: "#6889a6" },
+      { id: "blue", name: "Royal Blue", light: "#e2e8f0", dark: "#3b6998" },
+      { id: "bubblegum", name: "Bubblegum", light: "#fce7f3", dark: "#db2777" },
+      { id: "slate", name: "Obsidian Slate", light: "#cbd5e1", dark: "#475569" }
+    ];
 
+    let activeThemeId = localStorage.getItem("chess_board_theme") || "green";
+
+    function applyBoardTheme(id) {
+      const theme = BOARD_THEMES.find((t) => t.id === id) || BOARD_THEMES[0];
+      activeThemeId = theme.id;
+      localStorage.setItem("chess_board_theme", activeThemeId);
+      document.documentElement.style.setProperty("--sq-light", theme.light);
+      document.documentElement.style.setProperty("--sq-dark", theme.dark);
+      renderThemeModal();
+    }
+
+    function renderThemeModal() {
+      const grid = document.getElementById("theme-grid");
+      grid.innerHTML = "";
+      BOARD_THEMES.forEach((t) => {
+        const btn = document.createElement("button");
+        btn.className = `theme-option${t.id === activeThemeId ? " active" : ""}`;
+        btn.innerHTML = `
+          <div class="swatch-checker">
+            <div style="background:${t.light};"></div>
+            <div style="background:${t.dark};"></div>
+            <div style="background:${t.dark};"></div>
+            <div style="background:${t.light};"></div>
+          </div>
+          <span>${t.name}</span>
+        `;
+        btn.addEventListener("click", () => applyBoardTheme(t.id));
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("settings-btn").addEventListener("click", () => {
+      renderThemeModal();
+      document.getElementById("settings-modal").classList.add("active");
+    });
+    document.getElementById("close-settings-btn").addEventListener("click", () => {
+      document.getElementById("settings-modal").classList.remove("active");
+    });
+
+    // =========================================================================
+    // 2. SOLID HIGH-CONTRAST SVG CHESS PIECES (ZERO SEE-THROUGH HOLES!)
+    // =========================================================================
+    function getSolidPieceSVG(code) {
+      const isWhite = code[0] === "w";
+      const type = code[1];
+      const fill = isWhite ? "#ffffff" : "#1e293b";
+      const stroke = isWhite ? "#0f172a" : "#000000";
+      const accent = isWhite ? "#cbd5e1" : "#64748b";
+
+      const shapes = {
+        P: `<circle cx="22.5" cy="13" r="5.5" fill="${fill}" stroke="${stroke}" stroke-width="2.6"/>
+            <path d="M14 23 C14 19 31 19 31 23 L29 31 L34 37 L11 37 L16 31 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.6" stroke-linejoin="round"/>`,
+        R: `<path d="M11 37 L34 37 L32 32 L13 32 Z M14 32 L15 17 L30 17 L31 32 Z M12 17 L12 10 L17 10 L17 13 L20.5 13 L20.5 10 L24.5 10 L24.5 13 L28 13 L28 10 L33 10 L33 17 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>`,
+        N: `<path d="M12 37 L34 37 L32 32 L14 32 Z M16 32 C16 25 22 23 22 19 C19 20 15 21 13 18 C12 15 16 11 21 9 L23 6 L26 9 C31 11 33 18 31 32 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="19" cy="14" r="1.6" fill="${stroke}"/>`,
+        B: `<path d="M11 37 L34 37 L32 33 L13 33 Z M16 33 C14 26 15 18 22.5 12 C30 18 31 26 29 33 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="22.5" cy="8.5" r="2.8" fill="${fill}" stroke="${stroke}" stroke-width="2.3"/>
+            <path d="M22.5 17 L22.5 25 M19 21 L26 21" stroke="${accent}" stroke-width="2.4" stroke-linecap="round"/>`,
+        Q: `<path d="M11 37 L34 37 L32 32 L13 32 Z M13 32 L9 15 L17 23 L22.5 12 L28 23 L36 15 L32 32 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="9" cy="13" r="2.2" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="22.5" cy="9.5" r="2.4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <circle cx="36" cy="13" r="2.2" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`,
+        K: `<path d="M11 37 L34 37 L32 32 L13 32 Z M14 32 C11 23 13 16 22.5 16 C32 16 34 23 31 32 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M22.5 6 L22.5 15 M18 10.5 L27 10.5" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>
+            <path d="M22.5 6.5 L22.5 14.5 M18.5 10.5 L26.5 10.5" stroke="${fill}" stroke-width="1.4" stroke-linecap="round"/>`
+      };
+
+      return `<svg class="piece-svg" viewBox="0 0 45 45">${shapes[type]}</svg>`;
+    }
+
+    // =========================================================================
+    // 3. ANIMATED CHESS.COM-STYLE BOT PERSONALITIES (ELO, FLAGS & QUOTES)
+    // =========================================================================
+    const BOTS = [
+      {
+        id: "martin",
+        name: "Martin",
+        elo: 250,
+        flag: "🇧🇬",
+        country: "Bulgaria",
+        desc: "Friendly beginner who loves pushing random pawns and blundering pieces.",
+        rewardCoins: 30,
+        rewardShards: 1,
+        blunderChance: 0.65,
+        aggression: 0.1,
+        quotes: {
+          intro: "Hi! I'm Martin. My kids taught me how the horsey moves!",
+          capture: "Ooh! Look, I took one of your pieces!",
+          blunder: "Wait... was my piece undefended there?",
+          check: "Whoa! My King is scared!"
+        },
+        avatar: `<svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#1e3a8a"/>
+          <circle cx="32" cy="36" r="18" fill="#fdba74"/>
+          <path d="M15 28 C16 14 48 14 49 28 C44 21 20 21 15 28 Z" fill="#78350f"/>
+          <g class="bot-blink">
+            <circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/>
+          </g>
+          <path d="M24 44 Q32 51 40 44" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: "bella",
+        name: "Bella",
+        elo: 600,
+        flag: "🇦🇺",
+        country: "Australia",
+        desc: "Energetic club player who attacks early with her knights and bishops.",
+        rewardCoins: 45,
+        rewardShards: 1,
+        blunderChance: 0.35,
+        aggression: 0.5,
+        quotes: {
+          intro: "G'day! Ready for an exciting attack on the center?",
+          capture: "Boom! Right into my trap!",
+          blunder: "No worries, I'll bounce right back!",
+          check: "Crikey, nice check!"
+        },
+        avatar: `<svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#065f46"/>
+          <path d="M12 46 C12 20 52 20 52 46" fill="#facc15"/>
+          <circle cx="32" cy="35" r="17" fill="#fed7aa"/>
+          <g class="bot-blink">
+            <circle cx="25" cy="33" r="3" fill="#0f172a"/><circle cx="39" cy="33" r="3" fill="#0f172a"/>
+          </g>
+          <path d="M25 43 Q32 49 39 43" stroke="#be123c" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: "sven",
+        name: "Sven",
+        elo: 1000,
+        flag: "🇸🇪",
+        country: "Sweden",
+        desc: "Solid positional player who castles fast and builds strong pawn chains.",
+        rewardCoins: 60,
+        rewardShards: 2,
+        blunderChance: 0.16,
+        aggression: 0.25,
+        quotes: {
+          intro: "Hej! Good structure and patience win chess games.",
+          capture: "A clean material advantage for me.",
+          blunder: "Hmm, I miscalculated that exchange.",
+          check: "A sharp check. Let me find safety."
+        },
+        avatar: `<svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#0369a1"/>
+          <circle cx="32" cy="36" r="18" fill="#fde68a"/>
+          <path d="M14 27 L22 15 L32 21 L42 15 L50 27 Z" fill="#fef08a"/>
+          <g class="bot-blink">
+            <rect x="20" y="31" width="9" height="6" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <rect x="35" y="31" width="9" height="6" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="24.5" cy="34" r="2" fill="#0f172a"/><circle cx="39.5" cy="34" r="2" fill="#0f172a"/>
+          </g>
+          <path d="M26 45 L38 45" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: "nelson",
+        name: "Nelson",
+        elo: 1300,
+        flag: "🇺🇸",
+        country: "USA",
+        desc: "Aggressive Queen-rusher who tries to checkmate your King early!",
+        rewardCoins: 80,
+        rewardShards: 2,
+        blunderChance: 0.08,
+        aggression: 1.4,
+        quotes: {
+          intro: "Watch your f7 pawn—my Queen is coming out early!",
+          capture: "Too slow! My attack is unstoppable!",
+          blunder: "Hey! Stop chasing my Queen around!",
+          check: "Check! Feel the pressure!"
+        },
+        avatar: `<svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#991b1b"/>
+          <circle cx="32" cy="36" r="18" fill="#fdba74"/>
+          <path d="M14 26 L48 22 L45 14 L18 18 Z" fill="#1e293b"/>
+          <path d="M20 29 L28 32 M44 29 L36 32" stroke="#0f172a" stroke-width="2.5"/>
+          <g class="bot-blink">
+            <circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/>
+          </g>
+          <path d="M24 46 Q32 41 40 46" stroke="#0f172a" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        id: "elena",
+        name: "Elena",
+        elo: 1700,
+        flag: "🇪🇸",
+        country: "Spain",
+        desc: "Sharp tactician who hunts for forks, pins, and discovered attacks.",
+        rewardCoins: 110,
+        rewardShards: 3,
+        blunderChance: 0.02,
+        aggression: 0.9,
+        quotes: {
+          intro: "¡Hola! Look closely at every diagonal—tactics are everywhere.",
+          capture: "Did you miss that tactical fork?",
+          blunder: "¡Ay! Well played, I didn't see that reply.",
+          check: "Check! Every tempo counts."
+        },
+        avatar: `<svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#6d28d9"/>
+          <circle cx="32" cy="36" r="18" fill="#fed7aa"/>
+          <path d="M14 34 C14 14 50 14 50 34 C46 22 18 22 14 34 Z" fill="#1e1b4b"/>
+          <g class="bot-blink">
+            <circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/>
+          </g>
+          <path d="M25 44 Q32 49 39 44" stroke="#9f1239" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: "magnusx",
+        name: "Magnus-X",
+        elo: 2200,
+        flag: "🇳🇴",
+        country: "Norway",
+        desc: "Cold-blooded endgame master who squeezes tiny advantages until you crack.",
+        rewardCoins: 160,
+        rewardShards: 4,
+        blunderChance: 0.0,
+        aggression: 0.7,
+        quotes: {
+          intro: "I don't need tricks. I will outplay you move by move.",
+          capture: "Precision. You gave me an inch and I took the board.",
+          blunder: "Interesting move. Let's see if it holds.",
+          check: "Check. Your King has nowhere to hide."
+        },
+        avatar: `<svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#0f172a"/>
+          <circle cx="32" cy="36" r="18" fill="#fde68a"/>
+          <path d="M15 26 C18 15 46 15 49 26 L45 22 L19 22 Z" fill="#92400e"/>
+          <g class="bot-blink">
+            <rect x="21" y="32" width="8" height="4" rx="1" fill="#38bdf8"/>
+            <rect x="35" y="32" width="8" height="4" rx="1" fill="#38bdf8"/>
+          </g>
+          <path d="M26 45 L38 45" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: "mittens",
+        name: "Mittens",
+        elo: 2500,
+        flag: "🐱",
+        country: "Cat Realm",
+        desc: "An adorable tiny kitten hiding a ruthless 2500-Elo grandmaster brain.",
+        rewardCoins: 250,
+        rewardShards: 6,
+        blunderChance: 0.0,
+        aggression: 1.2,
+        quotes: {
+          intro: "Meow! *purrs ominously while calculating 14 moves ahead*",
+          capture: "Mew! That piece belongs to Mittens now. 🐾",
+          blunder: "Hiss... you are stronger than you look, human.",
+          check: "Meow! Check! Nowhere to run!"
+        },
+        avatar: `<svg viewBox="0 0 64 64">
+          <rect width="64" height="64" rx="14" fill="#312e81"/>
+          <polygon points="15,28 19,10 30,22" fill="#f8fafc"/>
+          <polygon points="49,28 45,10 34,22" fill="#f8fafc"/>
+          <circle cx="32" cy="37" r="17" fill="#f8fafc"/>
+          <g class="bot-blink">
+            <circle cx="25" cy="35" r="4" fill="#10b981"/><circle cx="39" cy="35" r="4" fill="#10b981"/>
+            <circle cx="25" cy="35" r="2" fill="#0f172a"/><circle cx="39" cy="35" r="2" fill="#0f172a"/>
+          </g>
+          <polygon points="30,41 34,41 32,43.5" fill="#fb7185"/>
+          <path d="M27 45 Q32 48 37 45" stroke="#0f172a" stroke-width="2" fill="none"/>
+        </svg>`
+      }
+    ];
+
+    let activeBot = BOTS[0];
+
+    function setBotSpeech(text, animClass = "") {
+      botChatEl.textContent = `"${text}"`;
+      activeBotAvatarEl.classList.remove("thinking", "happy");
+      if (animClass) {
+        void activeBotAvatarEl.offsetWidth;
+        activeBotAvatarEl.classList.add(animClass);
+      }
+    }
+
+    function updateOpponentHeader() {
+      if (!vsBot) {
+        activeBotAvatarEl.innerHTML = `<span style="font-size:1.8rem;">👥</span>`;
+        document.getElementById("active-bot-name").textContent = "Local Player 2";
+        document.getElementById("active-bot-elo").textContent = "2P Mode";
+        document.getElementById("active-bot-flag").textContent = "🌍 Pass & Play";
+        botChatEl.textContent = "Pass the mouse or screen between White and Black!";
+        return;
+      }
+      activeBotAvatarEl.innerHTML = activeBot.avatar;
+      document.getElementById("active-bot-name").textContent = activeBot.name;
+      document.getElementById("active-bot-elo").textContent = `${activeBot.elo} Elo`;
+      document.getElementById("active-bot-flag").textContent = `${activeBot.flag} ${activeBot.country}`;
+      setBotSpeech(activeBot.quotes.intro);
+    }
+
+    function renderBotRoster() {
+      const rosterEl = document.getElementById("bot-roster");
+      rosterEl.innerHTML = "";
+      BOTS.forEach((bot) => {
+        const card = document.createElement("div");
+        card.className = `bot-card${bot.id === activeBot.id ? " active" : ""}`;
+        card.innerHTML = `
+          <div class="bot-mini-avatar">${bot.avatar}</div>
+          <div class="bot-meta">
+            <div class="bot-name-row">
+              <strong>${bot.name}</strong>
+              <span class="elo-pill">${bot.elo} Elo</span>
+            </div>
+            <div class="bot-desc-text">${bot.desc}</div>
+            <div class="bot-flag-row">
+              <span>${bot.flag} ${bot.country}</span>
+              <span>•</span>
+              <span style="color:#fde047;">Win: +${bot.rewardCoins} 🪙</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          activeBot = bot;
+          vsBot = true;
+          document.getElementById("mode-ai-btn").classList.add("active");
+          document.getElementById("mode-2p-btn").classList.remove("active");
+          renderBotRoster();
+          initGame();
+        });
+        rosterEl.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 4. FULL CHESS RULES & PERSONALITY-DRIVEN BOT ENGINE
+    // =========================================================================
     const PIECE_VALUES = { P: 10, N: 32, B: 33, R: 50, Q: 90, K: 900 };
+    const PIECE_NAMES = { P: "Pawn", N: "Knight", B: "Bishop", R: "Rook", Q: "Queen", K: "King" };
 
     let board = [];
     let turn = "w";
@@ -364,6 +971,8 @@
       historyLines = [];
       castling = { wK: true, wQ: true, bK: true, bQ: true };
       moveLogEl.textContent = "Game started. White to move.";
+      statusBanner.textContent = "White's Turn";
+      updateOpponentHeader();
       updateUI();
     }
 
@@ -475,11 +1084,9 @@
       next[move.r][move.c] = piece;
       next[fromR][fromC] = null;
 
-      // Pawn promotion to Queen
       if (piece[1] === "P" && (move.r === 0 || move.r === 7)) {
         next[move.r][move.c] = color + "Q";
       }
-      // Castling rook shift
       if (move.castle === "K") {
         next[fromR][5] = color + "R";
         next[fromR][7] = null;
@@ -528,8 +1135,8 @@
       const piece = board[fromR][fromC];
       const captured = board[move.r][move.c];
       if (captured) {
-        if (turn === "w") capByW.push(SYMBOLS[captured]);
-        else capByB.push(SYMBOLS[captured]);
+        if (turn === "w") capByW.push(PIECE_NAMES[captured[1]]);
+        else capByB.push(PIECE_NAMES[captured[1]]);
       }
 
       if (piece === "wK") { castling.wK = false; castling.wQ = false; }
@@ -542,11 +1149,12 @@
       board = applyMoveToBoard(board, fromR, fromC, move);
       lastMove = { fromR, fromC, toR: move.r, toC: move.c };
 
-      const note = `${turn === "w" ? "White" : "Black"}: ${SYMBOLS[piece]} ${coordName(fromR, fromC)} → ${coordName(move.r, move.c)}${captured ? " ×" + SYMBOLS[captured] : ""}`;
+      const note = `${turn === "w" ? "White" : activeBot.name}: ${PIECE_NAMES[piece[1]]} ${coordName(fromR, fromC)} → ${coordName(move.r, move.c)}${captured ? " ×" + PIECE_NAMES[captured[1]] : ""}`;
       historyLines.push(note);
       moveLogEl.innerHTML = historyLines.join("<br>");
       moveLogEl.scrollTop = moveLogEl.scrollHeight;
 
+      const moverWasBlack = turn === "b";
       turn = turn === "w" ? "b" : "w";
       selected = null;
       legalMoves = [];
@@ -554,27 +1162,42 @@
       const nextMoves = getAllLegalMoves(board, turn, castling);
       const inCheck = isKingInCheck(board, turn);
 
+      if (vsBot) {
+        if (moverWasBlack && captured) {
+          setBotSpeech(activeBot.quotes.capture, "happy");
+        } else if (!moverWasBlack && inCheck) {
+          setBotSpeech(activeBot.quotes.check, "thinking");
+        } else if (!moverWasBlack && captured) {
+          setBotSpeech(activeBot.quotes.blunder);
+        }
+      }
+
       if (nextMoves.length === 0) {
         gameOver = true;
         if (inCheck) {
-          const winner = turn === "w" ? "Black" : "White";
+          const winner = turn === "w" ? (vsBot ? activeBot.name : "Black") : "White";
           statusBanner.textContent = `🏆 Checkmate! ${winner} Wins!`;
-          if (winner === "White") {
-            coins += 75;
-            starShards += 2;
+          if (turn === "b") {
+            const rewardC = vsBot ? activeBot.rewardCoins : 50;
+            const rewardS = vsBot ? activeBot.rewardShards : 1;
+            coins += rewardC;
+            starShards += rewardS;
             syncWallet();
+            if (vsBot) setBotSpeech(`GG! You defeated me and earned +${rewardC} Coins!`);
           }
         } else {
           statusBanner.textContent = "🤝 Stalemate! Draw Game.";
         }
       } else {
-        statusBanner.textContent = `${turn === "w" ? "White" : "Black"}'s Turn${inCheck ? " (CHECK!)" : ""}`;
+        const turnName = turn === "w" ? "White" : (vsBot ? activeBot.name : "Black");
+        statusBanner.textContent = `${turnName}'s Turn${inCheck ? " (CHECK!)" : ""}`;
       }
 
       updateUI();
 
       if (!gameOver && vsBot && turn === "b") {
-        setTimeout(makeBotMove, 320);
+        activeBotAvatarEl.classList.add("thinking");
+        setTimeout(makeBotMove, 380);
       }
     }
 
@@ -585,7 +1208,7 @@
           const p = b[r][c];
           if (!p) continue;
           const centerBonus = (3.5 - Math.abs(3.5 - c)) + (3.5 - Math.abs(3.5 - r));
-          const val = PIECE_VALUES[p[1]] + centerBonus * 0.4;
+          const val = PIECE_VALUES[p[1]] + centerBonus * 0.45;
           score += p[0] === "b" ? val : -val;
         }
       }
@@ -593,14 +1216,24 @@
     }
 
     function makeBotMove() {
+      activeBotAvatarEl.classList.remove("thinking");
       if (gameOver || turn !== "b") return;
       const allBlack = getAllLegalMoves(board, "b", castling);
       if (allBlack.length === 0) return;
+
+      // Low-Elo bots occasionally pick a random playful move based on blunderChance
+      if (Math.random() < activeBot.blunderChance) {
+        const randMove = allBlack[Math.floor(Math.random() * allBlack.length)];
+        executeMove(randMove.fromR, randMove.fromC, randMove.move);
+        return;
+      }
 
       let bestChoice = allBlack[0];
       let bestScore = -99999;
 
       for (const item of allBlack) {
+        const movingPiece = board[item.fromR][item.fromC];
+        const targetPiece = board[item.move.r][item.move.c];
         const afterBlack = applyMoveToBoard(board, item.fromR, item.fromC, item.move);
         const whiteReplies = getAllLegalMoves(afterBlack, "w", null);
         let worstReplyScore = evaluateBoard(afterBlack);
@@ -615,9 +1248,16 @@
           }
         }
 
-        const jitter = (Math.random() - 0.5) * 1.8;
-        if (worstReplyScore + jitter > bestScore) {
-          bestScore = worstReplyScore + jitter;
+        // Personality weighting (e.g., Nelson loves early Queen moves, aggressive bots love captures)
+        let styleBonus = 0;
+        if (targetPiece) styleBonus += activeBot.aggression * 2.2;
+        if (activeBot.id === "nelson" && movingPiece === "bQ") styleBonus += 3.5;
+
+        const noiseScale = Math.max(0.2, (2500 - activeBot.elo) / 550);
+        const jitter = (Math.random() - 0.5) * noiseScale;
+
+        if (worstReplyScore + styleBonus + jitter > bestScore) {
+          bestScore = worstReplyScore + styleBonus + jitter;
           bestChoice = item;
         }
       }
@@ -647,8 +1287,8 @@
     }
 
     function updateUI() {
-      capByWEl.textContent = capByW.join(" ");
-      capByBEl.textContent = capByB.join(" ");
+      capByWEl.textContent = capByW.length ? capByW.join(", ") : "None";
+      capByBEl.textContent = capByB.length ? capByB.join(", ") : "None";
 
       const wCheck = isKingInCheck(board, "w");
       const bCheck = isKingInCheck(board, "b");
@@ -676,10 +1316,7 @@
           }
 
           if (piece) {
-            const span = document.createElement("span");
-            span.className = piece[0] === "w" ? "piece-w" : "piece-b";
-            span.textContent = SYMBOLS[piece];
-            sq.appendChild(span);
+            sq.innerHTML = getSolidPieceSVG(piece);
           }
 
           sq.addEventListener("click", () => handleSquareClick(r, c));
@@ -692,6 +1329,7 @@
       vsBot = true;
       document.getElementById("mode-ai-btn").classList.add("active");
       document.getElementById("mode-2p-btn").classList.remove("active");
+      document.getElementById("bot-picker-section").style.display = "block";
       initGame();
     });
 
@@ -699,11 +1337,14 @@
       vsBot = false;
       document.getElementById("mode-2p-btn").classList.add("active");
       document.getElementById("mode-ai-btn").classList.remove("active");
+      document.getElementById("bot-picker-section").style.display = "none";
       initGame();
     });
 
     document.getElementById("reset-btn").addEventListener("click", initGame);
 
+    applyBoardTheme(activeThemeId);
+    renderBotRoster();
     initGame();
   </script>
   <script src="fullscreen.js"></script>
