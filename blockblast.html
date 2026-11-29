@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Block Blast 🧩 | Popular Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #060913 70%, #020308 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem;
+      overflow-x: hidden;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      background: #0b1120;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 40px rgba(56, 189, 248, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 1rem;
+      background: #090d18;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.72rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: #38bdf8;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .coin-badge {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 0.38rem 0.68rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .shard-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 0.38rem 0.68rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    /* SCORE HEADER */
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.25rem 0.35rem;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .score-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .score-val {
+      font-size: 1.9rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .best-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1.1;
+    }
+
+    .combo-pill {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .combo-pill.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* MAIN BOARD AREA */
+    .play-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.65rem 1rem 1.15rem;
+      gap: 0.9rem;
+    }
+
+    .board-frame {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border: 3px solid #1e293b;
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.65), 0 16px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .grid-8x8 {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 5px;
+    }
+
+    .cell {
+      background: #172033;
+      border-radius: 7px;
+      position: relative;
+      transition: transform 0.08s ease, background 0.1s ease;
+    }
+
+    .cell.filled {
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.38), inset 0 -3px 0 rgba(0, 0, 0, 0.32);
+    }
+
+    .cell.ghost {
+      opacity: 0.48;
+      transform: scale(0.95);
+    }
+
+    .cell.will-clear {
+      box-shadow: 0 0 14px #ffffff, inset 0 0 0 2px #ffffff !important;
+      filter: brightness(1.28);
+      transform: scale(1.04);
+      z-index: 2;
+    }
+
+    .cell.bomb-hover {
+      background: rgba(239, 68, 68, 0.55) !important;
+      box-shadow: inset 0 0 0 2px #fca5a5;
+    }
+
+    /* FLOATING CALLOUT TEXT */
+    .callout-banner {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 20px rgba(250, 204, 21, 0.6);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 15;
+      white-space: nowrap;
+      transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.25s ease;
+    }
+
+    .callout-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -65%) scale(1.05);
+    }
+
+    /* 3-PIECE TRAY */
+    .tray {
+      width: 100%;
+      max-width: 440px;
+      height: 112px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      padding: 0.55rem;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .tray-slot {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: grab;
+      transition: transform 0.12s ease, background 0.12s ease;
+      touch-action: none;
+    }
+
+    .tray-slot:hover:not(.empty) {
+      background: rgba(56, 189, 248, 0.08);
+      transform: scale(1.05);
+    }
+
+    .tray-slot.selected {
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: inset 0 0 0 2px #38bdf8;
+    }
+
+    .tray-slot.dragging {
+      opacity: 0.25;
+    }
+
+    .tray-slot.unplaceable {
+      opacity: 0.35;
+      filter: grayscale(0.6);
+    }
+
+    .mini-piece {
+      display: grid;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .mini-cell {
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+    }
+
+    .mini-cell.on {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    /* DRAGGING FLOATING PIECE */
+    .drag-follower {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      display: grid;
+      gap: 5px;
+      transform: translate(-50%, -115%);
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.75));
+    }
+
+    .drag-follower.hidden {
+      display: none;
+    }
+
+    .drag-cell {
+      width: 40px;
+      height: 40px;
+      border-radius: 7px;
+    }
+
+    .drag-cell.on {
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(0, 0, 0, 0.32);
+    }
+
+    /* BOTTOM POWER-UPS BAR */
+    .powerups-bar {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .power-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.55rem 0.45rem;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .power-btn:hover {
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .power-btn.active {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    /* GAME OVER / REVIVE OVERLAY */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 9, 19, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.25rem;
+      z-index: 40;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 22px;
+      padding: 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-btn {
+      border: none;
+      padding: 0.8rem 1rem;
+      border-radius: 13px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .revive-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+    }
+
+    .restart-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="top-hud">
+      <div class="hud-group">
+        <a href="index.html" class="hud-btn">🎮 Popular Games</a>
+        <a href="updates.html" class="hud-btn">📢 Updates</a>
+        <button class="hud-btn" id="new-game-btn">↻ New Run</button>
+      </div>
+      <div class="hud-group">
+        <div class="shard-badge">💠 <span id="shard-display">0</span></div>
+        <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
+      </div>
+    </div>
+
+    <div class="score-header">
+      <div class="score-box">
+        <span class="score-label">Score</span>
+        <span class="score-val" id="score-display">0</span>
+      </div>
+      <div class="combo-pill" id="combo-pill">🔥 COMBO ×2</div>
+      <div class="score-box" style="text-align:right;">
+        <span class="score-label">👑 Best</span>
+        <span class="best-val" id="best-display">0</span>
+      </div>
+    </div>
+
+    <div class="play-area">
+      <div class="board-frame" id="board-frame">
+        <div class="grid-8x8" id="grid"></div>
+        <div class="callout-banner" id="callout">COMBO ×2!</div>
+      </div>
+
+      <div class="tray" id="tray"></div>
+
+      <div class="powerups-bar">
+        <button class="power-btn" id="reroll-btn">
+          <span>🔄 Reroll Tray</span>
+          <span style="font-size:0.66rem; color:#fde047;">🪙 35 Coins</span>
+        </button>
+        <button class="power-btn" id="bomb-btn">
+          <span>💣 3×3 Bomb</span>
+          <span style="font-size:0.66rem; color:#fde047;">🪙 50 Coins</span>
+        </button>
+        <button class="power-btn" id="sound-btn">
+          <span>🔊 Pop SFX</span>
+          <span style="font-size:0.66rem; color:#7dd3fc;">ON</span>
+        </button>
+      </div>
+
+      <!-- NO MORE MOVES / REVIVE MODAL -->
+      <div class="overlay hidden" id="gameover-overlay">
+        <div class="modal-card">
+          <h2 style="font-size:1.65rem; font-weight:900; color:#f8fafc;" id="modal-title">No More Moves!</h2>
+          <p style="font-size:0.84rem; color:#cbd5e1;" id="modal-desc">
+            Your remaining blocks don't fit anywhere on the 8×8 grid.
+          </p>
+          <div style="background:#1e293b; border-radius:14px; padding:0.85rem; display:flex; justify-content:space-around;">
+            <div>
+              <div style="font-size:0.68rem; color:#94a3b8; font-weight:800;">FINAL SCORE</div>
+              <div style="font-size:1.45rem; font-weight:900; color:#38bdf8;" id="final-score">0</div>
+            </div>
+            <div>
+              <div style="font-size:0.68rem; color:#94a3b8; font-weight:800;">REWARD EARNED</div>
+              <div style="font-size:1.45rem; font-weight:900; color:#fde047;" id="reward-earned">+0 🪙</div>
+            </div>
+          </div>
+          <button class="modal-btn revive-btn" id="revive-btn">💖 Free Revive (Clear 3 Rows)</button>
+          <button class="modal-btn restart-btn" id="play-again-btn">↻ Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drag-follower hidden" id="drag-follower"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SHARED WALLET & AUDIO
+    // =========================================================================
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    let bestScore = parseInt(localStorage.getItem("bb_best") || "0", 10);
+
+    function syncWallet() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", shards.toString());
+      localStorage.setItem("bb_best", bestScore.toString());
+      document.getElementById("coin-display").textContent = coins.toLocaleString();
+      document.getElementById("shard-display").textContent = shards.toLocaleString();
+      document.getElementById("best-display").textContent = bestScore.toLocaleString();
+    }
+    syncWallet();
+
+    let audioCtx = null;
+    let soundOn = true;
+
+    function playPop(freq = 360, duration = 0.08, type = "sine", vol = 0.08) {
+      if (!soundOn) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playClearSound(lines, combo) {
+      const base = 440 + Math.min(combo, 6) * 55;
+      playPop(base, 0.11, "triangle", 0.11);
+      setTimeout(() => playPop(base * 1.25, 0.13, "triangle", 0.11), 55);
+      if (lines >= 2) {
+        setTimeout(() => playPop(base * 1.5, 0.16, "triangle", 0.12), 110);
+      }
+    }
+
+    // =========================================================================
+    // 2. BLOCK SHAPES & VIBRANT BLOCK BLAST PALETTE
+    // =========================================================================
+    const COLORS = [
+      "#38bdf8", // Cyan
+      "#f43f5e", // Ruby Red
+      "#facc15", // Sun Gold
+      "#4ade80", // Emerald Green
+      "#c084fc", // Neon Purple
+      "#fb923c"  // Bright Orange
+    ];
+
+    const SHAPES = [
+      [[1]], // 1x1 dot
+      [[1, 1]], // 1x2
+      [[1], [1]], // 2x1
+      [[1, 1, 1]], // 1x3
+      [[1], [1], [1]], // 3x1
+      [[1, 1, 1, 1]], // 1x4
+      [[1], [1], [1], [1]], // 4x1
+      [[1, 1, 1, 1, 1]], // 1x5
+      [[1], [1], [1], [1], [1]], // 5x1
+      [[1, 1], [1, 1]], // 2x2 square
+      [[1, 1, 1], [1, 1, 1], [1, 1, 1]], // 3x3 big square
+      [[1, 0], [1, 0], [1, 1]], // L
+      [[0, 1], [0, 1], [1, 1]], // J
+      [[1, 1], [1, 0], [1, 0]], // Reverse L
+      [[1, 1], [0, 1], [0, 1]], // Reverse J
+      [[1, 1, 1], [1, 0, 0], [1, 0, 0]], // Big Corner TL
+      [[1, 1, 1], [0, 0, 1], [0, 0, 1]], // Big Corner TR
+      [[1, 0, 0], [1, 0, 0], [1, 1, 1]], // Big Corner BL
+      [[0, 0, 1], [0, 0, 1], [1, 1, 1]], // Big Corner BR
+      [[1, 1, 1], [0, 1, 0]], // T-shape
+      [[0, 1, 0], [1, 1, 1]], // Inverted T
+      [[1, 1, 0], [0, 1, 1]], // Z-shape
+      [[0, 1, 1], [1, 1, 0]]  // S-shape
+    ];
+
+    // =========================================================================
+    // 3. GAME STATE & CORE MECHANICS
+    // =========================================================================
+    const SIZE = 8;
+    let board = [];
+    let tray = [null, null, null];
+    let score = 0;
+    let combo = 0;
+    let movesSinceClear = 0;
+    let reviveUsed = false;
+    let bombMode = false;
+
+    // Selection / Dragging State
+    let selectedSlot = null;
+    let draggingSlot = null;
+    let hoverAnchor = null; // { r, c }
+
+    const gridEl = document.getElementById("grid");
+    const trayEl = document.getElementById("tray");
+    const boardFrameEl = document.getElementById("board-frame");
+    const dragFollowerEl = document.getElementById("drag-follower");
+    const calloutEl = document.getElementById("callout");
+
+    function showCallout(text) {
+      calloutEl.textContent = text;
+      calloutEl.classList.remove("show");
+      void calloutEl.offsetWidth;
+      calloutEl.classList.add("show");
+      setTimeout(() => calloutEl.classList.remove("show"), 950);
+    }
+
+    function updateScoreUI() {
+      document.getElementById("score-display").textContent = score.toLocaleString();
+      if (score > bestScore) {
+        bestScore = score;
+        syncWallet();
+      }
+      const comboPill = document.getElementById("combo-pill");
+      if (combo >= 2) {
+        comboPill.textContent = `🔥 COMBO ×${combo}`;
+        comboPill.classList.add("visible");
+      } else {
+        comboPill.classList.remove("visible");
+      }
+    }
+
+    function canPlace(matrix, startR, startC) {
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          if (!matrix[r][c]) continue;
+          const br = startR + r;
+          const bc = startC + c;
+          if (br < 0 || br >= SIZE || bc < 0 || bc >= SIZE) return false;
+          if (board[br][bc] !== null) return false;
+        }
+      }
+      return true;
+    }
+
+    function canPlaceAnywhere(matrix) {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (canPlace(matrix, r, c)) return true;
+        }
+      }
+      return false;
+    }
+
+    function generateTray() {
+      tray = [0, 1, 2].map(() => {
+        const matrix = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        return { matrix, color };
+      });
+      selectedSlot = null;
+      renderTray();
+      checkGameOver();
+    }
+
+    function startNewRun() {
+      board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      score = 0;
+      combo = 0;
+      movesSinceClear = 0;
+      reviveUsed = false;
+      bombMode = false;
+      hoverAnchor = null;
+      document.getElementById("bomb-btn").classList.remove("active");
+      document.getElementById("gameover-overlay").classList.add("hidden");
+      updateScoreUI();
+      generateTray();
+      renderBoard();
+    }
+
+    // Computes which rows and columns would clear if piece is placed at (startR, startC)
+    function previewClears(matrix, startR, startC) {
+      const temp = board.map((row) => row.slice());
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          if (matrix[r][c]) temp[startR + r][startC + c] = "#fff";
+        }
+      }
+      const fullRows = [];
+      const fullCols = [];
+      for (let r = 0; r < SIZE; r++) {
+        if (temp[r].every((cell) => cell !== null)) fullRows.push(r);
+      }
+      for (let c = 0; c < SIZE; c++) {
+        let colFull = true;
+        for (let r = 0; r < SIZE; r++) {
+          if (temp[r][c] === null) { colFull = false; break; }
+        }
+        if (colFull) fullCols.push(c);
+      }
+      return { fullRows, fullCols };
+    }
+
+    function placePiece(slotIdx, startR, startC) {
+      const piece = tray[slotIdx];
+      if (!piece || !canPlace(piece.matrix, startR, startC)) return false;
+
+      let placedCells = 0;
+      for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[r].length; c++) {
+          if (piece.matrix[r][c]) {
+            board[startR + r][startC + c] = piece.color;
+            placedCells++;
+          }
+        }
+      }
+
+      tray[slotIdx] = null;
+      selectedSlot = null;
+      hoverAnchor = null;
+      score += placedCells * 2;
+      playPop(340, 0.07, "sine", 0.08);
+
+      // Check full rows and columns simultaneously
+      const fullRows = [];
+      const fullCols = [];
+      for (let r = 0; r < SIZE; r++) {
+        if (board[r].every((cell) => cell !== null)) fullRows.push(r);
+      }
+      for (let c = 0; c < SIZE; c++) {
+        let colFull = true;
+        for (let r = 0; r < SIZE; r++) {
+          if (board[r][c] === null) { colFull = false; break; }
+        }
+        if (colFull) fullCols.push(c);
+      }
+
+      const linesCleared = fullRows.length + fullCols.length;
+      if (linesCleared > 0) {
+        for (const r of fullRows) {
+          for (let c = 0; c < SIZE; c++) board[r][c] = null;
+        }
+        for (const c of fullCols) {
+          for (let r = 0; r < SIZE; r++) board[r][c] = null;
+        }
+
+        combo = movesSinceClear <= 2 ? combo + 1 : 1;
+        movesSinceClear = 0;
+
+        const baseClearPts = linesCleared * 80 + (linesCleared > 1 ? (linesCleared - 1) * 60 : 0);
+        let gained = baseClearPts * combo;
+
+        // Check All-Clear Bonus!
+        const isBoardEmpty = board.every((row) => row.every((cell) => cell === null));
+        if (isBoardEmpty) {
+          gained += 360;
+          showCallout("🌟 ALL CLEAR! +360");
+        } else if (linesCleared >= 2 && combo >= 2) {
+          showCallout(`🔥 ${linesCleared}× BLAST • COMBO ×${combo}!`);
+        } else if (linesCleared >= 2) {
+          showCallout(`💥 ${linesCleared} LINES BLASTED!`);
+        } else if (combo >= 2) {
+          showCallout(`🔥 COMBO ×${combo}!`);
+        }
+
+        score += gained;
+        playClearSound(linesCleared, combo);
+      } else {
+        movesSinceClear++;
+        if (movesSinceClear >= 3) combo = 0;
+      }
+
+      updateScoreUI();
+
+      if (tray.every((item) => item === null)) {
+        generateTray();
+      } else {
+        renderTray();
+        checkGameOver();
+      }
+
+      renderBoard();
+      return true;
+    }
+
+    function checkGameOver() {
+      const remaining = tray.filter((p) => p !== null);
+      if (remaining.length === 0) return;
+      const anyFits = remaining.some((p) => canPlaceAnywhere(p.matrix));
+      if (!anyFits) {
+        const earnedCoins = Math.max(10, Math.floor(score / 45));
+        document.getElementById("final-score").textContent = score.toLocaleString();
+        document.getElementById("reward-earned").textContent = `+${earnedCoins} 🪙`;
+
+        const reviveBtn = document.getElementById("revive-btn");
+        if (!reviveUsed) {
+          reviveBtn.style.display = "block";
+          document.getElementById("modal-title").textContent = "Out of Space!";
+          document.getElementById("modal-desc").textContent = "Use your 1× Free Revive to blast 3 rows clear and keep your streak alive!";
+        } else {
+          reviveBtn.style.display = "none";
+          document.getElementById("modal-title").textContent = "Game Over!";
+          document.getElementById("modal-desc").textContent = "Great run! Your score rewards have been added to your wallet.";
+          coins += earnedCoins;
+          if (score >= 1200) shards += 1;
+          syncWallet();
+        }
+        document.getElementById("gameover-overlay").classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDERING BOARD, GHOST PREVIEW & TRAY
+    // =========================================================================
+    function renderBoard() {
+      gridEl.innerHTML = "";
+      const activeIdx = draggingSlot !== null ? draggingSlot : selectedSlot;
+      const activePiece = activeIdx !== null ? tray[activeIdx] : null;
+
+      let ghostSet = new Set();
+      let clearRows = new Set();
+      let clearCols = new Set();
+
+      if (activePiece && hoverAnchor && canPlace(activePiece.matrix, hoverAnchor.r, hoverAnchor.c)) {
+        for (let r = 0; r < activePiece.matrix.length; r++) {
+          for (let c = 0; c < activePiece.matrix[r].length; c++) {
+            if (activePiece.matrix[r][c]) {
+              ghostSet.add(`${hoverAnchor.r + r},${hoverAnchor.c + c}`);
+            }
+          }
+        }
+        const preview = previewClears(activePiece.matrix, hoverAnchor.r, hoverAnchor.c);
+        preview.fullRows.forEach((r) => clearRows.add(r));
+        preview.fullCols.forEach((c) => clearCols.add(c));
+      }
+
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const key = `${r},${c}`;
+
+          if (board[r][c]) {
+            cell.classList.add("filled");
+            cell.style.background = board[r][c];
+          } else if (ghostSet.has(key)) {
+            cell.classList.add("filled", "ghost");
+            cell.style.background = activePiece.color;
+          }
+
+          if (clearRows.has(r) || clearCols.has(c)) {
+            cell.classList.add("will-clear");
+          }
+
+          if (bombMode && hoverAnchor && Math.abs(r - hoverAnchor.r) <= 1 && Math.abs(c - hoverAnchor.c) <= 1) {
+            cell.classList.add("bomb-hover");
+          }
+
+          cell.addEventListener("mouseenter", () => {
+            if (draggingSlot === null) {
+              hoverAnchor = { r, c };
+              renderBoard();
+            }
+          });
+
+          cell.addEventListener("click", () => {
+            if (bombMode) {
+              triggerBombAt(r, c);
+              return;
+            }
+            if (selectedSlot !== null && tray[selectedSlot]) {
+              placePiece(selectedSlot, r, c);
+            }
+          });
+
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderTray() {
+      trayEl.innerHTML = "";
+      tray.forEach((piece, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "tray-slot";
+        if (!piece) {
+          slot.classList.add("empty");
+          trayEl.appendChild(slot);
+          return;
+        }
+
+        if (selectedSlot === idx) slot.classList.add("selected");
+        if (draggingSlot === idx) slot.classList.add("dragging");
+        if (!canPlaceAnywhere(piece.matrix)) slot.classList.add("unplaceable");
+
+        const mini = document.createElement("div");
+        mini.className = "mini-piece";
+        mini.style.gridTemplateColumns = `repeat(${piece.matrix[0].length}, 17px)`;
+
+        for (let r = 0; r < piece.matrix.length; r++) {
+          for (let c = 0; c < piece.matrix[r].length; c++) {
+            const mc = document.createElement("div");
+            mc.className = "mini-cell";
+            if (piece.matrix[r][c]) {
+              mc.classList.add("on");
+              mc.style.background = piece.color;
+            }
+            mini.appendChild(mc);
+          }
+        }
+        slot.appendChild(mini);
+
+        // Pointer Down starts drag (or tap-selects)
+        slot.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          bombMode = false;
+          document.getElementById("bomb-btn").classList.remove("active");
+          draggingSlot = idx;
+          selectedSlot = idx;
+          showDragFollower(piece, e.clientX, e.clientY);
+          renderTray();
+        });
+
+        trayEl.appendChild(slot);
+      });
+    }
+
+    // =========================================================================
+    // 5. POINTER DRAG-AND-DROP ENGINE (MOUSE + TOUCH)
+    // =========================================================================
+    function showDragFollower(piece, clientX, clientY) {
+      dragFollowerEl.innerHTML = "";
+      dragFollowerEl.style.gridTemplateColumns = `repeat(${piece.matrix[0].length}, 40px)`;
+      for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[r].length; c++) {
+          const dc = document.createElement("div");
+          dc.className = "drag-cell";
+          if (piece.matrix[r][c]) {
+            dc.classList.add("on");
+            dc.style.background = piece.color;
+          }
+          dragFollowerEl.appendChild(dc);
+        }
+      }
+      dragFollowerEl.style.left = `${clientX}px`;
+      dragFollowerEl.style.top = `${clientY}px`;
+      dragFollowerEl.classList.remove("hidden");
+    }
+
+    function getAnchorFromPointer(piece, clientX, clientY) {
+      const rect = gridEl.getBoundingClientRect();
+      const cellSize = rect.width / SIZE;
+      // Offset upward so your finger/cursor doesn't hide the block!
+      const offsetY = clientY - rect.top - (piece.matrix.length * cellSize * 0.85);
+      const offsetX = clientX - rect.left - ((piece.matrix[0].length - 1) * cellSize * 0.5);
+      const r = Math.round(offsetY / cellSize);
+      const c = Math.round(offsetX / cellSize);
+      if (r >= -1 && r < SIZE && c >= -1 && c < SIZE) return { r, c };
+      return null;
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (draggingSlot === null) return;
+      const piece = tray[draggingSlot];
+      if (!piece) return;
+      dragFollowerEl.style.left = `${e.clientX}px`;
+      dragFollowerEl.style.top = `${e.clientY}px`;
+      hoverAnchor = getAnchorFromPointer(piece, e.clientX, e.clientY);
+      renderBoard();
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (draggingSlot === null) return;
+      const slotIdx = draggingSlot;
+      draggingSlot = null;
+      dragFollowerEl.classList.add("hidden");
+
+      if (hoverAnchor && tray[slotIdx]) {
+        placePiece(slotIdx, hoverAnchor.r, hoverAnchor.c);
+      }
+      renderTray();
+      renderBoard();
+    });
+
+    // =========================================================================
+    // 6. POWER-UPS & BUTTON CONTROLS
+    // =========================================================================
+    function triggerBombAt(centerR, centerC) {
+      if (coins < 50) return;
+      coins -= 50;
+      syncWallet();
+      bombMode = false;
+      document.getElementById("bomb-btn").classList.remove("active");
+      for (let r = centerR - 1; r <= centerR + 1; r++) {
+        for (let c = centerC - 1; c <= centerC + 1; c++) {
+          if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) board[r][c] = null;
+        }
+      }
+      playClearSound(2, 2);
+      showCallout("💣 3×3 BLAST!");
+      renderTray();
+      renderBoard();
+    }
+
+    document.getElementById("reroll-btn").addEventListener("click", () => {
+      if (coins < 35) {
+        alert("You need 35 Coins to reroll your blocks!");
+        return;
+      }
+      coins -= 35;
+      syncWallet();
+      playPop(520, 0.12, "triangle", 0.09);
+      generateTray();
+      renderBoard();
+    });
+
+    document.getElementById("bomb-btn").addEventListener("click", () => {
+      if (coins < 50) {
+        alert("You need 50 Coins to use the 3×3 Bomb!");
+        return;
+      }
+      bombMode = !bombMode;
+      selectedSlot = null;
+      document.getElementById("bomb-btn").classList.toggle("active", bombMode);
+      renderTray();
+      renderBoard();
+    });
+
+    document.getElementById("sound-btn").addEventListener("click", () => {
+      soundOn = !soundOn;
+      document.getElementById("sound-btn").lastElementChild.textContent = soundOn ? "ON" : "OFF";
+    });
+
+    document.getElementById("revive-btn").addEventListener("click", () => {
+      reviveUsed = true;
+      combo = 0;
+      // Clear middle 3 rows to give plenty of breathing room
+      for (let r = 3; r <= 5; r++) {
+        for (let c = 0; c < SIZE; c++) board[r][c] = null;
+      }
+      document.getElementById("gameover-overlay").classList.add("hidden");
+      showCallout("💖 REVIVED!");
+      generateTray();
+      renderBoard();
+    });
+
+    document.getElementById("play-again-btn").addEventListener("click", startNewRun);
+    document.getElementById("new-game-btn").addEventListener("click", startNewRun);
+
+    startNewRun();
+  </script>
+  <script src="fullscreen.js"></script>
+</body>
+</html>
