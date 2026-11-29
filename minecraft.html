@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Voxel Craft 🧱 | Popular Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #050811;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      height: 92vh;
+      max-height: 800px;
+      background: #0b1120;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 24px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-hud {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 1rem;
+      background: #090d18;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.72rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .hud-btn:hover {
+      border-color: #4ade80;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .shop-trigger {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      color: #fff;
+    }
+
+    .shard-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 0.38rem 0.68rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .coin-badge {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 0.38rem 0.68rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    #viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+
+    .crosshair::before, .crosshair::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.85);
+    }
+
+    .crosshair::before {
+      top: 8px;
+      left: 0;
+      width: 18px;
+      height: 2px;
+    }
+
+    .crosshair::after {
+      top: 0;
+      left: 8px;
+      width: 2px;
+      height: 18px;
+    }
+
+    .info-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(9, 13, 24, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.45rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+
+    .hotbar {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 0.35rem;
+      background: rgba(9, 13, 24, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 0.4rem;
+      border-radius: 14px;
+      z-index: 18;
+    }
+
+    .slot {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .slot.active {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .slot-num {
+      position: absolute;
+      top: 2px;
+      left: 5px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .slot-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+    }
+
+    .slot-name {
+      font-size: 0.56rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #e2e8f0;
+    }
+
+    .controls-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      top: 52px;
+      background: rgba(6, 9, 20, 0.94);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 30;
+    }
+
+    .screen-overlay.active {
+      display: flex;
+    }
+
+    .game-title {
+      font-size: 2.6rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #4ade80, #38bdf8, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      max-width: 520px;
+      line-height: 1.5;
+      margin-bottom: 1.35rem;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stat-box {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 0.7rem 1.1rem;
+      border-radius: 16px;
+      min-width: 115px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.66rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-box strong {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .big-play-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      border: none;
+      padding: 0.95rem 2.4rem;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 0.8rem;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
+    }
+
+    .big-play-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .secondary-link {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      padding: 0.58rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scroll-screen {
+      justify-content: flex-start;
+      overflow-y: auto;
+      text-align: left;
+      padding-bottom: 2.5rem;
+    }
+
+    .panel-header {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .shop-grid {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .item-card {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .item-card h3 {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .item-card p {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .buy-btn.equipped {
+      background: #16a34a;
+      cursor: default;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="top-hud">
+      <div class="hud-left">
+        <a href="index.html" class="hud-btn">🎮 Popular Games</a>
+        <button class="hud-btn" id="pause-btn">⏸ Menu</button>
+        <button class="hud-btn" id="fly-btn">🪽 Fly: OFF</button>
+        <button class="hud-btn" id="regen-btn">🌍 New World</button>
+      </div>
+      <div class="hud-right">
+        <div class="shard-badge">💠 <span id="shard-display">0</span></div>
+        <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
+        <button class="hud-btn shop-trigger" id="shop-btn">🧱 Block Pack</button>
+      </div>
+    </div>
+
+    <div id="viewport">
+      <canvas id="game-canvas"></canvas>
+      <div class="crosshair" id="crosshair"></div>
+      <div class="info-pill" id="info-pill">XYZ: 32, 20, 32 • 60 FPS</div>
+      <div class="hotbar" id="hotbar"></div>
+      <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse (or Arrow Keys) • Jump / Double-Tap Fly: Space • Mine: Left Click / F • Place: Right Click / E</div>
+    </div>
+
+    <div class="screen-overlay active" id="lobby-screen">
+      <div class="game-title">VOXEL CRAFT 🧱</div>
+      <p class="subtitle">Zero-dependency 3D voxel sandbox! Build bases, mine <strong>Gold</strong> & <strong>Diamonds</strong> to earn shared <strong>🪙 Coins</strong>, and double-tap <strong>Space</strong> to soar in Creative Flight.</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Blocks Mined</span>
+          <strong id="mined-display">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Coins</span>
+          <strong id="lobby-coin-display" style="color:#fde047;">0 🪙</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Shards</span>
+          <strong id="lobby-shard-display" style="color:#7dd3fc;">0 💠</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="play-btn">▶ Enter World</button>
+      <button class="secondary-link" id="lobby-shop-btn">🧱 Unlock Builder Packs</button>
+    </div>
+
+    <div class="screen-overlay scroll-screen" id="shop-screen">
+      <div class="panel-header">
+        <h2>🧱 Builder Block Packs</h2>
+        <button class="hud-btn" id="close-shop-btn">✕ Back</button>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const viewport = document.getElementById("viewport");
+    const lobbyScreen = document.getElementById("lobby-screen");
+    const shopScreen = document.getElementById("shop-screen");
+    const crosshair = document.getElementById("crosshair");
+    const infoPill = document.getElementById("info-pill");
+    const hotbarEl = document.getElementById("hotbar");
+    const controlsHint = document.getElementById("controls-hint");
+
+    // Shared Wallet across all Popular Games!
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    let blocksMined = parseInt(localStorage.getItem("vc_mined") || "0", 10);
+    let unlockedPacks = JSON.parse(localStorage.getItem("vc_packs") || '["starter"]');
+
+    function saveData() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", starShards.toString());
+      localStorage.setItem("vc_mined", blocksMined.toString());
+      localStorage.setItem("vc_packs", JSON.stringify(unlockedPacks));
+
+      document.getElementById("coin-display").textContent = coins.toLocaleString();
+      document.getElementById("shard-display").textContent = starShards.toLocaleString();
+      document.getElementById("lobby-coin-display").textContent = `${coins.toLocaleString()} 🪙`;
+      document.getElementById("lobby-shard-display").textContent = `${starShards.toLocaleString()} 💠`;
+      document.getElementById("mined-display").textContent = blocksMined.toLocaleString();
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playPop(freq = 260) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.07);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    const BLOCKS = {
+      0: { name: "Air" },
+      1: { name: "Grass", rgb: [74, 210, 82], sideRgb: [120, 85, 52], swatch: "#4ade80", reward: 0 },
+      2: { name: "Dirt", rgb: [120, 85, 52], sideRgb: [110, 78, 48], swatch: "#78350f", reward: 0 },
+      3: { name: "Stone", rgb: [130, 138, 150], sideRgb: [115, 122, 134], swatch: "#64748b", reward: 1 },
+      4: { name: "Oak Log", rgb: [165, 128, 78], sideRgb: [96, 62, 32], swatch: "#713f12", reward: 1 },
+      5: { name: "Leaves", rgb: [42, 155, 58], sideRgb: [36, 138, 50], swatch: "#16a34a", reward: 0 },
+      6: { name: "Sand", rgb: [238, 220, 148], sideRgb: [224, 206, 135], swatch: "#fde047", reward: 0 },
+      7: { name: "Planks", rgb: [195, 146, 82], sideRgb: [180, 134, 74], swatch: "#d97706", reward: 0 },
+      8: { name: "Gold Ore", rgb: [248, 202, 36], sideRgb: [220, 175, 32], swatch: "#facc15", reward: 18 },
+      9: { name: "Diamond", rgb: [56, 218, 248], sideRgb: [48, 195, 230], swatch: "#38bdf8", reward: 45, shard: 1 },
+      10: { name: "Glowstone", rgb: [254, 240, 115], sideRgb: [245, 215, 80], swatch: "#fef08a", reward: 5 },
+      11: { name: "Obsidian", rgb: [62, 34, 108], sideRgb: [48, 26, 86], swatch: "#4c1d95", reward: 10 },
+      12: { name: "Bricks", rgb: [192, 66, 56], sideRgb: [176, 58, 48], swatch: "#dc2626", reward: 2 }
+    };
+
+    const builderPacks = [
+      { id: "starter", name: "🌲 Classic Survival Set", desc: "Grass, Dirt, Stone, Wood Planks, Oak Log, Leaves, Sand, Bricks, and Gold.", price: 0, blocks: [1, 2, 3, 7, 4, 5, 6, 12, 8] },
+      { id: "architect", name: "🏛️ Grand Architect Pack", desc: "Unlocks glowing Glowstone Lamps & Obsidian blocks in your hotbar!", price: 250, blocks: [1, 3, 7, 12, 10, 11, 4, 6, 9] }
+    ];
+
+    let activeHotbar = unlockedPacks.includes("architect") ? builderPacks[1].blocks : builderPacks[0].blocks;
+    let selectedSlot = 0;
+
+    function renderHotbar() {
+      hotbarEl.innerHTML = "";
+      activeHotbar.forEach((blockId, idx) => {
+        const b = BLOCKS[blockId];
+        const slot = document.createElement("div");
+        slot.className = idx === selectedSlot ? "slot active" : "slot";
+        slot.innerHTML = `
+          <span class="slot-num">${idx + 1}</span>
+          <div class="slot-swatch" style="background:${b.swatch};"></div>
+          <span class="slot-name">${b.name}</span>
+        `;
+        slot.addEventListener("click", () => {
+          selectedSlot = idx;
+          renderHotbar();
+        });
+        hotbarEl.appendChild(slot);
+      });
+    }
+
+    function renderShop() {
+      const grid = document.getElementById("shop-grid");
+      grid.innerHTML = "";
+      builderPacks.forEach((p) => {
+        const owned = unlockedPacks.includes(p.id);
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn";
+        if (owned) {
+          btn.textContent = "✓ Equipped in Hotbar";
+          btn.classList.add("equipped");
+        } else {
+          btn.textContent = `Unlock (${p.price} 🪙)`;
+          btn.disabled = coins < p.price;
+          btn.addEventListener("click", () => {
+            if (coins >= p.price) {
+              coins -= p.price;
+              unlockedPacks.push(p.id);
+              activeHotbar = p.blocks;
+              saveData();
+              renderHotbar();
+              renderShop();
+            }
+          });
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    // 64x32x64 Voxel World Array (Ultra-fast flat Uint8Array)
+    const WX = 64;
+    const WY = 32;
+    const WZ = 64;
+    const world = new Uint8Array(WX * WY * WZ);
+
+    function getBlock(x, y, z) {
+      if (x < 0 || x >= WX || y < 0 || y >= WY || z < 0 || z >= WZ) return 0;
+      return world[x + z * WX + y * WX * WZ];
+    }
+
+    function setBlock(x, y, z, id) {
+      if (x < 0 || x >= WX || y < 0 || y >= WY || z < 0 || z >= WZ) return;
+      world[x + z * WX + y * WX * WZ] = id;
+    }
+
+    const player = {
+      x: 32.5,
+      y: 22,
+      z: 32.5,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      yaw: 0,
+      pitch: -0.15,
+      onGround: false,
+      flying: false
+    };
+
+    function generateWorld() {
+      world.fill(0);
+      const seed = Math.random() * 100;
+
+      for (let x = 0; x < WX; x++) {
+        for (let z = 0; z < WZ; z++) {
+          const h1 = Math.sin((x + seed) * 0.13) * 3.2;
+          const h2 = Math.cos((z + seed) * 0.13) * 3.2;
+          const h3 = Math.sin((x + z + seed) * 0.07) * 2.2;
+          const height = Math.max(5, Math.min(20, Math.floor(11 + h1 + h2 + h3)));
+
+          for (let y = 0; y <= height; y++) {
+            let id = 3; // Stone
+            if (y === height) {
+              id = height <= 8 ? 6 : 1; // Sand or Grass
+            } else if (y >= height - 2) {
+              id = height <= 8 ? 6 : 2; // Dirt
+            } else {
+              const r = Math.random();
+              if (y < 5 && r < 0.045) id = 9; // Diamond
+              else if (y < 9 && r < 0.075) id = 8; // Gold
+            }
+            setBlock(x, y, z, id);
+          }
+
+          // Scatter Oak Trees
+          if (height > 9 && x > 4 && x < WX - 5 && z > 4 && z < WZ - 5 && Math.random() < 0.025) {
+            for (let ty = 1; ty <= 4; ty++) setBlock(x, height + ty, z, 4);
+            for (let lx = -2; lx <= 2; lx++) {
+              for (let lz = -2; lz <= 2; lz++) {
+                for (let ly = 3; ly <= 5; ly++) {
+                  if (Math.abs(lx) + Math.abs(lz) + Math.abs(ly - 4) <= 3 && getBlock(x + lx, height + ly, z + lz) === 0) {
+                    setBlock(x + lx, height + ly, z + lz, 5);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      player.x = 32.5;
+      player.y = 22;
+      player.z = 32.5;
+      player.vx = 0;
+      player.vy = 0;
+      player.vz = 0;
+    }
+
+    // Internal Low-Res Pixel Buffer for Guaranteed 60 FPS Raycasted 3D Voxels!
+    const RW = 320;
+    const RH = 200;
+    const offCanvas = document.createElement("canvas");
+    offCanvas.width = RW;
+    offCanvas.height = RH;
+    const offCtx = offCanvas.getContext("2d", { alpha: false });
+    const imgData = offCtx.createImageData(RW, RH);
+    const buf32 = new Uint32Array(imgData.data.buffer);
+
+    function resizeCanvas() {
+      canvas.width = viewport.clientWidth;
+      canvas.height = viewport.clientHeight;
+      ctx.imageSmoothingEnabled = false;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    let isPlaying = false;
+    const keys = {};
+    let lastSpaceTap = 0;
+
+    function toggleFly() {
+      player.flying = !player.flying;
+      player.vy = 0;
+      document.getElementById("fly-btn").textContent = player.flying ? "🪽 Fly: ON" : "🪽 Fly: OFF";
+    }
+
+    function startGame() {
+      lobbyScreen.classList.remove("active");
+      shopScreen.classList.remove("active");
+      isPlaying = true;
+      crosshair.style.display = "block";
+      infoPill.style.display = "block";
+      hotbarEl.style.display = "flex";
+      controlsHint.style.display = "block";
+      if (canvas.requestPointerLock) {
+        try { canvas.requestPointerLock(); } catch (e) {}
+      }
+    }
+
+    document.getElementById("play-btn").addEventListener("click", startGame);
+    canvas.addEventListener("click", () => {
+      if (isPlaying && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+        try { canvas.requestPointerLock(); } catch (e) {}
+      }
+    });
+
+    document.getElementById("pause-btn").addEventListener("click", () => {
+      isPlaying = false;
+      if (document.pointerLockElement) document.exitPointerLock();
+      crosshair.style.display = "none";
+      infoPill.style.display = "none";
+      hotbarEl.style.display = "none";
+      controlsHint.style.display = "none";
+      shopScreen.classList.remove("active");
+      lobbyScreen.classList.add("active");
+    });
+
+    document.getElementById("fly-btn").addEventListener("click", toggleFly);
+    document.getElementById("regen-btn").addEventListener("click", generateWorld);
+
+    document.getElementById("shop-btn").addEventListener("click", () => {
+      isPlaying = false;
+      if (document.pointerLockElement) document.exitPointerLock();
+      renderShop();
+      lobbyScreen.classList.remove("active");
+      shopScreen.classList.add("active");
+    });
+
+    document.getElementById("lobby-shop-btn").addEventListener("click", () => {
+      renderShop();
+      lobbyScreen.classList.remove("active");
+      shopScreen.classList.add("active");
+    });
+
+    document.getElementById("close-shop-btn").addEventListener("click", () => {
+      shopScreen.classList.remove("active");
+      lobbyScreen.classList.add("active");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+        e.preventDefault();
+      }
+      if (e.code === "Space" && isPlaying) {
+        const now = performance.now();
+        if (now - lastSpaceTap < 260) toggleFly();
+        lastSpaceTap = now;
+      } else if (e.code.startsWith("Digit")) {
+        const idx = parseInt(e.code.replace("Digit", ""), 10) - 1;
+        if (idx >= 0 && idx < 9) {
+          selectedSlot = idx;
+          renderHotbar();
+        }
+      } else if (e.code === "KeyF" && isPlaying) {
+        interactBlock(false);
+      } else if (e.code === "KeyE" && isPlaying) {
+        interactBlock(true);
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+    });
+
+    window.addEventListener("wheel", (e) => {
+      if (!isPlaying) return;
+      selectedSlot = (selectedSlot + (e.deltaY > 0 ? 1 : -1) + 9) % 9;
+      renderHotbar();
+    });
+
+    // Mouse Look (works both with Pointer Lock AND fallback click-drag!)
+    let dragging = false;
+    let lastMouse = { x: 0, y: 0 };
+    document.addEventListener("mousemove", (e) => {
+      if (!isPlaying) return;
+      if (document.pointerLockElement === canvas) {
+        player.yaw -= e.movementX * 0.0026;
+        player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - e.movementY * 0.0024));
+      } else if (dragging) {
+        player.yaw -= (e.clientX - lastMouse.x) * 0.005;
+        player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - (e.clientY - lastMouse.y) * 0.005));
+      }
+      lastMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    canvas.addEventListener("mousedown", (e) => {
+      if (!isPlaying) return;
+      dragging = true;
+      lastMouse = { x: e.clientX, y: e.clientY };
+      if (e.button === 0) interactBlock(false);
+      else if (e.button === 2) interactBlock(true);
+    });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // Fast 3D DDA Voxel Raycaster (Used for both Center Crosshair & 3D Screen Render)
+    function castRay(ox, oy, oz, dx, dy, dz, maxDist) {
+      let mapX = Math.floor(ox);
+      let mapY = Math.floor(oy);
+      let mapZ = Math.floor(oz);
+
+      const deltaDistX = dx === 0 ? 1e30 : Math.abs(1 / dx);
+      const deltaDistY = dy === 0 ? 1e30 : Math.abs(1 / dy);
+      const deltaDistZ = dz === 0 ? 1e30 : Math.abs(1 / dz);
+
+      let stepX, sideDistX;
+      if (dx < 0) {
+        stepX = -1;
+        sideDistX = (ox - mapX) * deltaDistX;
+      } else {
+        stepX = 1;
+        sideDistX = (mapX + 1.0 - ox) * deltaDistX;
+      }
+
+      let stepY, sideDistY;
+      if (dy < 0) {
+        stepY = -1;
+        sideDistY = (oy - mapY) * deltaDistY;
+      } else {
+        stepY = 1;
+        sideDistY = (mapY + 1.0 - oy) * deltaDistY;
+      }
+
+      let stepZ, sideDistZ;
+      if (dz < 0) {
+        stepZ = -1;
+        sideDistZ = (oz - mapZ) * deltaDistZ;
+      } else {
+        stepZ = 1;
+        sideDistZ = (mapZ + 1.0 - oz) * deltaDistZ;
+      }
+
+      let side = 0;
+      let dist = 0;
+      let prevX = mapX, prevY = mapY, prevZ = mapZ;
+
+      while (dist < maxDist) {
+        prevX = mapX;
+        prevY = mapY;
+        prevZ = mapZ;
+
+        if (sideDistX < sideDistY && sideDistX < sideDistZ) {
+          dist = sideDistX;
+          sideDistX += deltaDistX;
+          mapX += stepX;
+          side = 0;
+        } else if (sideDistY < sideDistZ) {
+          dist = sideDistY;
+          sideDistY += deltaDistY;
+          mapY += stepY;
+          side = 1;
+        } else {
+          dist = sideDistZ;
+          sideDistZ += deltaDistZ;
+          mapZ += stepZ;
+          side = 2;
+        }
+
+        if (mapX < 0 || mapX >= WX || mapY < 0 || mapY >= WY || mapZ < 0 || mapZ >= WZ) {
+          if (dist > 4) break;
+          continue;
+        }
+
+        const block = world[mapX + mapZ * WX + mapY * WX * WZ];
+        if (block !== 0) {
+          return { block, dist, side, x: mapX, y: mapY, z: mapZ, px: prevX, py: prevY, pz: prevZ, stepY };
+        }
+      }
+      return null;
+    }
+
+    function getLookDir() {
+      const cosP = Math.cos(player.pitch);
+      return {
+        x: -Math.sin(player.yaw) * cosP,
+        y: Math.sin(player.pitch),
+        z: -Math.cos(player.yaw) * cosP
+      };
+    }
+
+    let targetedBlock = null;
+
+    function interactBlock(isPlace) {
+      if (!targetedBlock) return;
+      if (!isPlace) {
+        const { x, y, z, block } = targetedBlock;
+        const info = BLOCKS[block];
+        setBlock(x, y, z, 0);
+        playPop(240);
+        blocksMined++;
+        if (info.reward > 0) coins += info.reward;
+        if (info.shard) starShards += info.shard;
+        saveData();
+      } else {
+        const { px, py, pz } = targetedBlock;
+        const dx = Math.abs(px + 0.5 - player.x);
+        const dz = Math.abs(pz + 0.5 - player.z);
+        const dyFeet = py - (player.y - 1.5);
+        if (dx < 0.72 && dz < 0.72 && dyFeet > -0.7 && dyFeet < 1.5) return;
+
+        setBlock(px, py, pz, activeHotbar[selectedSlot]);
+        playPop(380);
+      }
+    }
+
+    function collidesAt(nx, ny, nz) {
+      const r = 0.28;
+      const minX = Math.floor(nx - r);
+      const maxX = Math.floor(nx + r);
+      const minY = Math.floor(ny - 1.5);
+      const maxY = Math.floor(ny + 0.18);
+      const minZ = Math.floor(nz - r);
+      const maxZ = Math.floor(nz + r);
+
+      for (let x = minX; x <= maxX; x++) {
+        for (let y = minY; y <= maxY; y++) {
+          for (let z = minZ; z <= maxZ; z++) {
+            if (getBlock(x, y, z) !== 0) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function render3DWorld() {
+      const sinY = Math.sin(player.yaw);
+      const cosY = Math.cos(player.yaw);
+      const sinP = Math.sin(player.pitch);
+      const cosP = Math.cos(player.pitch);
+
+      const fov = 0.78;
+      const aspect = RW / RH;
+
+      // Center Crosshair Raycast for Block Highlighting & Mining
+      const centerDir = getLookDir();
+      targetedBlock = castRay(player.x, player.y, player.z, centerDir.x, centerDir.y, centerDir.z, 6.5);
+
+      for (let py = 0; py < RH; py++) {
+        const ndcY = (1 - (2 * py) / RH) * fov;
+        for (let px = 0; px < RW; px++) {
+          const ndcX = ((2 * px) / RW - 1) * fov * aspect;
+
+          // Camera ray rotated by pitch and yaw
+          const ry0 = ndcY * cosP + sinP;
+          const rz0 = ndcY * sinP - cosP;
+          const dx = ndcX * cosY + rz0 * sinY;
+          const dy = ry0;
+          const dz = -ndcX * sinY + rz0 * cosY;
+
+          const hit = castRay(player.x, player.y, player.z, dx, dy, dz, 34);
+          let r, g, b;
+
+          if (!hit) {
+            // Crisp Sky Gradient
+            const t = Math.max(0, Math.min(1, 0.5 + dy * 0.9));
+            r = Math.floor(140 - t * 65);
+            g = Math.floor(210 - t * 55);
+            b = Math.floor(252 - t * 15);
+          } else {
+            const blk = BLOCKS[hit.block];
+            const isTop = hit.side === 1 && hit.stepY < 0;
+            const col = isTop ? blk.rgb : blk.sideRgb;
+
+            // Directional shading + distance fog
+            let shade = hit.side === 1 ? (hit.stepY < 0 ? 1.0 : 0.55) : hit.side === 0 ? 0.84 : 0.72;
+            const fog = Math.max(0, Math.min(1, (hit.dist - 18) / 16));
+
+            // Highlight targeted block outline
+            const isTarget =
+              targetedBlock &&
+              hit.x === targetedBlock.x &&
+              hit.y === targetedBlock.y &&
+              hit.z === targetedBlock.z;
+
+            if (isTarget) shade = Math.min(1.35, shade * 1.25);
+
+            r = Math.floor(col[0] * shade * (1 - fog) + 125 * fog);
+            g = Math.floor(col[1] * shade * (1 - fog) + 205 * fog);
+            b = Math.floor(col[2] * shade * (1 - fog) + 250 * fog);
+          }
+
+          // Little-endian ABGR 32-bit pixel write
+          buf32[py * RW + px] = (255 << 24) | (b << 16) | (g << 8) | r;
+        }
+      }
+
+      offCtx.putImageData(imgData, 0, 0);
+      ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+    }
+
+    generateWorld();
+    renderHotbar();
+    saveData();
+
+    let lastTime = performance.now();
+    let fpsCounter = 0;
+    let fpsTimer = 0;
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isPlaying) {
+        // Optional Arrow-key camera look for trackpad users
+        if (keys["ArrowLeft"]) player.yaw += 2.1 * dt;
+        if (keys["ArrowRight"]) player.yaw -= 2.1 * dt;
+        if (keys["ArrowUp"]) player.pitch = Math.min(1.1, player.pitch + 1.6 * dt);
+        if (keys["ArrowDown"]) player.pitch = Math.max(-1.1, player.pitch - 1.6 * dt);
+
+        const fx = -Math.sin(player.yaw);
+        const fz = -Math.cos(player.yaw);
+        const rx = Math.cos(player.yaw);
+        const rz = -Math.sin(player.yaw);
+
+        let mx = 0, mz = 0;
+        if (keys["KeyW"]) { mx += fx; mz += fz; }
+        if (keys["KeyS"]) { mx -= fx; mz -= fz; }
+        if (keys["KeyD"]) { mx += rx; mz += rz; }
+        if (keys["KeyA"]) { mx -= rx; mz -= rz; }
+
+        const len = Math.hypot(mx, mz);
+        if (len > 0) { mx /= len; mz /= len; }
+
+        const speed = player.flying ? 11.5 : 6.2;
+        player.vx = mx * speed;
+        player.vz = mz * speed;
+
+        if (player.flying) {
+          player.vy = 0;
+          if (keys["Space"]) player.vy = 8.5;
+          if (keys["ShiftLeft"] || keys["ShiftRight"]) player.vy = -8.5;
+        } else {
+          player.vy -= 24 * dt;
+          if (keys["Space"] && player.onGround) {
+            player.vy = 8.4;
+            player.onGround = false;
+          }
+        }
+
+        const nx = Math.max(1.5, Math.min(WX - 1.5, player.x + player.vx * dt));
+        if (!collidesAt(nx, player.y, player.z)) player.x = nx;
+
+        const nz = Math.max(1.5, Math.min(WZ - 1.5, player.z + player.vz * dt));
+        if (!collidesAt(player.x, player.y, nz)) player.z = nz;
+
+        const ny = player.y + player.vy * dt;
+        if (!collidesAt(player.x, ny, player.z)) {
+          player.y = ny;
+          player.onGround = false;
+        } else {
+          if (player.vy < 0) player.onGround = true;
+          player.vy = 0;
+        }
+
+        if (player.y < -6) {
+          player.x = 32.5;
+          player.y = 22;
+          player.z = 32.5;
+          player.vy = 0;
+        }
+      }
+
+      render3DWorld();
+
+      fpsCounter++;
+      fpsTimer += dt;
+      if (fpsTimer >= 0.5) {
+        const fps = Math.round(fpsCounter / fpsTimer);
+        fpsCounter = 0;
+        fpsTimer = 0;
+        infoPill.textContent = `XYZ: ${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} • ${fps} FPS`;
+      }
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
