@@ -31,9 +31,9 @@
     .game-shell {
       position: relative;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1100px;
       height: 100%;
-      max-height: 680px;
+      max-height: 700px;
       background: #090d1a;
       border: 1px solid rgba(236, 72, 153, 0.45);
       border-radius: 24px;
@@ -52,13 +52,13 @@
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       z-index: 20;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.42rem;
       flex-wrap: wrap;
     }
 
@@ -66,9 +66,9 @@
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 0.4rem 0.75rem;
+      padding: 0.4rem 0.72rem;
       border-radius: 10px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
@@ -87,12 +87,19 @@
       color: #fff;
     }
 
+    .hud-btn.shop-highlight {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde047;
+      color: #0f172a;
+      font-weight: 900;
+    }
+
     .stat-pill {
       background: #1e293b;
       border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 0.38rem 0.7rem;
+      padding: 0.38rem 0.68rem;
       border-radius: 10px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 800;
     }
 
@@ -121,18 +128,26 @@
       height: 100%;
     }
 
-    /* GEOMETRY DASH TOP PROGRESS BAR */
+    /* TOP PROGRESS BAR + ACTIVE HACK BADGES */
     .gd-progress-wrap {
       position: absolute;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(440px, 76%);
+      width: min(460px, 80%);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.35rem;
       z-index: 10;
       pointer-events: none;
+    }
+
+    .progress-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
     }
 
     .gd-progress-track {
@@ -161,16 +176,33 @@
       min-width: 42px;
     }
 
-    /* START / ICON CUSTOMIZER OVERLAY */
+    .active-hacks-strip {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hack-tag {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #86efac;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    /* OVERLAYS (LEVEL SELECT & SHOP) */
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(6, 9, 19, 0.84);
+      background: rgba(6, 9, 19, 0.86);
       backdrop-filter: blur(6px);
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 1.25rem;
+      padding: 1rem;
       z-index: 30;
     }
 
@@ -180,20 +212,22 @@
 
     .menu-card {
       width: 100%;
-      max-width: 540px;
+      max-width: 680px;
+      max-height: 92%;
+      overflow-y: auto;
       background: #0f172a;
       border: 1px solid rgba(236, 72, 153, 0.45);
       border-radius: 22px;
-      padding: 1.5rem;
+      padding: 1.35rem;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      gap: 0.95rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
     }
 
     .menu-title {
-      font-size: 2rem;
+      font-size: 1.85rem;
       font-weight: 900;
       background: linear-gradient(90deg, #38bdf8, #ec4899, #facc15);
       -webkit-background-clip: text;
@@ -202,28 +236,86 @@
 
     .level-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.55rem;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .level-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .level-btn {
       background: #1e293b;
       border: 2px solid rgba(148, 163, 184, 0.22);
       border-radius: 13px;
-      padding: 0.65rem 0.5rem;
+      padding: 0.58rem 0.45rem;
       color: #f8fafc;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.25rem;
-      font-size: 0.78rem;
+      gap: 0.22rem;
+      font-size: 0.74rem;
       font-weight: 800;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .level-btn:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
     }
 
     .level-btn.active {
       border-color: #4ade80;
       background: rgba(34, 197, 94, 0.16);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      text-align: left;
+    }
+
+    @media (max-width: 560px) {
+      .shop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shop-item {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .shop-buy-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border: none;
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .shop-buy-btn.equipped {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    .shop-buy-btn.off-state {
+      background: #475569;
+      color: #f8fafc;
     }
 
     .skin-row {
@@ -234,22 +326,26 @@
     }
 
     .skin-swatch {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      padding: 0.35rem 0.65rem;
+      border-radius: 11px;
       border: 2px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-weight: 900;
+      gap: 0.35rem;
+      font-weight: 800;
       font-size: 0.75rem;
       color: #0f172a;
     }
 
+    .skin-swatch.locked {
+      opacity: 0.72;
+      filter: grayscale(0.35);
+    }
+
     .skin-swatch.active {
       border-color: #ffffff;
-      transform: scale(1.12);
+      transform: scale(1.07);
       box-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
     }
 
@@ -257,17 +353,13 @@
       background: linear-gradient(90deg, #22c55e, #16a34a);
       color: #ffffff;
       border: none;
-      padding: 0.85rem 1.2rem;
+      padding: 0.82rem 1.2rem;
       border-radius: 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 900;
       cursor: pointer;
       letter-spacing: 0.03em;
       box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
-    }
-
-    .play-now-btn:hover {
-      filter: brightness(1.08);
     }
   </style>
 </head>
@@ -277,9 +369,10 @@
       <div class="hud-group">
         <a href="index.html" class="hud-btn">🎮 Popular Games</a>
         <a href="updates.html" class="hud-btn">📢 Updates</a>
-        <button class="hud-btn" id="menu-open-btn">🎛️ Levels & Cube</button>
+        <button class="hud-btn" id="menu-open-btn">🎛️ Stages (8)</button>
+        <button class="hud-btn shop-highlight" id="shop-open-btn">🛒 Hacks & Skins Shop</button>
         <button class="hud-btn" id="practice-btn">💎 Practice: OFF</button>
-        <button class="hud-btn active" id="music-btn">🔊 Synth Beat: ON</button>
+        <button class="hud-btn active" id="music-btn">🔊 Beat: ON</button>
       </div>
       <div class="hud-group">
         <div class="stat-pill">🏆 Best: <span id="best-display">0%</span></div>
@@ -290,33 +383,55 @@
 
     <div class="canvas-wrap">
       <div class="gd-progress-wrap">
-        <div class="gd-progress-track">
-          <div class="gd-progress-fill" id="progress-fill"></div>
+        <div class="progress-row">
+          <div class="gd-progress-track">
+            <div class="gd-progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="gd-progress-label" id="progress-label">0%</div>
         </div>
-        <div class="gd-progress-label" id="progress-label">0%</div>
+        <div class="active-hacks-strip" id="active-hacks-strip"></div>
       </div>
 
       <canvas id="gameCanvas"></canvas>
 
-      <!-- LEVEL SELECT & CUBE CUSTOMIZER MODAL -->
+      <!-- STAGE SELECT OVERLAY -->
       <div class="overlay" id="start-overlay">
         <div class="menu-card">
           <h1 class="menu-title">NEON DASH ⚡</h1>
-          <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;">
-            <strong>Hold Space / Click / Tap</strong> to chain jumps, hit <strong>Yellow Orbs</strong> mid-air, bounce off <strong>Jump Pads</strong>, and fly through <strong>Rocket Ship Portals</strong>!
+          <p style="font-size:0.82rem; color:#cbd5e1; line-height:1.45;">
+            Start with <strong>Stage 1 (Super Chill)</strong> and work your way up through <strong>8 stages</strong>! Earn Coins to unlock <strong>Double Jump</strong>, <strong>Spike Shield</strong>, and new <strong>Cube Skins</strong> in the Shop.
           </p>
 
           <div>
-            <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; margin-bottom:0.45rem;">SELECT STAGE:</div>
+            <div style="font-size:0.72rem; font-weight:800; color:#94a3b8; margin-bottom:0.45rem;">CHOOSE STAGE (1 = VERY EASY → 8 = EXTREME):</div>
             <div class="level-grid" id="level-grid"></div>
           </div>
 
+          <div style="display:flex; gap:0.65rem;">
+            <button class="hud-btn shop-highlight" style="flex:1; padding:0.8rem; font-size:0.9rem; border-radius:14px;" id="overlay-shop-btn">🛒 Open Shop</button>
+            <button class="play-now-btn" style="flex:2;" id="start-game-btn">▶ PLAY STAGE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HACKS & SKINS SHOP OVERLAY -->
+      <div class="overlay hidden" id="shop-overlay">
+        <div class="menu-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 class="menu-title" style="font-size:1.55rem;">🛒 Hacks & Skins Shop</h2>
+            <button class="hud-btn" id="close-shop-btn">✕ Back</button>
+          </div>
+          <p style="font-size:0.8rem; color:#94a3b8;">Spend your shared 🪙 Coins on permanent toggleable hacks and custom cubes!</p>
+
           <div>
-            <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; margin-bottom:0.45rem;">CUSTOMIZE YOUR GEOMETRY CUBE:</div>
-            <div class="skin-row" id="skin-row"></div>
+            <div style="font-size:0.72rem; font-weight:800; color:#fde047; margin-bottom:0.4rem; text-align:left;">⚡ GAMEPLAY HACKS (TOGGLE ON/OFF ANYTIME):</div>
+            <div class="shop-grid" id="hacks-grid"></div>
           </div>
 
-          <button class="play-now-btn" id="start-game-btn">▶ LAUNCH STAGE</button>
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#7dd3fc; margin-bottom:0.4rem; text-align:left;">🎨 CUBE SKINS:</div>
+            <div class="skin-row" id="skin-row"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -326,10 +441,25 @@
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Shared Wallet & High Score
+    // =========================================================================
+    // 1. SHARED WALLET & SHOP SAVE DATA
+    // =========================================================================
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
     let bestPct = parseInt(localStorage.getItem("nd_best_pct") || "0", 10);
+
+    let ownedHacks = JSON.parse(localStorage.getItem("nd_owned_hacks") || "{}");
+    let enabledHacks = JSON.parse(localStorage.getItem("nd_enabled_hacks") || "{}");
+    let ownedSkins = JSON.parse(localStorage.getItem("nd_owned_skins") || '["cyber","crimson"]');
+    let activeSkinId = localStorage.getItem("nd_active_skin") || "cyber";
+
+    function saveShopState() {
+      localStorage.setItem("nd_owned_hacks", JSON.stringify(ownedHacks));
+      localStorage.setItem("nd_enabled_hacks", JSON.stringify(enabledHacks));
+      localStorage.setItem("nd_owned_skins", JSON.stringify(ownedSkins));
+      localStorage.setItem("nd_active_skin", activeSkinId);
+      renderActiveHackBadges();
+    }
 
     function syncStats() {
       localStorage.setItem("rb_coins", coins.toString());
@@ -343,7 +473,7 @@
     syncStats();
 
     // =========================================================================
-    // 1. SYNTHESIZED GEOMETRY-STYLE CHIPTUNE AUDIO (NO EXTERNAL MP3 NEEDED!)
+    // 2. SYNTHESIZED CHIPTUNE AUDIO
     // =========================================================================
     let audioCtx = null;
     let musicOn = true;
@@ -351,13 +481,11 @@
     let beatTimer = null;
 
     function ensureAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    function playTone(freq, duration, type = "square", gainVal = 0.06) {
+    function playTone(freq, duration, type = "square", gainVal = 0.05) {
       if (!musicOn || !audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -372,15 +500,13 @@
     }
 
     function playCrashSound() {
-      if (!musicOn || !audioCtx) return;
-      playTone(130, 0.25, "sawtooth", 0.14);
-      setTimeout(() => playTone(75, 0.3, "sawtooth", 0.14), 60);
+      playTone(130, 0.25, "sawtooth", 0.13);
+      setTimeout(() => playTone(75, 0.3, "sawtooth", 0.13), 60);
     }
 
     function playOrbSound() {
-      if (!musicOn || !audioCtx) return;
-      playTone(660, 0.12, "triangle", 0.11);
-      setTimeout(() => playTone(880, 0.14, "triangle", 0.11), 45);
+      playTone(660, 0.12, "triangle", 0.1);
+      setTimeout(() => playTone(880, 0.14, "triangle", 0.1), 45);
     }
 
     const MELODY_NOTES = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00, 493.88, 587.33, 493.88, 392.00, 261.63, 329.63, 440.00, 523.25];
@@ -390,102 +516,151 @@
       beatTimer = setInterval(() => {
         if (!musicOn || !running || crashed) return;
         const note = MELODY_NOTES[beatStep % MELODY_NOTES.length];
-        playTone(note, 0.14, "square", 0.032);
-        if (beatStep % 2 === 0) playTone(note * 0.5, 0.16, "triangle", 0.045);
+        playTone(note, 0.14, "square", 0.028);
+        if (beatStep % 2 === 0) playTone(note * 0.5, 0.16, "triangle", 0.04);
         beatStep++;
-      }, 170);
+      }, 175);
     }
 
     document.getElementById("music-btn").addEventListener("click", () => {
       musicOn = !musicOn;
       const btn = document.getElementById("music-btn");
-      btn.textContent = musicOn ? "🔊 Synth Beat: ON" : "🔇 Synth Beat: OFF";
+      btn.textContent = musicOn ? "🔊 Beat: ON" : "🔇 Beat: OFF";
       btn.classList.toggle("active", musicOn);
     });
 
     // =========================================================================
-    // 2. CUBE SKINS & GEOMETRY STAGES
+    // 3. SHOP ITEMS (HACKS & SKINS) + 8 PROGRESSIVE STAGES
     // =========================================================================
+    const HACKS = [
+      { id: "doubleJump", name: "🪽 Double Jump", price: 120, desc: "Jump a second time in mid-air!" },
+      { id: "shield", name: "🛡️ Spike Shield", price: 200, desc: "Survive 1 crash per attempt!" },
+      { id: "slowMo", name: "⏱️ Slow-Mo Matrix", price: 160, desc: "Slows game speed by 20% for easier timing." },
+      { id: "coinBoost", name: "🪙 2× Coin Reward", price: 250, desc: "Doubles stage completion coins!" }
+    ];
+
     const SKINS = [
-      { id: "cyber", primary: "#facc15", secondary: "#38bdf8", face: "😐" },
-      { id: "crimson", primary: "#f43f5e", secondary: "#fef08a", face: "😠" },
-      { id: "emerald", primary: "#4ade80", secondary: "#0f172a", face: "😎" },
-      { id: "violet", primary: "#c084fc", secondary: "#38bdf8", face: "🤖" },
-      { id: "ice", primary: "#38bdf8", secondary: "#ffffff", face: "⚡" },
-      { id: "magma", primary: "#fb923c", secondary: "#fef08a", face: "🔥" }
+      { id: "cyber", name: "Cyber Gold", price: 0, primary: "#facc15", secondary: "#38bdf8", face: "😐" },
+      { id: "crimson", name: "Crimson", price: 0, primary: "#f43f5e", secondary: "#fef08a", face: "😠" },
+      { id: "emerald", name: "Neon Mint", price: 80, primary: "#4ade80", secondary: "#0f172a", face: "😎" },
+      { id: "violet", name: "Mecha Bot", price: 140, primary: "#c084fc", secondary: "#38bdf8", face: "🤖" },
+      { id: "ice", name: "Frost Byte", price: 220, primary: "#38bdf8", secondary: "#ffffff", face: "❄️" },
+      { id: "galaxy", name: "Golden King", price: 350, primary: "#fde047", secondary: "#a855f7", face: "👑" }
     ];
-    let selectedSkin = SKINS[0];
 
-    const LEVELS = [
-      {
-        id: "stereo",
-        name: "1. Stereo Neon",
-        diff: "😊 Easy • 1★",
-        bgTop: "#1e1b4b",
-        bgBot: "#0f172a",
-        ground: "#1d4ed8",
-        speed: 440,
-        rewardCoins: 60,
-        rewardShards: 1
-      },
-      {
-        id: "polargeist",
-        name: "2. Orb Pulse",
-        diff: "😈 Normal • 3★",
-        bgTop: "#3b0764",
-        bgBot: "#090d1a",
-        ground: "#9333ea",
-        speed: 500,
-        rewardCoins: 100,
-        rewardShards: 2
-      },
-      {
-        id: "deadlocked",
-        name: "3. Deadlocked",
-        diff: "💀 Demon • 10★",
-        bgTop: "#450a0a",
-        bgBot: "#050811",
-        ground: "#dc2626",
-        speed: 565,
-        rewardCoins: 180,
-        rewardShards: 4
-      }
-    ];
-    let selectedLevel = LEVELS[0];
+    function getActiveSkin() {
+      return SKINS.find((s) => s.id === activeSkinId) || SKINS[0];
+    }
 
-    function renderMenuOptions() {
-      const levelGrid = document.getElementById("level-grid");
-      levelGrid.innerHTML = "";
-      LEVELS.forEach((lvl) => {
-        const btn = document.createElement("button");
-        btn.className = `level-btn${lvl.id === selectedLevel.id ? " active" : ""}`;
-        btn.innerHTML = `<span>${lvl.name}</span><span style="font-size:0.68rem; color:#94a3b8;">${lvl.diff}</span>`;
-        btn.addEventListener("click", () => {
-          selectedLevel = lvl;
-          renderMenuOptions();
+    function renderActiveHackBadges() {
+      const strip = document.getElementById("active-hacks-strip");
+      strip.innerHTML = "";
+      HACKS.forEach((h) => {
+        if (ownedHacks[h.id] && enabledHacks[h.id]) {
+          const span = document.createElement("span");
+          span.className = "hack-tag";
+          span.textContent = h.name;
+          strip.appendChild(span);
+        }
+      });
+    }
+    renderActiveHackBadges();
+
+    function renderShop() {
+      const hacksGrid = document.getElementById("hacks-grid");
+      hacksGrid.innerHTML = "";
+      HACKS.forEach((h) => {
+        const owned = !!ownedHacks[h.id];
+        const enabled = !!enabledHacks[h.id];
+        const card = document.createElement("div");
+        card.className = "shop-item";
+        card.innerHTML = `
+          <div>
+            <div style="font-size:0.84rem; font-weight:800; color:#f8fafc;">${h.name}</div>
+            <div style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">${h.desc}</div>
+          </div>
+          <button class="shop-buy-btn ${owned ? (enabled ? "equipped" : "off-state") : ""}">
+            ${owned ? (enabled ? "ON ✓" : "OFF") : `🪙 ${h.price}`}
+          </button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          if (!owned) {
+            if (coins < h.price) {
+              alert(`Not enough Coins! You need ${h.price} Coins.`);
+              return;
+            }
+            coins -= h.price;
+            ownedHacks[h.id] = true;
+            enabledHacks[h.id] = true;
+            syncStats();
+          } else {
+            enabledHacks[h.id] = !enabledHacks[h.id];
+          }
+          saveShopState();
+          renderShop();
         });
-        levelGrid.appendChild(btn);
+        hacksGrid.appendChild(card);
       });
 
       const skinRow = document.getElementById("skin-row");
       skinRow.innerHTML = "";
       SKINS.forEach((sk) => {
-        const sw = document.createElement("button");
-        sw.className = `skin-swatch${sk.id === selectedSkin.id ? " active" : ""}`;
-        sw.style.background = sk.primary;
-        sw.style.boxShadow = `inset 0 0 0 5px ${sk.secondary}`;
-        sw.textContent = sk.face;
-        sw.addEventListener("click", () => {
-          selectedSkin = sk;
-          renderMenuOptions();
+        const owned = ownedSkins.includes(sk.id);
+        const isCurrent = activeSkinId === sk.id;
+        const btn = document.createElement("button");
+        btn.className = `skin-swatch${isCurrent ? " active" : ""}${!owned ? " locked" : ""}`;
+        btn.style.background = sk.primary;
+        btn.style.boxShadow = `inset 0 0 0 4px ${sk.secondary}`;
+        btn.textContent = owned ? `${sk.face} ${sk.name}` : `🔒 ${sk.name} (🪙${sk.price})`;
+        btn.addEventListener("click", () => {
+          if (!owned) {
+            if (coins < sk.price) {
+              alert(`Not enough Coins! You need ${sk.price} Coins.`);
+              return;
+            }
+            coins -= sk.price;
+            ownedSkins.push(sk.id);
+            syncStats();
+          }
+          activeSkinId = sk.id;
+          saveShopState();
+          renderShop();
         });
-        skinRow.appendChild(sw);
+        skinRow.appendChild(btn);
       });
     }
-    renderMenuOptions();
+
+    // 8 PROGRESSIVE STAGES (STAGE 1 IS SUPER EASY!)
+    const LEVELS = [
+      { id: 1, name: "1. Chill Cruise", diff: "🌱 Super Easy • 1★", skyTop: "#0f172a", skyBot: "#1e3a8a", ground: "#2563eb", speed: 345, waves: 6, gapMult: 1.45, rewardCoins: 40, rewardShards: 1 },
+      { id: 2, name: "2. Sunrise Hop", diff: "😊 Easy • 2★", skyTop: "#1e1b4b", skyBot: "#312e81", ground: "#4f46e5", speed: 385, waves: 8, gapMult: 1.25, rewardCoins: 55, rewardShards: 1 },
+      { id: 3, name: "3. Cyber Steps", diff: "🙂 Casual • 3★", skyTop: "#064e3b", skyBot: "#0f172a", ground: "#059669", speed: 415, waves: 9, gapMult: 1.15, rewardCoins: 75, rewardShards: 1 },
+      { id: 4, name: "4. Orb Bounce", diff: "⚡ Normal • 4★", skyTop: "#3b0764", skyBot: "#1e1b4b", ground: "#9333ea", speed: 445, waves: 10, gapMult: 1.05, rewardCoins: 95, rewardShards: 2 },
+      { id: 5, name: "5. Sky Rocket", diff: "🚀 Medium • 5★", skyTop: "#172554", skyBot: "#090d1a", ground: "#0284c7", speed: 470, waves: 11, gapMult: 1.0, rewardCoins: 120, rewardShards: 2 },
+      { id: 6, name: "6. Neon Rush", diff: "🔥 Hard • 7★", skyTop: "#4c0519", skyBot: "#0f172a", ground: "#e11d48", speed: 500, waves: 12, gapMult: 0.95, rewardCoins: 150, rewardShards: 3 },
+      { id: 7, name: "7. Shadow Core", diff: "😈 Insane • 9★", skyTop: "#2e1065", skyBot: "#050811", ground: "#7c3aed", speed: 530, waves: 14, gapMult: 0.92, rewardCoins: 190, rewardShards: 4 },
+      { id: 8, name: "8. Deadlocked", diff: "💀 Demon • 10★", skyTop: "#450a0a", skyBot: "#020308", ground: "#dc2626", speed: 560, waves: 16, gapMult: 0.88, rewardCoins: 250, rewardShards: 5 }
+    ];
+    let selectedLevel = LEVELS[0];
+
+    function renderLevelGrid() {
+      const levelGrid = document.getElementById("level-grid");
+      levelGrid.innerHTML = "";
+      LEVELS.forEach((lvl) => {
+        const btn = document.createElement("button");
+        btn.className = `level-btn${lvl.id === selectedLevel.id ? " active" : ""}`;
+        btn.innerHTML = `<span>${lvl.name}</span><span style="font-size:0.65rem; color:#94a3b8;">${lvl.diff}</span><span style="font-size:0.64rem; color:#fde047;">+🪙${lvl.rewardCoins}</span>`;
+        btn.addEventListener("click", () => {
+          selectedLevel = lvl;
+          renderLevelGrid();
+        });
+        levelGrid.appendChild(btn);
+      });
+    }
+    renderLevelGrid();
 
     // =========================================================================
-    // 3. GEOMETRY DASH PHYSICS, OBSTACLE COURSE & SHIP PORTALS
+    // 4. PARALLAX SKYLINE BACKGROUND + OBSTACLE COURSE + HACK MECHANICS
     // =========================================================================
     const TILE = 44;
     let groundY = 460;
@@ -498,7 +673,19 @@
 
     let obstacles = [];
     let particles = [];
-    let levelLength = 6000;
+    let levelLength = 5000;
+
+    // Pre-generate background stars & neon city skyline buildings
+    const STARS = Array.from({ length: 55 }, () => ({
+      x: Math.random() * 2000,
+      y: Math.random() * 340,
+      r: 1 + Math.random() * 1.8
+    }));
+    const BUILDINGS = Array.from({ length: 28 }, (_, i) => ({
+      x: i * 110,
+      w: 65 + (i * 23) % 45,
+      h: 90 + (i * 47) % 170
+    }));
 
     const player = {
       x: 170,
@@ -507,11 +694,13 @@
       size: 38,
       angle: 0,
       onGround: false,
-      mode: "cube" // "cube" or "ship"
+      jumpsUsed: 0,
+      shieldActive: false,
+      mode: "cube"
     };
 
     let holdingInput = false;
-    let orbUsedThisPress = false;
+    let freshPress = false;
 
     function resizeCanvas() {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -524,19 +713,15 @@
 
     function buildCourse(lvl) {
       obstacles = [];
-      let cursor = 650;
+      let cursor = 750;
+      const g = lvl.gapMult;
+
       const addSpike = (x, yOffset = 0, flipped = false) => {
         obstacles.push({ type: "spike", x, y: groundY - TILE - yOffset, w: TILE, h: TILE, flipped });
       };
       const addBlock = (x, tilesUp, widthTiles = 1) => {
         for (let i = 0; i < widthTiles; i++) {
-          obstacles.push({
-            type: "block",
-            x: x + i * TILE,
-            y: groundY - tilesUp * TILE,
-            w: TILE,
-            h: TILE
-          });
+          obstacles.push({ type: "block", x: x + i * TILE, y: groundY - tilesUp * TILE, w: TILE, h: TILE });
         }
       };
       const addPad = (x, tilesUp = 0) => {
@@ -549,78 +734,76 @@
         obstacles.push({ type: "portal", x, y: groundY - TILE * 5.2, w: 34, h: TILE * 5.2, targetMode });
       };
 
-      const waves = lvl.id === "stereo" ? 10 : lvl.id === "polargeist" ? 13 : 16;
+      for (let w = 0; w < lvl.waves; w++) {
+        // Stage 1 uses only wide-spaced single spikes and wide friendly platforms!
+        if (lvl.id === 1) {
+          if (w % 2 === 0) {
+            addSpike(cursor);
+            cursor += TILE * 8.5;
+          } else {
+            addBlock(cursor, 1, 4);
+            cursor += TILE * 8;
+          }
+          continue;
+        }
 
-      for (let w = 0; w < waves; w++) {
-        const pattern = (w + (lvl.id === "deadlocked" ? 2 : 0)) % 6;
-
+        const pattern = (w + lvl.id) % 6;
         if (pattern === 0) {
-          // Classic Single & Double Spike Jumps
           addSpike(cursor);
-          cursor += TILE * 6;
-          addSpike(cursor);
-          addSpike(cursor + TILE);
-          cursor += TILE * 7;
+          if (lvl.id >= 4) addSpike(cursor + TILE);
+          cursor += TILE * 6.5 * g;
         } else if (pattern === 1) {
-          // Staircase Platforms
           addBlock(cursor, 1, 3);
           addBlock(cursor + TILE * 4.5, 2, 3);
-          addSpike(cursor + TILE * 5.5, TILE * 2);
-          addBlock(cursor + TILE * 9, 3, 4);
-          cursor += TILE * 15;
+          if (lvl.id >= 5) addSpike(cursor + TILE * 5.5, TILE * 2);
+          cursor += TILE * 10 * g;
         } else if (pattern === 2) {
-          // Yellow Jump Pad Launch over Triple Spikes
           addPad(cursor);
           addSpike(cursor + TILE * 1.4);
           addSpike(cursor + TILE * 2.4);
-          addSpike(cursor + TILE * 3.4);
+          if (lvl.id >= 6) addSpike(cursor + TILE * 3.4);
           addBlock(cursor + TILE * 4.6, 2, 4);
-          cursor += TILE * 11;
-        } else if (pattern === 3) {
-          // Mid-Air Yellow Orb Chain
+          cursor += TILE * 10.5 * g;
+        } else if (pattern === 3 && lvl.id >= 3) {
           addSpike(cursor);
-          addSpike(cursor + TILE);
+          if (lvl.id >= 5) addSpike(cursor + TILE);
           addOrb(cursor + TILE * 2.2, 1.8);
           addSpike(cursor + TILE * 3.5);
-          addSpike(cursor + TILE * 4.5);
-          addBlock(cursor + TILE * 6, 2, 3);
-          cursor += TILE * 11;
-        } else if (pattern === 4) {
-          // Rocket Ship Flight Section!
+          addBlock(cursor + TILE * 5.5, 2, 3);
+          cursor += TILE * 10 * g;
+        } else if (pattern === 4 && lvl.id >= 4) {
           addPortal(cursor, "ship");
           cursor += TILE * 4;
-          for (let s = 0; s < 4; s++) {
-            addSpike(cursor + s * TILE * 4.5, 0, false);
-            addBlock(cursor + s * TILE * 4.5 + TILE * 2, 5, 2);
+          for (let s = 0; s < 3; s++) {
+            addSpike(cursor + s * TILE * 5, 0, false);
+            addBlock(cursor + s * TILE * 5 + TILE * 2.3, 5, 2);
           }
-          cursor += TILE * 19;
+          cursor += TILE * 16;
           addPortal(cursor, "cube");
           cursor += TILE * 5;
         } else {
-          // Triple Spike Finale Rhythm
-          addBlock(cursor, 1, 2);
-          addSpike(cursor + TILE * 3.5);
+          addBlock(cursor, 1, 3);
           addSpike(cursor + TILE * 4.5);
-          if (lvl.id !== "stereo") addSpike(cursor + TILE * 5.5);
-          cursor += TILE * 9;
+          if (lvl.id >= 6) addSpike(cursor + TILE * 5.5);
+          cursor += TILE * 8.5 * g;
         }
       }
 
-      levelLength = cursor + 450;
+      levelLength = cursor + 420;
     }
 
-    function spawnParticles(x, y, color, count = 22) {
+    function spawnParticles(x, y, color, count = 20) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 80 + Math.random() * 320;
+        const spd = 80 + Math.random() * 300;
         particles.push({
           x,
           y,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 90,
-          size: 4 + Math.random() * 6,
+          vy: Math.sin(ang) * spd - 80,
+          size: 4 + Math.random() * 5,
           color,
-          life: 0.55 + Math.random() * 0.25
+          life: 0.5 + Math.random() * 0.25
         });
       }
     }
@@ -633,17 +816,19 @@
         player.vy = 0;
         player.angle = 0;
         player.onGround = true;
+        player.jumpsUsed = 0;
         player.mode = "cube";
         checkpoint = null;
       } else {
-        // Restore Practice Mode checkpoint
         player.x = checkpoint.x;
         player.y = checkpoint.y;
         player.vy = 0;
         player.angle = 0;
+        player.jumpsUsed = 0;
         player.mode = checkpoint.mode;
         obstacles.forEach((o) => { if (o.type === "orb") o.triggered = false; });
       }
+      player.shieldActive = !!(ownedHacks.shield && enabledHacks.shield);
       crashed = false;
       levelComplete = false;
       particles = [];
@@ -651,31 +836,38 @@
 
     function triggerCrash() {
       if (crashed) return;
+      // Spike Shield Hack saves you once!
+      if (player.shieldActive) {
+        player.shieldActive = false;
+        performJump(-720);
+        playOrbSound();
+        spawnParticles(player.x + 18, player.y + 18, "#38bdf8", 28);
+        return;
+      }
       crashed = true;
       playCrashSound();
-      spawnParticles(player.x + player.size / 2, player.y + player.size / 2, selectedSkin.primary, 32);
+      spawnParticles(player.x + player.size / 2, player.y + player.size / 2, getActiveSkin().primary, 30);
       setTimeout(() => {
         attempt++;
         resetAttempt(false);
-      }, 650);
+      }, 620);
     }
 
     function performJump(strength = -690) {
       player.vy = strength;
       player.onGround = false;
-      playTone(420, 0.08, "triangle", 0.06);
+      playTone(420, 0.08, "triangle", 0.055);
     }
 
-    // Input Listeners (Hold to Auto-Jump on landing, just like Geometry Dash!)
     function onPressStart(e) {
       if (e && e.target && e.target.closest("button, a")) return;
       ensureAudio();
       holdingInput = true;
-      orbUsedThisPress = false;
+      freshPress = true;
     }
     function onPressEnd() {
       holdingInput = false;
-      orbUsedThisPress = false;
+      freshPress = false;
     }
 
     window.addEventListener("keydown", (e) => {
@@ -688,9 +880,7 @@
       }
     });
     window.addEventListener("keyup", (e) => {
-      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
-        onPressEnd();
-      }
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") onPressEnd();
     });
     canvas.addEventListener("mousedown", onPressStart);
     window.addEventListener("mouseup", onPressEnd);
@@ -707,12 +897,28 @@
 
     document.getElementById("menu-open-btn").addEventListener("click", () => {
       running = false;
+      document.getElementById("shop-overlay").classList.add("hidden");
+      document.getElementById("start-overlay").classList.remove("hidden");
+    });
+
+    function openShop() {
+      running = false;
+      renderShop();
+      document.getElementById("start-overlay").classList.add("hidden");
+      document.getElementById("shop-overlay").classList.remove("hidden");
+    }
+
+    document.getElementById("shop-open-btn").addEventListener("click", openShop);
+    document.getElementById("overlay-shop-btn").addEventListener("click", openShop);
+    document.getElementById("close-shop-btn").addEventListener("click", () => {
+      document.getElementById("shop-overlay").classList.add("hidden");
       document.getElementById("start-overlay").classList.remove("hidden");
     });
 
     document.getElementById("start-game-btn").addEventListener("click", () => {
       ensureAudio();
       document.getElementById("start-overlay").classList.add("hidden");
+      document.getElementById("shop-overlay").classList.add("hidden");
       attempt = 1;
       running = true;
       resetAttempt(true);
@@ -720,13 +926,12 @@
     });
 
     // =========================================================================
-    // 4. MAIN 60 FPS GAME LOOP
+    // 5. MAIN 60 FPS GAME LOOP
     // =========================================================================
     let lastTime = performance.now();
     let checkpointTimer = 0;
 
     function update(dt) {
-      // Update particles even while crashed
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt;
@@ -738,10 +943,10 @@
 
       if (!running || crashed || levelComplete) return;
 
-      const speed = selectedLevel.speed;
+      const slowFactor = (ownedHacks.slowMo && enabledHacks.slowMo) ? 0.8 : 1.0;
+      const speed = selectedLevel.speed * slowFactor;
       player.x += speed * dt;
 
-      // Auto-place Practice checkpoints every 2.4s
       if (practiceMode) {
         checkpointTimer += dt;
         if (checkpointTimer >= 2.4 && player.onGround) {
@@ -751,14 +956,14 @@
       }
 
       // Check Mid-Air Yellow Orbs on fresh press
-      if (holdingInput && !orbUsedThisPress) {
+      if (freshPress) {
         for (const o of obstacles) {
           if (o.type === "orb" && !o.triggered) {
             const dx = (player.x + player.size / 2) - o.x;
             const dy = (player.y + player.size / 2) - o.y;
-            if (Math.hypot(dx, dy) < o.r + 34) {
+            if (Math.hypot(dx, dy) < o.r + 36) {
               o.triggered = true;
-              orbUsedThisPress = true;
+              freshPress = false;
               performJump(-720);
               playOrbSound();
               spawnParticles(o.x, o.y, "#facc15", 14);
@@ -768,47 +973,55 @@
         }
       }
 
-      // Physics: Cube Mode vs Rocket Ship Mode
+      // Cube Physics + Double Jump Hack
       if (player.mode === "cube") {
         if (holdingInput && player.onGround) {
-          performJump(-695);
+          performJump(-690);
+          player.jumpsUsed = 1;
+          freshPress = false;
+        } else if (freshPress && !player.onGround && ownedHacks.doubleJump && enabledHacks.doubleJump && player.jumpsUsed < 2) {
+          performJump(-650);
+          player.jumpsUsed = 2;
+          freshPress = false;
+          spawnParticles(player.x + 19, player.y + 36, "#4ade80", 12);
         }
-        player.vy += 2450 * dt;
+
+        player.vy += 2420 * dt;
         player.y += player.vy * dt;
 
         if (!player.onGround) {
-          player.angle += 7.6 * dt;
+          player.angle += 7.5 * dt;
         } else {
-          // Snap cube rotation cleanly to nearest 90 degrees on ground
           const snap = Math.round(player.angle / (Math.PI / 2)) * (Math.PI / 2);
           player.angle += (snap - player.angle) * Math.min(1, dt * 24);
         }
       } else {
-        // Rocket Ship Mode (Hold to fly up, release to dive)
+        // Rocket Ship Mode
         const thrust = holdingInput ? -1350 : 1150;
         player.vy = Math.max(-440, Math.min(440, player.vy + thrust * dt));
         player.y += player.vy * dt;
         player.angle = (player.vy / 440) * 0.45;
       }
 
+      freshPress = false;
       player.onGround = false;
 
-      // Floor & Ceiling bounds
       if (player.y + player.size >= groundY) {
         player.y = groundY - player.size;
         player.vy = 0;
         player.onGround = true;
+        player.jumpsUsed = 0;
       }
       if (player.y < 42) {
         player.y = 42;
         player.vy = 0;
       }
 
-      // Collision Checks (Forgiving inner hitbox like real Geometry Dash)
-      const px = player.x + 6;
-      const py = player.y + 6;
-      const pw = player.size - 12;
-      const ph = player.size - 12;
+      // Forgiving inner hitbox
+      const px = player.x + 7;
+      const py = player.y + 7;
+      const pw = player.size - 14;
+      const ph = player.size - 14;
 
       for (const o of obstacles) {
         if (o.x + (o.w || 40) < player.x - 100 || o.x > player.x + 200) continue;
@@ -816,14 +1029,13 @@
         if (o.type === "block") {
           if (player.x + player.size > o.x + 4 && player.x < o.x + o.w - 4 &&
               player.y + player.size > o.y && player.y < o.y + o.h) {
-            // Land cleanly on top of platform
             const prevBottom = (player.y + player.size) - player.vy * dt;
-            if (prevBottom <= o.y + 14 && player.vy >= 0) {
+            if (prevBottom <= o.y + 15 && player.vy >= 0) {
               player.y = o.y - player.size;
               player.vy = 0;
               player.onGround = true;
+              player.jumpsUsed = 0;
             } else {
-              // Hit side wall of block
               triggerCrash();
               return;
             }
@@ -840,7 +1052,8 @@
         } else if (o.type === "pad") {
           if (player.x + player.size > o.x && player.x < o.x + o.w &&
               player.y + player.size >= o.y && player.y + player.size <= o.y + 22) {
-            performJump(-940);
+            performJump(-930);
+            player.jumpsUsed = 1;
             playOrbSound();
             spawnParticles(o.x + o.w / 2, o.y, "#fde047", 14);
           }
@@ -856,7 +1069,6 @@
         }
       }
 
-      // Progress Bar & Stage Completion
       const pct = Math.min(100, Math.max(0, Math.floor(((player.x - 170) / (levelLength - 170)) * 100)));
       document.getElementById("progress-fill").style.width = `${pct}%`;
       document.getElementById("progress-label").textContent = `${pct}%`;
@@ -869,7 +1081,8 @@
       if (player.x >= levelLength) {
         levelComplete = true;
         if (!practiceMode) {
-          coins += selectedLevel.rewardCoins;
+          const mult = (ownedHacks.coinBoost && enabledHacks.coinBoost) ? 2 : 1;
+          coins += selectedLevel.rewardCoins * mult;
           shards += selectedLevel.rewardShards;
           bestPct = 100;
           syncStats();
@@ -878,7 +1091,58 @@
         setTimeout(() => {
           running = false;
           document.getElementById("start-overlay").classList.remove("hidden");
-        }, 1200);
+        }, 1100);
+      }
+    }
+
+    function drawBackground(w, h, camX) {
+      // 1. Rich Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, selectedLevel.skyTop);
+      skyGrad.addColorStop(1, selectedLevel.skyBot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, groundY);
+
+      // 2. Glowing Horizon Sun / Moon Orb
+      const sunX = w * 0.76 - ((camX * 0.02) % 300);
+      const sunGrad = ctx.createRadialGradient(sunX, groundY * 0.36, 10, sunX, groundY * 0.36, 95);
+      sunGrad.addColorStop(0, "rgba(250, 204, 21, 0.45)");
+      sunGrad.addColorStop(0.5, "rgba(236, 72, 153, 0.16)");
+      sunGrad.addColorStop(1, "rgba(236, 72, 153, 0)");
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(sunX, groundY * 0.36, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Twinkling Parallax Stars
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      for (const st of STARS) {
+        const sx = (st.x - camX * 0.06) % (w + 100);
+        const drawX = sx < 0 ? sx + w + 100 : sx;
+        ctx.beginPath();
+        ctx.arc(drawX, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Distant Neon City Skyline Silhouette
+      const citySpan = BUILDINGS.length * 110;
+      for (const b of BUILDINGS) {
+        let bx = (b.x - camX * 0.18) % citySpan;
+        if (bx < -120) bx += citySpan;
+        if (bx > w + 50) continue;
+
+        ctx.fillStyle = "rgba(9, 13, 26, 0.62)";
+        ctx.fillRect(bx, groundY - b.h, b.w, b.h);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, groundY - b.h, b.w, b.h);
+
+        // Lit neon skyscraper windows
+        ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
+        for (let wy = groundY - b.h + 14; wy < groundY - 18; wy += 22) {
+          ctx.fillRect(bx + 12, wy, 8, 10);
+          ctx.fillRect(bx + b.w - 20, wy, 8, 10);
+        }
       }
     }
 
@@ -887,37 +1151,21 @@
       const h = canvas.height;
       const camX = player.x - 170;
 
-      // Dynamic Neon Background Gradient
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-      bgGrad.addColorStop(0, selectedLevel.bgTop);
-      bgGrad.addColorStop(1, selectedLevel.bgBot);
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, w, h);
+      drawBackground(w, h, camX);
 
-      // Parallax Geometric Background Squares
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-      ctx.lineWidth = 2;
-      const gridSize = 90;
-      const parallaxX = -(camX * 0.28) % gridSize;
-      for (let gx = parallaxX; gx < w; gx += gridSize) {
-        for (let gy = 30; gy < groundY; gy += gridSize) {
-          ctx.strokeRect(gx + 10, gy + 10, gridSize - 20, gridSize - 20);
-        }
+      // Stage Name & Attempt Floating Label
+      if (camX < 460) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.font = "900 24px Inter, sans-serif";
+        ctx.fillText(`${selectedLevel.name.toUpperCase()} • ATTEMPT ${attempt}`, 260 - camX, groundY - 155);
       }
 
-      // Attempt Text Floating in Level Start (Classic Geometry Dash!)
-      if (camX < 420) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-        ctx.font = "900 28px Inter, sans-serif";
-        ctx.fillText(`ATTEMPT ${attempt}`, 280 - camX, groundY - 150);
-      }
-
-      // Ground & Glowing Neon Horizon Line
+      // Ground & Glowing Neon Floor Tiles
       ctx.fillStyle = "#060913";
       ctx.fillRect(0, groundY, w, h - groundY);
 
       ctx.fillStyle = selectedLevel.ground;
-      ctx.globalAlpha = 0.25;
+      ctx.globalAlpha = 0.28;
       const tileOffset = -(camX % 64);
       for (let tx = tileOffset; tx < w; tx += 64) {
         ctx.fillRect(tx + 4, groundY + 8, 56, h - groundY - 12);
@@ -931,7 +1179,7 @@
       ctx.lineTo(w, groundY);
       ctx.stroke();
 
-      // Draw Obstacles
+      // Obstacles
       for (const o of obstacles) {
         const sx = o.x - camX;
         if (sx < -120 || sx > w + 120) continue;
@@ -989,7 +1237,7 @@
         }
       }
 
-      // Draw Practice Checkpoint Diamond
+      // Practice Checkpoint Diamond
       if (practiceMode && checkpoint) {
         const cx = checkpoint.x - camX + 18;
         const cy = checkpoint.y + 18;
@@ -1001,7 +1249,7 @@
         ctx.restore();
       }
 
-      // Draw Finish Wall
+      // Finish Gate
       const finishScreenX = levelLength - camX;
       if (finishScreenX < w + 100) {
         ctx.fillStyle = "rgba(74, 222, 128, 0.25)";
@@ -1011,15 +1259,26 @@
         ctx.strokeRect(finishScreenX, 0, 40, groundY);
       }
 
-      // Draw Player Icon (Cube or Rocket Ship!)
+      // Player Icon + Active Shield Bubble
+      const skin = getActiveSkin();
       if (!crashed) {
         ctx.save();
         ctx.translate(player.x - camX + player.size / 2, player.y + player.size / 2);
+
+        if (player.shieldActive) {
+          ctx.beginPath();
+          ctx.arc(0, 0, player.size * 0.78, 0, Math.PI * 2);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+          ctx.fill();
+        }
+
         ctx.rotate(player.angle);
 
         if (player.mode === "ship") {
-          // Rocket Ship Hull
-          ctx.fillStyle = selectedSkin.secondary;
+          ctx.fillStyle = skin.secondary;
           ctx.beginPath();
           ctx.moveTo(-22, 12);
           ctx.lineTo(24, 6);
@@ -1031,24 +1290,20 @@
           ctx.lineWidth = 2.5;
           ctx.stroke();
 
-          // Mini Pilot Cube sitting inside ship
-          ctx.fillStyle = selectedSkin.primary;
+          ctx.fillStyle = skin.primary;
           ctx.fillRect(-10, -12, 22, 22);
           ctx.strokeRect(-10, -12, 22, 22);
         } else {
-          // Classic Geometry Cube
           const s = player.size;
-          ctx.fillStyle = selectedSkin.primary;
+          ctx.fillStyle = skin.primary;
           ctx.fillRect(-s / 2, -s / 2, s, s);
           ctx.strokeStyle = "#0f172a";
           ctx.lineWidth = 3;
           ctx.strokeRect(-s / 2, -s / 2, s, s);
 
-          // Inner geometric trim
-          ctx.fillStyle = selectedSkin.secondary;
+          ctx.fillStyle = skin.secondary;
           ctx.fillRect(-s / 2 + 6, -s / 2 + 6, s - 12, s - 12);
 
-          // Iconic Geometry Dash Cube Eyes & Mouth
           ctx.fillStyle = "#0f172a";
           ctx.fillRect(-9, -7, 6, 6);
           ctx.fillRect(3, -7, 6, 6);
@@ -1057,7 +1312,7 @@
         ctx.restore();
       }
 
-      // Draw Explosion / Orb Particles
+      // Particles
       for (const p of particles) {
         ctx.fillStyle = p.color;
         ctx.globalAlpha = Math.max(0, p.life);
