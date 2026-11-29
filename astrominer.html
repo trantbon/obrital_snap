@@ -133,7 +133,7 @@
 
     .hud-panel {
       width: 205px;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.82);
       backdrop-filter: blur(8px);
       padding: 0.55rem 0.75rem;
       border-radius: 14px;
@@ -171,7 +171,7 @@
 
     .depth-center {
       text-align: center;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       backdrop-filter: blur(8px);
       padding: 0.45rem 1.15rem;
       border-radius: 16px;
@@ -476,7 +476,7 @@
       <button class="act-btn" id="surface-btn">🛸 Surface Teleport (R)</button>
     </div>
 
-    <div class="controls-hint" id="controls-hint">Drill & Fly: WASD / Arrows • Seismic Bomb: Space • Surface Recall: R</div>
+    <div class="controls-hint" id="controls-hint">Drill & Fly: WASD / Arrows (or Click & Hold) • Seismic Bomb: Space • Surface Recall: R</div>
 
     <!-- LOBBY SCREEN -->
     <div class="screen-overlay active" id="lobby-screen">
@@ -647,11 +647,10 @@
       e.target.textContent = audioEnabled ? "🎵" : "🔇";
     });
 
-    // Grid World Constants
     const COLS = 20;
     const ROWS = 130;
     const TILE = 48;
-    const SURFACE_Y = 170;
+    const SURFACE_Y = 175;
 
     let gameState = "LOBBY";
     let viewW = 0;
@@ -664,8 +663,8 @@
     const keys = {};
 
     let pod = {
-      x: 0,
-      y: 0,
+      x: (COLS * TILE) / 2,
+      y: SURFACE_Y - 22,
       vx: 0,
       vy: 0,
       r: 17,
@@ -725,7 +724,6 @@
       for (let r = 0; r < ROWS; r++) {
         const row = [];
         for (let c = 0; c < COLS; c++) {
-          // Leave landing shaft clear on top row center
           if (r === 0 && c >= 8 && c <= 11) {
             row.push(null);
             continue;
@@ -736,7 +734,7 @@
           let hp = 1 + Math.floor(r / 18);
           let value = 6;
           let color = "#334155";
-          let accent = "#475569";
+          let accent = "#64748b";
 
           if (r > 18 && roll < 0.065) {
             type = "magma";
@@ -744,35 +742,34 @@
             value = 0;
             color = "#7f1d1d";
             accent = "#ef4444";
-          } else if (roll < shardLuck && r > 6) {
+          } else if (roll < shardLuck && r > 4) {
             type = "shard";
             hp = 2 + Math.floor(r / 22);
             value = 0;
             color = "#0369a1";
             accent = "#38bdf8";
-          } else if (r > 45 && roll < 0.22) {
+          } else if (r > 40 && roll < 0.22) {
             type = "gold";
             hp = 3 + Math.floor(r / 18);
             value = 48;
             color = "#854d0e";
             accent = "#facc15";
-          } else if (r > 22 && roll < 0.32) {
+          } else if (r > 18 && roll < 0.34) {
             type = "amethyst";
             hp = 2 + Math.floor(r / 20);
             value = 26;
             color = "#581c87";
             accent = "#c084fc";
-          } else if (roll < 0.44) {
+          } else if (roll < 0.48) {
             type = "cobalt";
             hp = 1.5 + Math.floor(r / 24);
             value = 14;
             color = "#1e3a8a";
             accent = "#60a5fa";
           } else {
-            // Stratified Rock Layers by Depth
             if (r > 75) {
-              color = "#27152e";
-              accent = "#3b1d47";
+              color = "#2e1065";
+              accent = "#4c1d95";
             } else if (r > 35) {
               color = "#1e293b";
               accent = "#334155";
@@ -841,7 +838,7 @@
 
       for (let r = centerRow - 2; r <= centerRow + 2; r++) {
         for (let c = centerCol - 2; c <= centerCol + 2; c++) {
-          if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r][c]) {
+          if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r] && grid[r][c]) {
             harvestTile(r, c);
           }
         }
@@ -859,8 +856,8 @@
     }
 
     function harvestTile(r, c) {
+      if (!grid[r] || !grid[r][c]) return;
       const tile = grid[r][c];
-      if (!tile) return;
       grid[r][c] = null;
 
       const tx = c * TILE + TILE / 2;
@@ -890,7 +887,6 @@
           addFloatingText(tx, ty, "CARGO FULL!", "#f97316");
         }
       } else {
-        // Basic regolith gives small instant coins
         coins += 1;
         saveData();
       }
@@ -1059,8 +1055,10 @@
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
-      if (e.code === "Space" && gameState === "PLAYING") {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
         e.preventDefault();
+      }
+      if (e.code === "Space" && gameState === "PLAYING") {
         detonateSeismicBomb();
       } else if (e.code === "KeyR" && gameState === "PLAYING") {
         teleportToSurface();
@@ -1070,7 +1068,6 @@
       keys[e.code] = false;
     });
 
-    // Pointer / Touch flight & drill controls
     let pointerDown = false;
     let pointerPos = { x: 0, y: 0 };
     canvas.addEventListener("pointerdown", (e) => {
@@ -1097,6 +1094,9 @@
     document.getElementById("bomb-btn").addEventListener("click", detonateSeismicBomb);
     document.getElementById("surface-btn").addEventListener("click", teleportToSurface);
 
+    // Initialize a default asteroid grid immediately so background is always populated
+    generateAsteroidGrid();
+
     let lastTime = performance.now();
     let drillSoundTimer = 0;
 
@@ -1111,9 +1111,9 @@
 
       if (gameState === "PLAYING") {
         const activeP = getActivePod();
-        const thrusterSpeed = 270 * (1 + (amUpgrades.thruster || 0) * 0.12);
+        const thrusterSpeed = 290 * (1 + (amUpgrades.thruster || 0) * 0.12);
         const drillPower =
-          (2.6 + (amUpgrades.drill || 0) * 0.72) * (activeP.id === "crimson_borer" ? 1.25 : 1);
+          (3.2 + (amUpgrades.drill || 0) * 0.85) * (activeP.id === "crimson_borer" ? 1.25 : 1);
 
         let moveX = 0;
         let moveY = 0;
@@ -1134,10 +1134,11 @@
           }
         }
 
-        // Apply Thrust & Gravity
         pod.vx += moveX * thrusterSpeed * 6 * dt;
         pod.vy += moveY * thrusterSpeed * 6 * dt;
-        if (moveY >= 0) pod.vy += 190 * dt; // Gentle gravity pull
+        if (moveY >= 0 && pod.y < SURFACE_Y - 22) {
+          pod.vy += 180 * dt;
+        }
 
         pod.vx *= Math.pow(0.015, dt);
         pod.vy *= Math.pow(0.02, dt);
@@ -1146,21 +1147,23 @@
         const nextY = Math.max(60, Math.min(SURFACE_Y + ROWS * TILE - pod.r, pod.y + pod.vy * dt));
 
         // Check Tile Collision & Drilling
-        const col = Math.floor(nextX / TILE);
-        const row = Math.floor((nextY - SURFACE_Y) / TILE);
+        const probeX = nextX + (moveX * 10);
+        const probeY = nextY + (moveY * 10);
+        const col = Math.max(0, Math.min(COLS - 1, Math.floor(probeX / TILE)));
+        const row = Math.floor((probeY - SURFACE_Y) / TILE);
         pod.drilling = false;
 
-        if (row >= 0 && row < ROWS && col >= 0 && col < COLS && grid[row][col]) {
+        if (row >= 0 && row < ROWS && grid[row] && grid[row][col]) {
           const tile = grid[row][col];
           pod.drilling = true;
           tile.hp -= drillPower * dt;
-          pod.fuel -= 2.2 * dt;
+          pod.fuel -= 1.8 * dt;
 
           drillSoundTimer -= dt;
           if (drillSoundTimer <= 0) {
             playSound("drill");
             drillSoundTimer = 0.08;
-            spawnParticles(nextX, nextY, tile.accent, 3);
+            spawnParticles(probeX, probeY, tile.accent, 3);
           }
 
           if (tile.hp <= 0) {
@@ -1173,13 +1176,12 @@
 
         // Fuel Consumption while Underground
         if (pod.y > SURFACE_Y + 6) {
-          const burnRate = (Math.abs(moveX) > 0.1 || moveY < -0.1 ? 2.4 : 1.1);
+          const burnRate = Math.abs(moveX) > 0.1 || Math.abs(moveY) > 0.1 ? 2.1 : 0.9;
           pod.fuel = Math.max(0, pod.fuel - burnRate * dt);
           if (pod.fuel <= 0) {
             triggerOutOfFuel();
           }
         } else {
-          // On the Surface: Auto-Refine & Refuel!
           refineCargoAtSurface();
         }
 
@@ -1192,7 +1194,6 @@
           }
         }
 
-        // Smooth Camera Follow
         const targetCamY = Math.max(0, pod.y - viewH * 0.42);
         camY += (targetCamY - camY) * dt * 7;
 
@@ -1229,27 +1230,25 @@
       const endRow = Math.min(ROWS - 1, Math.ceil((camY + viewH - SURFACE_Y) / TILE) + 1);
 
       for (let r = startRow; r <= endRow; r++) {
+        if (!grid[r]) continue;
         for (let c = 0; c < COLS; c++) {
           const tx = c * TILE;
           const ty = SURFACE_Y + r * TILE;
           const tile = grid[r][c];
 
           if (!tile) {
-            // Dug-out cavern background
             ctx.fillStyle = "#060914";
             ctx.fillRect(tx, ty, TILE, TILE);
             continue;
           }
 
-          // Textured Rock Block
           ctx.fillStyle = tile.color;
           ctx.fillRect(tx + 1, ty + 1, TILE - 2, TILE - 2);
 
-          // Inner Mineral Crystal / Magma Vein
           if (tile.type !== "dirt") {
             ctx.fillStyle = tile.accent;
             ctx.beginPath();
-            ctx.arc(tx + TILE / 2, ty + TILE / 2, 9, 0, Math.PI * 2);
+            ctx.arc(tx + TILE / 2, ty + TILE / 2, 10, 0, Math.PI * 2);
             ctx.fill();
 
             if (tile.type === "shard") {
@@ -1259,7 +1258,6 @@
             }
           }
 
-          // Crack Overlay when Partially Drilled
           if (tile.hp < tile.maxHp) {
             ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
             ctx.lineWidth = 2;
@@ -1273,48 +1271,42 @@
       }
 
       // Draw Player Mining Pod
-      if (gameState === "PLAYING") {
-        const activeP = getActivePod();
-        ctx.save();
-        ctx.translate(pod.x, pod.y);
+      const activeP = getActivePod();
+      ctx.save();
+      ctx.translate(pod.x, pod.y);
 
-        // Jetpack Flame
-        if (keys["KeyW"] || keys["ArrowUp"] || pointerDown) {
-          ctx.fillStyle = "#f97316";
-          ctx.beginPath();
-          ctx.moveTo(-7, 14);
-          ctx.lineTo(0, 26 + Math.random() * 8);
-          ctx.lineTo(7, 14);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Pod Hull
-        ctx.fillStyle = activeP.color;
-        ctx.shadowBlur = 14;
-        ctx.shadowColor = activeP.color;
+      if (keys["KeyW"] || keys["ArrowUp"] || pointerDown) {
+        ctx.fillStyle = "#f97316";
         ctx.beginPath();
-        ctx.arc(0, 0, pod.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        // Cockpit Glass
-        ctx.fillStyle = "#0f172a";
-        ctx.beginPath();
-        ctx.arc(0, -3, 9, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Spinning Plasma Drill Cone at Bottom
-        ctx.fillStyle = pod.drilling ? "#fde047" : "#94a3b8";
-        ctx.beginPath();
-        ctx.moveTo(-10, 12);
-        ctx.lineTo(0, 25 + (pod.drilling ? Math.random() * 4 : 0));
-        ctx.lineTo(10, 12);
+        ctx.moveTo(-7, 14);
+        ctx.lineTo(0, 26 + Math.random() * 8);
+        ctx.lineTo(7, 14);
         ctx.closePath();
         ctx.fill();
-
-        ctx.restore();
       }
+
+      ctx.fillStyle = activeP.color;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = activeP.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, pod.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(0, -3, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = pod.drilling ? "#fde047" : "#94a3b8";
+      ctx.beginPath();
+      ctx.moveTo(-10, 12);
+      ctx.lineTo(0, 25 + (pod.drilling ? Math.random() * 4 : 0));
+      ctx.lineTo(10, 12);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
 
       // Particles & Floating Texts
       for (let i = particles.length - 1; i >= 0; i--) {
