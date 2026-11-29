@@ -18,7 +18,7 @@
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top, #1e1b4b 0%, #050813 70%, #020308 100%);
+      background: #04060d;
       color: #f8fafc;
       height: 100vh;
       overflow: hidden;
@@ -31,13 +31,13 @@
     .game-shell {
       position: relative;
       width: 100%;
-      max-width: 1040px;
+      max-width: 1060px;
       height: 92vh;
       max-height: 780px;
-      background: #060918;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: #050811;
+      border: 1px solid rgba(52, 211, 153, 0.3);
       border-radius: 24px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -50,7 +50,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 0.65rem 1rem;
-      background: rgba(2, 6, 23, 0.9);
+      background: rgba(9, 13, 24, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       gap: 0.45rem;
@@ -132,8 +132,8 @@
     }
 
     .hud-panel {
-      width: 205px;
-      background: rgba(2, 6, 23, 0.82);
+      width: 210px;
+      background: rgba(9, 13, 24, 0.82);
       backdrop-filter: blur(8px);
       padding: 0.55rem 0.75rem;
       border-radius: 14px;
@@ -171,7 +171,7 @@
 
     .depth-center {
       text-align: center;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(9, 13, 24, 0.82);
       backdrop-filter: blur(8px);
       padding: 0.45rem 1.15rem;
       border-radius: 16px;
@@ -199,7 +199,7 @@
       z-index: 18;
       display: none;
       gap: 0.55rem;
-      background: rgba(2, 6, 23, 0.85);
+      background: rgba(9, 13, 24, 0.86);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 0.42rem 0.75rem;
@@ -240,7 +240,7 @@
       position: absolute;
       inset: 0;
       top: 52px;
-      background: rgba(6, 9, 24, 0.88);
+      background: rgba(6, 9, 20, 0.88);
       backdrop-filter: blur(14px);
       display: none;
       flex-direction: column;
@@ -458,7 +458,7 @@
 
       <div class="depth-center">
         <div class="depth-num" id="depth-display">0m</div>
-        <div class="layer-tag" id="layer-display">Surface Base</div>
+        <div class="layer-tag" id="layer-display">Surface Refinery</div>
       </div>
 
       <div class="hud-panel" style="text-align:right;">
@@ -481,7 +481,7 @@
     <!-- LOBBY SCREEN -->
     <div class="screen-overlay active" id="lobby-screen">
       <div class="game-title">ASTRO MINER ⛏️</div>
-      <p class="subtitle">Drill deep into an alien asteroid core! Mine <strong>Cobalt</strong>, <strong>Amethyst</strong>, <strong>Solar Gold</strong>, and rare <strong>💠 Star Shards</strong>, then fly back to the Surface Refinery before your fuel runs dry!</p>
+      <p class="subtitle">Excavate deep beneath an uncharted exoplanet! Illuminate dark crystal caverns with your pod floodlight, harvest <strong>Cobalt</strong>, <strong>Amethyst</strong>, <strong>Solar Gold</strong>, and <strong>💠 Star Shards</strong>, and smelt them at the Surface Refinery.</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Max Depth</span>
@@ -532,7 +532,7 @@
       <div class="section-label">⚙️ Rig Tech Upgrades (Up to Level 10!)</div>
       <div class="shop-grid" id="upgrades-grid"></div>
 
-      <div class="section-label">🛸 Cyber Mining Pods</div>
+      <div class="section-label">🛸 Industrial Mining Pods</div>
       <div class="shop-grid" id="pods-grid"></div>
     </div>
   </div>
@@ -562,7 +562,7 @@
     let audioEnabled = true;
 
     const upgradesCatalog = [
-      { id: "drill", name: "💎 Diamond-Plasma Drill", desc: "+28% Faster drilling through dense rock & crystal per level.", baseCost: 70, maxLvl: 10 },
+      { id: "drill", name: "💎 Diamond-Plasma Drill", desc: "+28% Faster excavation through dense rock & crystal per level.", baseCost: 70, maxLvl: 10 },
       { id: "fuel", name: "⛽ Fusion Fuel Tank", desc: "+22% Maximum Jetpack Fuel capacity per level.", baseCost: 65, maxLvl: 10 },
       { id: "cargo", name: "📦 Expanded Cargo Bay", desc: "+4 Ore Cargo slots per level.", baseCost: 75, maxLvl: 10 },
       { id: "thruster", name: "🚀 Ion Lift Thrusters", desc: "+12% Flight & climb speed per level.", baseCost: 80, maxLvl: 10 },
@@ -571,10 +571,10 @@
     ];
 
     const podsCatalog = [
-      { id: "mk1_prospector", name: "🛸 Mk-I Prospector", desc: "Reliable starter mining pod.", currency: "coins", price: 0, color: "#34d399", accent: "#059669", mult: 1 },
-      { id: "crimson_borer", name: "🔥 Crimson Core-Borer", desc: "1.5x Ore Value + +25% Drill speed.", currency: "coins", price: 300, color: "#f43f5e", accent: "#be123c", mult: 1.5 },
-      { id: "solar_harvester", name: "👑 24K Star-Harvester", desc: "2.5x Ore Value + extra Star Shard spawn luck!", currency: "coins", price: 1100, color: "#facc15", accent: "#ca8a04", mult: 2.5 },
-      { id: "astral_leviathan", name: "🌌 Astral Void Leviathan", desc: "5x Ore Value + immune to magma heat & double fuel!", currency: "shards", price: 9, color: "#c084fc", accent: "#7e22ce", mult: 5 }
+      { id: "mk1_prospector", name: "🛸 Mk-I Prospector", desc: "Industrial starter excavation pod.", currency: "coins", price: 0, hull: "#cbd5e1", accent: "#10b981", dark: "#334155", mult: 1 },
+      { id: "crimson_borer", name: "🔥 Crimson Core-Borer", desc: "1.5x Ore Value + +25% Drill speed.", currency: "coins", price: 300, hull: "#f43f5e", accent: "#fb923c", dark: "#881337", mult: 1.5 },
+      { id: "solar_harvester", name: "👑 24K Star-Harvester", desc: "2.5x Ore Value + extra Star Shard spawn luck!", currency: "coins", price: 1100, hull: "#facc15", accent: "#fef08a", dark: "#713f12", mult: 2.5 },
+      { id: "astral_leviathan", name: "🌌 Astral Void Leviathan", desc: "5x Ore Value + immune to magma heat & double fuel!", currency: "shards", price: 9, hull: "#a855f7", accent: "#38bdf8", dark: "#3b0764", mult: 5 }
     ];
 
     function getActivePod() {
@@ -609,7 +609,7 @@
       if (type === "drill") {
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(90, now + 0.05);
+        osc.frequency.exponentialRampToValueAtTime(85, now + 0.05);
         gain.gain.setValueAtTime(0.035, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
         osc.start(now);
@@ -648,9 +648,9 @@
     });
 
     const COLS = 20;
-    const ROWS = 130;
+    const ROWS = 135;
     const TILE = 48;
-    const SURFACE_Y = 175;
+    const SURFACE_Y = 215;
 
     let gameState = "LOBBY";
     let viewW = 0;
@@ -658,16 +658,18 @@
     let camY = 0;
 
     let grid = [];
+    let bgStars = [];
     let particles = [];
     let floatingTexts = [];
     const keys = {};
 
     let pod = {
       x: (COLS * TILE) / 2,
-      y: SURFACE_Y - 22,
+      y: SURFACE_Y - 26,
       vx: 0,
       vy: 0,
-      r: 17,
+      r: 18,
+      drillAngle: Math.PI / 2,
       fuel: 100,
       maxFuel: 100,
       cargoCount: 0,
@@ -676,8 +678,18 @@
       cargoShards: 0,
       bombs: 3,
       drilling: false,
+      refiningBeam: 0,
       maxDepthReached: 0
     };
+
+    for (let i = 0; i < 85; i++) {
+      bgStars.push({
+        x: Math.random() * 1100,
+        y: Math.random() * 220,
+        r: 0.6 + Math.random() * 1.4,
+        a: 0.3 + Math.random() * 0.7
+      });
+    }
 
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
@@ -729,54 +741,89 @@
             continue;
           }
 
+          // Generate procedural rock grain offsets for natural mineral texture
+          const speckles = [];
+          const seed = (r * 37 + c * 13) % 97;
+          for (let s = 0; s < 5; s++) {
+            speckles.push({
+              ox: ((seed * (s + 3) * 19) % 34) + 7,
+              oy: ((seed * (s + 5) * 29) % 34) + 7,
+              sr: 1.5 + ((seed + s) % 3)
+            });
+          }
+
           const roll = Math.random();
           let type = "dirt";
           let hp = 1 + Math.floor(r / 18);
           let value = 6;
-          let color = "#334155";
-          let accent = "#64748b";
+          let baseColor = "#293548";
+          let darkColor = "#1e293b";
+          let lightColor = "#475569";
+          let gemColor = null;
 
           if (r > 18 && roll < 0.065) {
             type = "magma";
             hp = 2 + Math.floor(r / 25);
             value = 0;
-            color = "#7f1d1d";
-            accent = "#ef4444";
+            baseColor = "#450a0a";
+            darkColor = "#2a0505";
+            lightColor = "#7f1d1d";
+            gemColor = "#f97316";
           } else if (roll < shardLuck && r > 4) {
             type = "shard";
             hp = 2 + Math.floor(r / 22);
             value = 0;
-            color = "#0369a1";
-            accent = "#38bdf8";
+            baseColor = "#0c4a6e";
+            darkColor = "#082f49";
+            lightColor = "#0284c7";
+            gemColor = "#38bdf8";
           } else if (r > 40 && roll < 0.22) {
             type = "gold";
             hp = 3 + Math.floor(r / 18);
             value = 48;
-            color = "#854d0e";
-            accent = "#facc15";
+            baseColor = "#422006";
+            darkColor = "#271303";
+            lightColor = "#713f12";
+            gemColor = "#facc15";
           } else if (r > 18 && roll < 0.34) {
             type = "amethyst";
             hp = 2 + Math.floor(r / 20);
             value = 26;
-            color = "#581c87";
-            accent = "#c084fc";
+            baseColor = "#3b0764";
+            darkColor = "#22043b";
+            lightColor = "#581c87";
+            gemColor = "#c084fc";
           } else if (roll < 0.48) {
             type = "cobalt";
             hp = 1.5 + Math.floor(r / 24);
             value = 14;
-            color = "#1e3a8a";
-            accent = "#60a5fa";
+            baseColor = "#172554";
+            darkColor = "#0f172a";
+            lightColor = "#1e3a8a";
+            gemColor = "#60a5fa";
           } else {
             if (r > 75) {
-              color = "#2e1065";
-              accent = "#4c1d95";
+              baseColor = "#261433";
+              darkColor = "#170b21";
+              lightColor = "#3b1f4f";
             } else if (r > 35) {
-              color = "#1e293b";
-              accent = "#334155";
+              baseColor = "#1e293b";
+              darkColor = "#0f172a";
+              lightColor = "#334155";
             }
           }
 
-          row.push({ type, hp, maxHp: hp, value, color, accent });
+          row.push({
+            type,
+            hp,
+            maxHp: hp,
+            value,
+            baseColor,
+            darkColor,
+            lightColor,
+            gemColor,
+            speckles
+          });
         }
         grid.push(row);
       }
@@ -791,10 +838,11 @@
 
       pod = {
         x: (COLS * TILE) / 2,
-        y: SURFACE_Y - 22,
+        y: SURFACE_Y - 26,
         vx: 0,
         vy: 0,
-        r: 17,
+        r: 18,
+        drillAngle: Math.PI / 2,
         fuel: maxFuel,
         maxFuel,
         cargoCount: 0,
@@ -803,6 +851,7 @@
         cargoShards: 0,
         bombs: startBombs,
         drilling: false,
+        refiningBeam: 0,
         maxDepthReached: 0
       };
 
@@ -831,7 +880,7 @@
       if (gameState !== "PLAYING" || pod.bombs <= 0) return;
       pod.bombs--;
       playSound("bomb");
-      spawnParticles(pod.x, pod.y, "#facc15", 32);
+      spawnParticles(pod.x, pod.y, "#facc15", 34);
 
       const centerCol = Math.floor(pod.x / TILE);
       const centerRow = Math.floor((pod.y - SURFACE_Y) / TILE);
@@ -848,7 +897,7 @@
     function teleportToSurface() {
       if (gameState !== "PLAYING") return;
       pod.x = (COLS * TILE) / 2;
-      pod.y = SURFACE_Y - 22;
+      pod.y = SURFACE_Y - 26;
       pod.vx = 0;
       pod.vy = 0;
       playSound("refine");
@@ -862,7 +911,7 @@
 
       const tx = c * TILE + TILE / 2;
       const ty = SURFACE_Y + r * TILE + TILE / 2;
-      spawnParticles(tx, ty, tile.accent, 12);
+      spawnParticles(tx, ty, tile.gemColor || tile.lightColor, 14);
 
       const activeP = getActivePod();
       if (tile.type === "magma") {
@@ -882,7 +931,7 @@
           pod.cargoCount++;
           pod.cargoCoins += tile.value;
           playSound("ore");
-          addFloatingText(tx, ty, `+${tile.value} 🪙 ORE`, tile.accent);
+          addFloatingText(tx, ty, `+${tile.value} 🪙 ORE`, tile.gemColor);
         } else {
           addFloatingText(tx, ty, "CARGO FULL!", "#f97316");
         }
@@ -900,10 +949,11 @@
         const refinedCoins = Math.round(pod.cargoCoins * refineryMult);
         coins += refinedCoins;
         starShards += pod.cargoShards;
+        pod.refiningBeam = 1.1;
         playSound("refine");
         addFloatingText(
           pod.x,
-          pod.y - 35,
+          pod.y - 45,
           `REFINED: +${refinedCoins.toLocaleString()} 🪙` +
             (pod.cargoShards > 0 ? ` +${pod.cargoShards} 💠` : ""),
           "#4ade80"
@@ -1005,7 +1055,7 @@
         const equipped = equippedPod === p.id;
         const card = document.createElement("div");
         card.className = "item-card";
-        card.style.borderColor = equipped ? p.color : "rgba(148, 163, 184, 0.2)";
+        card.style.borderColor = equipped ? p.hull : "rgba(148, 163, 184, 0.2)";
         card.innerHTML = `
           <div>
             <h3>${p.name}</h3>
@@ -1094,8 +1144,235 @@
     document.getElementById("bomb-btn").addEventListener("click", detonateSeismicBomb);
     document.getElementById("surface-btn").addEventListener("click", teleportToSurface);
 
-    // Initialize a default asteroid grid immediately so background is always populated
     generateAsteroidGrid();
+
+    // Draw Faceted 3D Crystal Cluster or Bubbling Magma Pocket
+    function drawMineralVein(tx, ty, tile, now) {
+      const cx = tx + TILE / 2;
+      const cy = ty + TILE / 2;
+
+      if (tile.type === "magma") {
+        const pulse = 1 + Math.sin(now * 0.006 + tx) * 0.14;
+        const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 18 * pulse);
+        grad.addColorStop(0, "#fef08a");
+        grad.addColorStop(0.45, "#f97316");
+        grad.addColorStop(1, "rgba(239, 68, 68, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+
+      // Faceted Crystal Cluster
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = tile.gemColor;
+
+      const facets = [
+        { ang: -0.45, len: 14, w: 6 },
+        { ang: 0.35, len: 13, w: 6 },
+        { ang: 0.02, len: 16, w: 7 }
+      ];
+
+      facets.forEach((f, idx) => {
+        ctx.save();
+        ctx.rotate(f.ang);
+        ctx.fillStyle = idx === 2 ? "#ffffff" : tile.gemColor;
+        ctx.beginPath();
+        ctx.moveTo(0, -f.len);
+        ctx.lineTo(f.w, 0);
+        ctx.lineTo(0, f.len * 0.65);
+        ctx.lineTo(-f.w, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = tile.gemColor;
+        ctx.globalAlpha = 0.85;
+        ctx.fill();
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    // Draw Detailed Industrial Mining Pod
+    function drawDetailedMiningPod(activeP, now, thrustersActive) {
+      ctx.save();
+      ctx.translate(pod.x, pod.y);
+
+      // 1. Directional Floodlight Beam into the Dark Cavern
+      ctx.save();
+      ctx.rotate(pod.drillAngle);
+      const beamGrad = ctx.createRadialGradient(12, 0, 8, 95, 0, 145);
+      beamGrad.addColorStop(0, "rgba(254, 249, 195, 0.24)");
+      beamGrad.addColorStop(1, "rgba(254, 249, 195, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(10, -10);
+      ctx.lineTo(185, -78);
+      ctx.lineTo(185, 78);
+      ctx.lineTo(10, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Side Ion Thruster Exhaust Plumes
+      if (thrustersActive) {
+        const flicker = 10 + Math.random() * 10;
+        ctx.fillStyle = "#38bdf8";
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(-16, 10);
+        ctx.lineTo(-20, 14 + flicker);
+        ctx.lineTo(-11, 12);
+        ctx.moveTo(16, 10);
+        ctx.lineTo(20, 14 + flicker);
+        ctx.lineTo(11, 12);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 3. Articulated Rotating Titanium-Diamond Drill Head
+      ctx.save();
+      ctx.rotate(pod.drillAngle);
+      const drillJitter = pod.drilling ? Math.sin(now * 0.08) * 2.5 : 0;
+      const drillGrad = ctx.createLinearGradient(12, -11, 12, 11);
+      drillGrad.addColorStop(0, "#64748b");
+      drillGrad.addColorStop(0.5, pod.drilling ? "#fde047" : "#f8fafc");
+      drillGrad.addColorStop(1, "#334155");
+
+      ctx.fillStyle = drillGrad;
+      ctx.beginPath();
+      ctx.moveTo(12, -11);
+      ctx.lineTo(29 + drillJitter, 0);
+      ctx.lineTo(12, 11);
+      ctx.closePath();
+      ctx.fill();
+
+      // Helical Drill Grooves
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(16, -8);
+      ctx.lineTo(20, 7);
+      ctx.moveTo(21, -5);
+      ctx.lineTo(24, 4);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Armored Pod Chassis with Metallic Shading
+      const hullGrad = ctx.createLinearGradient(-18, -18, 18, 18);
+      hullGrad.addColorStop(0, activeP.hull);
+      hullGrad.addColorStop(0.5, activeP.accent);
+      hullGrad.addColorStop(1, activeP.dark);
+
+      ctx.fillStyle = hullGrad;
+      ctx.beginPath();
+      ctx.roundRect(-18, -15, 36, 28, 12);
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Side Thruster Pods
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-21, -4, 5, 14);
+      ctx.fillRect(16, -4, 5, 14);
+
+      // 5. Pressurized Glass Canopy & Pilot Helmet
+      const glassGrad = ctx.createRadialGradient(-3, -6, 2, 0, -4, 11);
+      glassGrad.addColorStop(0, "#bae6fd");
+      glassGrad.addColorStop(0.6, "#0284c7");
+      glassGrad.addColorStop(1, "#082f49");
+      ctx.fillStyle = glassGrad;
+      ctx.beginPath();
+      ctx.arc(0, -4, 10, Math.PI, 0);
+      ctx.lineTo(10, 2);
+      ctx.lineTo(-10, 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Specular Glass Glint
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(-4, -7, 3.5, 1.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawSurfaceFacility(worldW, now) {
+      // Deep Space Starfield & Ringed Gas Giant
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, SURFACE_Y);
+      skyGrad.addColorStop(0, "#02040a");
+      skyGrad.addColorStop(0.6, "#090d1e");
+      skyGrad.addColorStop(1, "#131c33");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, worldW, SURFACE_Y);
+
+      for (const st of bgStars) {
+        if (st.x > worldW) continue;
+        ctx.fillStyle = `rgba(248, 250, 252, ${st.a})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Distant Exoplanet & Rings
+      const px = worldW * 0.78;
+      const py = 74;
+      const pGrad = ctx.createRadialGradient(px - 10, py - 10, 6, px, py, 36);
+      pGrad.addColorStop(0, "#38bdf8");
+      pGrad.addColorStop(0.6, "#1d4ed8");
+      pGrad.addColorStop(1, "#090d16");
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.arc(px, py, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 58, 12, -0.25, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Surface Crust Ridge
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, SURFACE_Y - 12, worldW, 12);
+
+      // Industrial Refinery Towers & Landing Pad
+      const padX = worldW / 2;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(padX - 115, SURFACE_Y - 22, 230, 12);
+
+      // Yellow/Black Hazard Stripes on Landing Pad
+      ctx.fillStyle = "#eab308";
+      for (let hx = padX - 105; hx < padX + 95; hx += 24) {
+        ctx.fillRect(hx, SURFACE_Y - 22, 12, 5);
+      }
+
+      // Refinery Silo Tower on Left of Pad
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(padX - 165, SURFACE_Y - 68, 42, 56);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(padX - 157, SURFACE_Y - 58, 26, 14);
+      ctx.fillStyle = "#34d399";
+      ctx.fillRect(padX - 154, SURFACE_Y - 54, 18, 4);
+
+      // Active Smelting Plasma Beam when Refining
+      if (pod.refiningBeam > 0) {
+        ctx.fillStyle = `rgba(52, 211, 153, ${pod.refiningBeam * 0.45})`;
+        ctx.fillRect(padX - 60, SURFACE_Y - 110, 120, 90);
+      }
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "800 10px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("ORBITAL REFINERY & FUELING BAY", padX, SURFACE_Y - 30);
+    }
 
     let lastTime = performance.now();
     let drillSoundTimer = 0;
@@ -1108,8 +1385,11 @@
 
       const worldW = COLS * TILE;
       const offsetX = (viewW - worldW) / 2;
+      let thrustersActive = false;
 
       if (gameState === "PLAYING") {
+        if (pod.refiningBeam > 0) pod.refiningBeam = Math.max(0, pod.refiningBeam - dt);
+
         const activeP = getActivePod();
         const thrusterSpeed = 290 * (1 + (amUpgrades.thruster || 0) * 0.12);
         const drillPower =
@@ -1134,9 +1414,15 @@
           }
         }
 
+        if (Math.abs(moveX) > 0.1 || Math.abs(moveY) > 0.1) {
+          thrustersActive = true;
+          const targetAngle = Math.atan2(moveY, moveX);
+          pod.drillAngle = targetAngle;
+        }
+
         pod.vx += moveX * thrusterSpeed * 6 * dt;
         pod.vy += moveY * thrusterSpeed * 6 * dt;
-        if (moveY >= 0 && pod.y < SURFACE_Y - 22) {
+        if (moveY >= 0 && pod.y < SURFACE_Y - 26) {
           pod.vy += 180 * dt;
         }
 
@@ -1146,9 +1432,8 @@
         const nextX = Math.max(pod.r + 4, Math.min(worldW - pod.r - 4, pod.x + pod.vx * dt));
         const nextY = Math.max(60, Math.min(SURFACE_Y + ROWS * TILE - pod.r, pod.y + pod.vy * dt));
 
-        // Check Tile Collision & Drilling
-        const probeX = nextX + (moveX * 10);
-        const probeY = nextY + (moveY * 10);
+        const probeX = nextX + moveX * 11;
+        const probeY = nextY + moveY * 11;
         const col = Math.max(0, Math.min(COLS - 1, Math.floor(probeX / TILE)));
         const row = Math.floor((probeY - SURFACE_Y) / TILE);
         pod.drilling = false;
@@ -1163,7 +1448,7 @@
           if (drillSoundTimer <= 0) {
             playSound("drill");
             drillSoundTimer = 0.08;
-            spawnParticles(probeX, probeY, tile.accent, 3);
+            spawnParticles(probeX, probeY, tile.gemColor || tile.lightColor, 4);
           }
 
           if (tile.hp <= 0) {
@@ -1174,7 +1459,6 @@
           pod.y = nextY;
         }
 
-        // Fuel Consumption while Underground
         if (pod.y > SURFACE_Y + 6) {
           const burnRate = Math.abs(moveX) > 0.1 || Math.abs(moveY) > 0.1 ? 2.1 : 0.9;
           pod.fuel = Math.max(0, pod.fuel - burnRate * dt);
@@ -1204,28 +1488,9 @@
       ctx.save();
       ctx.translate(offsetX, -camY);
 
-      // Space Sky above Surface
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, SURFACE_Y);
-      skyGrad.addColorStop(0, "#020617");
-      skyGrad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, worldW, SURFACE_Y);
+      drawSurfaceFacility(worldW, now);
 
-      // Surface Refinery Platform
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(0, SURFACE_Y - 10, worldW, 10);
-      ctx.fillStyle = "#34d399";
-      ctx.shadowBlur = 12;
-      ctx.shadowColor = "#34d399";
-      ctx.fillRect(worldW / 2 - 90, SURFACE_Y - 14, 180, 6);
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = "800 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("🛸 SURFACE REFINERY & FUEL DOCK", worldW / 2, SURFACE_Y - 24);
-
-      // Visible Asteroid Grid Rows
+      // Render Textured Asteroid Strata & Caverns
       const startRow = Math.max(0, Math.floor((camY - SURFACE_Y) / TILE) - 1);
       const endRow = Math.min(ROWS - 1, Math.ceil((camY + viewH - SURFACE_Y) / TILE) + 1);
 
@@ -1237,78 +1502,79 @@
           const tile = grid[r][c];
 
           if (!tile) {
-            ctx.fillStyle = "#060914";
+            // Excavated Dark Cavern Tunnel with Subtle Rock Wall Shadow
+            ctx.fillStyle = "#070b14";
             ctx.fillRect(tx, ty, TILE, TILE);
+            if (r > 0 && grid[r - 1] && grid[r - 1][c]) {
+              ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+              ctx.fillRect(tx, ty, TILE, 8);
+            }
             continue;
           }
 
-          ctx.fillStyle = tile.color;
-          ctx.fillRect(tx + 1, ty + 1, TILE - 2, TILE - 2);
+          // Multi-tone Textured Rock Block
+          ctx.fillStyle = tile.baseColor;
+          ctx.fillRect(tx, ty, TILE, TILE);
 
-          if (tile.type !== "dirt") {
-            ctx.fillStyle = tile.accent;
+          // Top/Left Bevel Highlight & Bottom/Right Shadow for 3D Depth
+          ctx.fillStyle = tile.lightColor;
+          ctx.fillRect(tx, ty, TILE, 3);
+          ctx.fillRect(tx, ty, 3, TILE);
+
+          ctx.fillStyle = tile.darkColor;
+          ctx.fillRect(tx, ty + TILE - 4, TILE, 4);
+          ctx.fillRect(tx + TILE - 4, ty, 4, TILE);
+
+          // Mineral Grain Speckles
+          ctx.fillStyle = tile.darkColor;
+          for (const sp of tile.speckles) {
             ctx.beginPath();
-            ctx.arc(tx + TILE / 2, ty + TILE / 2, 10, 0, Math.PI * 2);
+            ctx.arc(tx + sp.ox, ty + sp.oy, sp.sr, 0, Math.PI * 2);
             ctx.fill();
-
-            if (tile.type === "shard") {
-              ctx.strokeStyle = "#ffffff";
-              ctx.lineWidth = 1.5;
-              ctx.stroke();
-            }
           }
 
+          // Glowing Crystal Cluster or Magma Pocket
+          if (tile.type !== "dirt") {
+            drawMineralVein(tx, ty, tile, now);
+          }
+
+          // Fracture Lines when Partially Excavated
           if (tile.hp < tile.maxHp) {
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(tx + 8, ty + 8);
+            ctx.moveTo(tx + 10, ty + 10);
             ctx.lineTo(tx + TILE / 2, ty + TILE / 2);
-            ctx.lineTo(tx + TILE - 10, ty + TILE - 12);
+            ctx.lineTo(tx + TILE - 12, ty + TILE - 14);
+            ctx.moveTo(tx + TILE / 2, ty + TILE / 2);
+            ctx.lineTo(tx + 14, ty + TILE - 10);
             ctx.stroke();
           }
         }
       }
 
-      // Draw Player Mining Pod
+      // Draw Detailed Industrial Mining Pod
       const activeP = getActivePod();
-      ctx.save();
-      ctx.translate(pod.x, pod.y);
+      drawDetailedMiningPod(activeP, now, thrustersActive);
 
-      if (keys["KeyW"] || keys["ArrowUp"] || pointerDown) {
-        ctx.fillStyle = "#f97316";
-        ctx.beginPath();
-        ctx.moveTo(-7, 14);
-        ctx.lineTo(0, 26 + Math.random() * 8);
-        ctx.lineTo(7, 14);
-        ctx.closePath();
-        ctx.fill();
+      // Atmospheric Underground Darkness Vignette around Pod Floodlight
+      if (pod.y > SURFACE_Y + 25) {
+        const lightRadius = 265;
+        const darknessGrad = ctx.createRadialGradient(
+          pod.x,
+          pod.y,
+          lightRadius * 0.45,
+          pod.x,
+          pod.y,
+          lightRadius * 1.45
+        );
+        darknessGrad.addColorStop(0, "rgba(4, 6, 13, 0)");
+        darknessGrad.addColorStop(1, "rgba(4, 6, 13, 0.78)");
+        ctx.fillStyle = darknessGrad;
+        ctx.fillRect(0, SURFACE_Y, worldW, ROWS * TILE);
       }
 
-      ctx.fillStyle = activeP.color;
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = activeP.color;
-      ctx.beginPath();
-      ctx.arc(0, 0, pod.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(0, -3, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = pod.drilling ? "#fde047" : "#94a3b8";
-      ctx.beginPath();
-      ctx.moveTo(-10, 12);
-      ctx.lineTo(0, 25 + (pod.drilling ? Math.random() * 4 : 0));
-      ctx.lineTo(10, 12);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
-
-      // Particles & Floating Texts
+      // Sparks & Floating Texts
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
