@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Krillion Void 🛸 | Space Arena Shooter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at center, #0f172a 0%, #050811 70%, #020308 100%);
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      height: 90vh;
+      max-height: 760px;
+      background: rgba(9, 13, 24, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 26px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.2rem;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.42rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .hud-btn:hover {
+      border-color: #38bdf8;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .shop-trigger {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+    }
+
+    .shard-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 0.4rem 0.7rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .coin-badge {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 0.4rem 0.7rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* In-Game Combat HUD */
+    .combat-hud {
+      position: absolute;
+      top: 64px;
+      left: 16px;
+      right: 16px;
+      pointer-events: none;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 12;
+      gap: 1rem;
+    }
+
+    .bars-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      width: 210px;
+    }
+
+    .bar-wrap {
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.15s ease;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      transition: width 0.15s ease;
+    }
+
+    .bar-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .wave-center {
+      text-align: center;
+    }
+
+    .wave-pill {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .score-num {
+      font-size: 2rem;
+      font-weight: 900;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+
+    .controls-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.7);
+      pointer-events: none;
+      z-index: 12;
+      display: none;
+    }
+
+    /* Screens */
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      top: 56px;
+      background: rgba(5, 8, 17, 0.88);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 30;
+    }
+
+    .screen-overlay.active {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .game-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #38bdf8, #818cf8, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      max-width: 470px;
+      line-height: 1.5;
+      margin-bottom: 1.35rem;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 0.7rem 1.1rem;
+      border-radius: 16px;
+      min-width: 115px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.66rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-box strong {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .big-play-btn {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 0.92rem 2.4rem;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s ease;
+      margin-bottom: 0.8rem;
+    }
+
+    .big-play-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .secondary-link {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      padding: 0.58rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Level Up Evolution Modal */
+    .evo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      width: 100%;
+      max-width: 720px;
+      margin-top: 0.5rem;
+    }
+
+    .evo-card {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 18px;
+      padding: 1.15rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+
+    .evo-card:hover {
+      transform: translateY(-4px);
+      border-color: #fde047;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
+    }
+
+    .evo-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 0.35rem;
+    }
+
+    .evo-card p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    /* Hangar Shop */
+    .scroll-screen {
+      justify-content: flex-start;
+      overflow-y: auto;
+      text-align: left;
+      padding-bottom: 2.5rem;
+    }
+
+    .panel-header {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .section-label {
+      width: 100%;
+      max-width: 760px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin: 0.95rem 0 0.5rem;
+    }
+
+    .shop-grid {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .item-card {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .item-card h3 {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .item-card p {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .buy-btn.shard-btn {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+    }
+
+    .buy-btn.equipped {
+      background: #16a34a;
+      cursor: default;
+    }
+
+    .buy-btn.owned {
+      background: #334155;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Persistent Top Bar -->
+    <div class="top-hud">
+      <div class="hud-left">
+        <a href="index.html" class="hud-btn">🎮 Hub</a>
+        <button class="hud-btn" id="lobby-btn">🏠 Lobby</button>
+        <button class="hud-btn" id="sfx-btn">🎵</button>
+        <button class="hud-btn" id="autofire-btn" title="Toggle Auto-Fire">🔥 Auto-Fire: ON</button>
+      </div>
+      <div class="hud-right">
+        <div class="shard-badge" title="Shared across all Trantbon Arcade games!">💠 <span id="shard-display">0</span></div>
+        <div class="coin-badge" title="Shared across all Trantbon Arcade games!">🪙 <span id="coin-display">0</span></div>
+        <button class="hud-btn shop-trigger" id="hangar-btn">🚀 Hangar</button>
+      </div>
+    </div>
+
+    <!-- In-Game Combat HUD -->
+    <div class="combat-hud" id="combat-hud">
+      <div class="bars-box">
+        <div class="bar-label" id="hp-text">Hull: 100 / 100</div>
+        <div class="bar-wrap"><div class="hp-fill" id="hp-bar" style="width:100%"></div></div>
+        <div class="bar-label" id="xp-text">Ship Level 1</div>
+        <div class="bar-wrap"><div class="xp-fill" id="xp-bar" style="width:0%"></div></div>
+      </div>
+      <div class="wave-center">
+        <div class="wave-pill" id="wave-display">Wave 1</div>
+        <div class="score-num" id="score-display">0</div>
+      </div>
+      <div style="width:210px; text-align:right;">
+        <div class="bar-label" style="color:#fde047;" id="run-coins-display">+0 🪙</div>
+        <div class="bar-label" style="color:#7dd3fc; margin-top:0.2rem;" id="run-shards-display">+0 💠</div>
+      </div>
+    </div>
+
+    <canvas id="game-canvas"></canvas>
+    <div class="controls-hint" id="controls-hint">Move: WASD / Arrows • Aim: Mouse • Dash: Spacebar</div>
+
+    <!-- LOBBY SCREEN -->
+    <div class="screen-overlay active" id="lobby-screen">
+      <div class="game-title">KRILLION VOID 🛸</div>
+      <p class="subtitle">Pilot your starfighter through endless alien swarms, evolve your plasma cannons mid-run, defeat Dreadnought Bosses, and earn shared <strong>🪙 Coins</strong> & <strong>💠 Star Shards</strong>!</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Best Score</span>
+          <strong id="best-score-display">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Best Wave</span>
+          <strong id="best-wave-display">1</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Coins</span>
+          <strong id="lobby-coin-display" style="color:#fde047;">0 🪙</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Shards</span>
+          <strong id="lobby-shard-display" style="color:#7dd3fc;">0 💠</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="start-btn">▶ Launch Starfighter</button>
+      <button class="secondary-link" id="lobby-hangar-btn">🚀 Starfighter Hangar & Upgrades</button>
+    </div>
+
+    <!-- IN-RUN LEVEL UP EVOLUTION SCREEN -->
+    <div class="screen-overlay" id="levelup-screen" style="z-index: 40;">
+      <div class="game-title" style="font-size:2rem;">⚡ WEAPON EVOLUTION</div>
+      <p class="subtitle" style="margin-bottom:0.8rem;">Choose an upgrade for this run:</p>
+      <div class="evo-grid" id="evo-grid"></div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div class="screen-overlay" id="gameover-screen">
+      <div class="game-title" style="font-size:2.1rem;">HULL BREACHED 💥</div>
+      <p class="subtitle" id="gameover-summary">Your starfighter was overwhelmed by the Krillion swarm!</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Final Score</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Wave Reached</span>
+          <strong id="final-wave">1</strong>
+        </div>
+        <div class="stat-box">
+          <span>Coins Earned</span>
+          <strong id="earned-coins" style="color:#fde047;">+0 🪙</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shards Found</span>
+          <strong id="earned-shards" style="color:#7dd3fc;">+0 💠</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="retry-btn">↻ Fly Again</button>
+      <button class="secondary-link" id="go-hangar-btn">🚀 Upgrade Ship in Hangar</button>
+    </div>
+
+    <!-- HANGAR SHOP SCREEN -->
+    <div class="screen-overlay scroll-screen" id="hangar-screen">
+      <div class="panel-header">
+        <h2>🚀 Starfighter Hangar</h2>
+        <button class="hud-btn" id="close-hangar-btn">✕ Back</button>
+      </div>
+
+      <div class="section-label">🔧 Permanent Ship Systems (Up to Level 10)</div>
+      <div class="shop-grid" id="upgrades-grid"></div>
+
+      <div class="section-label">🛸 Elite Starfighter Hulls (Unlock with Coins or Rare Star Shards)</div>
+      <div class="shop-grid" id="ships-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const lobbyScreen = document.getElementById("lobby-screen");
+    const levelupScreen = document.getElementById("levelup-screen");
+    const gameoverScreen = document.getElementById("gameover-screen");
+    const hangarScreen = document.getElementById("hangar-screen");
+    const combatHud = document.getElementById("combat-hud");
+    const controlsHint = document.getElementById("controls-hint");
+
+    // Shared Wallet with Orbit Snap & Arcade Hub!
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+
+    // Krillion-specific save data
+    let bestScore = parseInt(localStorage.getItem("kv_best_score") || "0", 10);
+    let bestWave = parseInt(localStorage.getItem("kv_best_wave") || "1", 10);
+    let shipUpgrades = JSON.parse(
+      localStorage.getItem("kv_upgrades") || '{"hull":0,"damage":0,"speed":0,"bounty":0}'
+    );
+    let unlockedShips = JSON.parse(localStorage.getItem("kv_ships") || '["interceptor"]');
+    let equippedShip = localStorage.getItem("kv_equipped_ship") || "interceptor";
+
+    let audioEnabled = true;
+    let autoFire = true;
+
+    const upgradesCatalog = [
+      { id: "hull", name: "🛡️ Titanium Hull", desc: "+25 Max HP per level.", baseCost: 75, maxLvl: 10 },
+      { id: "damage", name: "⚡ Plasma Overcharge", desc: "+18% Cannon Damage per level.", baseCost: 90, maxLvl: 10 },
+      { id: "speed", name: "🔥 Ion Thrusters", desc: "+6% Flight & Dash Speed per level.", baseCost: 70, maxLvl: 10 },
+      { id: "bounty", name: "💰 Salvage Scanner", desc: "+20% Coin Drops per level.", baseCost: 110, maxLvl: 10 }
+    ];
+
+    const shipsCatalog = [
+      {
+        id: "interceptor",
+        name: "🚀 MK-I Interceptor",
+        desc: "Balanced starter starfighter.",
+        currency: "coins",
+        price: 0,
+        color: "#38bdf8",
+        fireRateMult: 1,
+        spreadBonus: 0
+      },
+      {
+        id: "viper",
+        name: "⚡ Crimson Viper",
+        desc: "+25% Fire Rate & twin nose lasers.",
+        currency: "coins",
+        price: 350,
+        color: "#f43f5e",
+        fireRateMult: 1.25,
+        spreadBonus: 1
+      },
+      {
+        id: "sovereign",
+        name: "👑 Golden Sovereign",
+        desc: "+35% Fire Rate & +50% bonus Coin drops.",
+        currency: "coins",
+        price: 1200,
+        color: "#facc15",
+        fireRateMult: 1.35,
+        spreadBonus: 1
+      },
+      {
+        id: "krillion_prime",
+        name: "🌌 Krillion Prime Dreadnought",
+        desc: "Fires 3-way hyper-plasma beams & starts with 2 Orbit Drones!",
+        currency: "shards",
+        price: 10,
+        color: "#e879f9",
+        fireRateMult: 1.45,
+        spreadBonus: 2
+      }
+    ];
+
+    function getActiveShip() {
+      return shipsCatalog.find((s) => s.id === equippedShip) || shipsCatalog[0];
+    }
+
+    function saveData() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", starShards.toString());
+      localStorage.setItem("kv_best_score", bestScore.toString());
+      localStorage.setItem("kv_best_wave", bestWave.toString());
+      localStorage.setItem("kv_upgrades", JSON.stringify(shipUpgrades));
+      localStorage.setItem("kv_ships", JSON.stringify(unlockedShips));
+      localStorage.setItem("kv_equipped_ship", equippedShip);
+
+      document.getElementById("coin-display").textContent = coins.toLocaleString();
+      document.getElementById("shard-display").textContent = starShards.toLocaleString();
+      document.getElementById("lobby-coin-display").textContent = `${coins.toLocaleString()} 🪙`;
+      document.getElementById("lobby-shard-display").textContent = `${starShards.toLocaleString()} 💠`;
+      document.getElementById("best-score-display").textContent = bestScore.toLocaleString();
+      document.getElementById("best-wave-display").textContent = bestWave;
+    }
+
+    // Audio Synthesizer
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+      if (!audioEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === "shoot") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.06);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } else if (type === "hit") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.09);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === "pickup") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(990, now + 0.05);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === "levelup") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(660, now + 0.08);
+        osc.frequency.setValueAtTime(880, now + 0.16);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === "dash") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(720, now + 0.14);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+    }
+
+    document.getElementById("sfx-btn").addEventListener("click", (e) => {
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? "🎵" : "🔇";
+    });
+
+    document.getElementById("autofire-btn").addEventListener("click", (e) => {
+      autoFire = !autoFire;
+      e.target.textContent = autoFire ? "🔥 Auto-Fire: ON" : "🔥 Auto-Fire: OFF";
+    });
+
+    // Game State & Entities
+    let gameState = "LOBBY";
+    let viewW = 0;
+    let viewH = 0;
+
+    let score = 0;
+    let wave = 1;
+    let runCoins = 0;
+    let runShards = 0;
+
+    let player = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      hp: 100,
+      maxHp: 100,
+      xp: 0,
+      xpNext: 35,
+      level: 1,
+      fireCooldown: 0,
+      dashCooldown: 0,
+      invuln: 0,
+      // In-run evolution stats
+      multishot: 1,
+      fireRateBonus: 1,
+      damageBonus: 1,
+      pierce: 0,
+      drones: 0,
+      magnetRange: 95
+    };
+
+    let bullets = [];
+    let enemies = [];
+    let pickups = [];
+    let particles = [];
+    let bgStars = [];
+
+    let waveTimer = 0;
+    let spawnTimer = 0;
+    let bossSpawnedThisWave = false;
+
+    const keys = {};
+    let mouseX = 0;
+    let mouseY = 0;
+    let mouseDown = false;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      viewW = canvas.clientWidth;
+      viewH = canvas.clientHeight;
+      canvas.width = viewW * dpr;
+      canvas.height = viewH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bgStars = [];
+      for (let i = 0; i < 85; i++) {
+        bgStars.push({
+          x: Math.random() * viewW,
+          y: Math.random() * viewH,
+          r: 0.6 + Math.random() * 1.4,
+          a: 0.25 + Math.random() * 0.7
+        });
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (e.code === "Space" && gameState === "PLAYING") {
+        e.preventDefault();
+        triggerDash();
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    });
+    canvas.addEventListener("pointerdown", (e) => {
+      mouseDown = true;
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    });
+    window.addEventListener("pointerup", () => {
+      mouseDown = false;
+    });
+
+    function showScreen(name) {
+      lobbyScreen.classList.remove("active");
+      levelupScreen.classList.remove("active");
+      gameoverScreen.classList.remove("active");
+      hangarScreen.classList.remove("active");
+      combatHud.style.display = "none";
+      controlsHint.style.display = "none";
+
+      if (name === "LOBBY") {
+        gameState = "LOBBY";
+        lobbyScreen.classList.add("active");
+      } else if (name === "PLAYING") {
+        gameState = "PLAYING";
+        combatHud.style.display = "flex";
+        controlsHint.style.display = "block";
+      } else if (name === "LEVELUP") {
+        gameState = "LEVELUP";
+        combatHud.style.display = "flex";
+        levelupScreen.classList.add("active");
+      } else if (name === "GAMEOVER") {
+        gameState = "GAMEOVER";
+        gameoverScreen.classList.add("active");
+      } else if (name === "HANGAR") {
+        gameState = "HANGAR";
+        renderHangar();
+        hangarScreen.classList.add("active");
+      }
+    }
+
+    function startNewRun() {
+      const ship = getActiveShip();
+      score = 0;
+      wave = 1;
+      runCoins = 0;
+      runShards = 0;
+      waveTimer = 0;
+      spawnTimer = 0;
+      bossSpawnedThisWave = false;
+
+      const maxHp = 100 + (shipUpgrades.hull || 0) * 25;
+      player = {
+        x: viewW / 2,
+        y: viewH / 2,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        hp: maxHp,
+        maxHp,
+        xp: 0,
+        xpNext: 30,
+        level: 1,
+        fireCooldown: 0,
+        dashCooldown: 0,
+        invuln: 1.0,
+        multishot: 1 + ship.spreadBonus,
+        fireRateBonus: ship.fireRateMult,
+        damageBonus: 1 + (shipUpgrades.damage || 0) * 0.18,
+        pierce: 0,
+        drones: ship.id === "krillion_prime" ? 2 : 0,
+        magnetRange: 105
+      };
+
+      bullets = [];
+      enemies = [];
+      pickups = [];
+      particles = [];
+
+      updateHUD();
+      showScreen("PLAYING");
+    }
+
+    function triggerDash() {
+      if (player.dashCooldown > 0) return;
+      player.dashCooldown = 2.2;
+      player.invuln = 0.35;
+      const moveX = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+      const moveY = (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0) - (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0);
+      const dashAngle = moveX !== 0 || moveY !== 0 ? Math.atan2(moveY, moveX) : player.angle;
+      player.vx = Math.cos(dashAngle) * 760;
+      player.vy = Math.sin(dashAngle) * 760;
+      playSound("dash");
+      spawnParticles(player.x, player.y, "#38bdf8", 16);
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 160;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function spawnEnemy(forceBoss = false) {
+      const edge = Math.floor(Math.random() * 4);
+      let x = 0;
+      let y = 0;
+      if (edge === 0) { x = Math.random() * viewW; y = -30; }
+      else if (edge === 1) { x = viewW + 30; y = Math.random() * viewH; }
+      else if (edge === 2) { x = Math.random() * viewW; y = viewH + 30; }
+      else { x = -30; y = Math.random() * viewH; }
+
+      if (forceBoss) {
+        enemies.push({
+          x,
+          y,
+          type: "boss",
+          r: 36,
+          hp: 260 + wave * 95,
+          maxHp: 260 + wave * 95,
+          speed: 58,
+          color: "#f43f5e",
+          xpVal: 45,
+          coinVal: 35,
+          shardChance: 0.75
+        });
+        return;
+      }
+
+      const roll = Math.random();
+      if (wave >= 3 && roll < 0.22) {
+        // Armored Tank Alien
+        enemies.push({
+          x,
+          y,
+          type: "tank",
+          r: 20,
+          hp: 45 + wave * 12,
+          maxHp: 45 + wave * 12,
+          speed: 68,
+          color: "#a855f7",
+          xpVal: 14,
+          coinVal: 6,
+          shardChance: 0.04
+        });
+      } else if (wave >= 2 && roll < 0.45) {
+        // Fast Swarmer
+        enemies.push({
+          x,
+          y,
+          type: "dasher",
+          r: 12,
+          hp: 14 + wave * 4,
+          maxHp: 14 + wave * 4,
+          speed: 145 + Math.min(60, wave * 4),
+          color: "#fb923c",
+          xpVal: 8,
+          coinVal: 3,
+          shardChance: 0.02
+        });
+      } else {
+        // Standard Krillion Drone
+        enemies.push({
+          x,
+          y,
+          type: "drone",
+          r: 15,
+          hp: 20 + wave * 6,
+          maxHp: 20 + wave * 6,
+          speed: 95 + Math.min(50, wave * 3),
+          color: "#22d3ee",
+          xpVal: 10,
+          coinVal: 4,
+          shardChance: 0.025
+        });
+      }
+    }
+
+    const evolutionPool = [
+      {
+        title: "🔱 +1 Plasma Barrel",
+        desc: "Fires an additional plasma bolt in a wider spread.",
+        apply: () => { player.multishot++; }
+      },
+      {
+        title: "⚡ Rapid Overdrive",
+        desc: "Increases cannon fire rate by +25%.",
+        apply: () => { player.fireRateBonus *= 1.25; }
+      },
+      {
+        title: "💥 High-Energy Core",
+        desc: "Increases cannon damage by +30%.",
+        apply: () => { player.damageBonus *= 1.3; }
+      },
+      {
+        title: "☄️ Piercing Rounds",
+        desc: "Plasma bolts pierce through +1 additional enemy.",
+        apply: () => { player.pierce++; }
+      },
+      {
+        title: "🛸 Orbiting Defense Drone",
+        desc: "Adds a spinning plasma drone around your ship that shreds enemies.",
+        apply: () => { player.drones++; }
+      },
+      {
+        title: "💚 Nanite Hull Repair",
+        desc: "Restores 50% HP and increases Max HP by +25.",
+        apply: () => {
+          player.maxHp += 25;
+          player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.5);
+        }
+      }
+    ];
+
+    function openLevelUpModal() {
+      playSound("levelup");
+      const shuffled = [...evolutionPool].sort(() => Math.random() - 0.5).slice(0, 3);
+      const grid = document.getElementById("evo-grid");
+      grid.innerHTML = "";
+      shuffled.forEach((opt) => {
+        const card = document.createElement("div");
+        card.className = "evo-card";
+        card.innerHTML = `<h3>${opt.title}</h3><p>${opt.desc}</p>`;
+        card.addEventListener("click", () => {
+          opt.apply();
+          updateHUD();
+          showScreen("PLAYING");
+        });
+        grid.appendChild(card);
+      });
+      showScreen("LEVELUP");
+    }
+
+    function updateHUD() {
+      document.getElementById("hp-text").textContent = `Hull: ${Math.max(0, Math.ceil(player.hp))} / ${player.maxHp}`;
+      document.getElementById("hp-bar").style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+      document.getElementById("xp-text").textContent = `Ship Level ${player.level}`;
+      document.getElementById("xp-bar").style.width = `${Math.min(100, (player.xp / player.xpNext) * 100)}%`;
+      document.getElementById("wave-display").textContent = `Wave ${wave}`;
+      document.getElementById("score-display").textContent = score.toLocaleString();
+      document.getElementById("run-coins-display").textContent = `+${runCoins.toLocaleString()} 🪙`;
+      document.getElementById("run-shards-display").textContent = `+${runShards} 💠`;
+    }
+
+    function triggerGameOver() {
+      playSound("hit");
+      if (score > bestScore) bestScore = score;
+      if (wave > bestWave) bestWave = wave;
+      saveData();
+
+      document.getElementById("final-score").textContent = score.toLocaleString();
+      document.getElementById("final-wave").textContent = wave;
+      document.getElementById("earned-coins").textContent = `+${runCoins.toLocaleString()} 🪙`;
+      document.getElementById("earned-shards").textContent = `+${runShards} 💠`;
+      showScreen("GAMEOVER");
+    }
+
+    function renderHangar() {
+      const uGrid = document.getElementById("upgrades-grid");
+      uGrid.innerHTML = "";
+      upgradesCatalog.forEach((u) => {
+        const lvl = shipUpgrades[u.id] || 0;
+        const isMax = lvl >= u.maxLvl;
+        const cost = Math.round(u.baseCost * Math.pow(1.42, lvl));
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <div style="font-size:0.68rem; font-weight:800; color:#38bdf8; margin-bottom:0.25rem;">LVL ${lvl} / ${u.maxLvl}</div>
+            <h3>${u.name}</h3>
+            <p>${u.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn";
+        if (isMax) {
+          btn.textContent = "✓ MAX LEVEL (10)";
+          btn.classList.add("equipped");
+        } else {
+          btn.textContent = `Upgrade (${cost.toLocaleString()} 🪙)`;
+          btn.disabled = coins < cost;
+          btn.addEventListener("click", () => {
+            if (coins >= cost && lvl < u.maxLvl) {
+              coins -= cost;
+              shipUpgrades[u.id] = lvl + 1;
+              playSound("levelup");
+              saveData();
+              renderHangar();
+            }
+          });
+        }
+        card.appendChild(btn);
+        uGrid.appendChild(card);
+      });
+
+      const sGrid = document.getElementById("ships-grid");
+      sGrid.innerHTML = "";
+      shipsCatalog.forEach((s) => {
+        const owned = unlockedShips.includes(s.id);
+        const equipped = equippedShip === s.id;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.style.borderColor = equipped ? s.color : "rgba(148, 163, 184, 0.2)";
+        card.innerHTML = `
+          <div>
+            <h3>${s.name}</h3>
+            <p>${s.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = s.currency === "shards" ? "buy-btn shard-btn" : "buy-btn";
+        if (equipped) {
+          btn.textContent = "✓ Piloting";
+          btn.className = "buy-btn equipped";
+        } else if (owned) {
+          btn.textContent = "Select Ship";
+          btn.className = "buy-btn owned";
+          btn.addEventListener("click", () => {
+            equippedShip = s.id;
+            playSound("pickup");
+            saveData();
+            renderHangar();
+          });
+        } else {
+          const icon = s.currency === "shards" ? "💠" : "🪙";
+          btn.textContent = `Unlock (${s.price.toLocaleString()} ${icon})`;
+          btn.disabled = s.currency === "shards" ? starShards < s.price : coins < s.price;
+          btn.addEventListener("click", () => {
+            if (s.currency === "shards" && starShards >= s.price) {
+              starShards -= s.price;
+              unlockedShips.push(s.id);
+              equippedShip = s.id;
+              playSound("levelup");
+              saveData();
+              renderHangar();
+            } else if (s.currency === "coins" && coins >= s.price) {
+              coins -= s.price;
+              unlockedShips.push(s.id);
+              equippedShip = s.id;
+              playSound("levelup");
+              saveData();
+              renderHangar();
+            }
+          });
+        }
+        card.appendChild(btn);
+        sGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startNewRun);
+    document.getElementById("retry-btn").addEventListener("click", startNewRun);
+    document.getElementById("lobby-btn").addEventListener("click", () => showScreen("LOBBY"));
+    document.getElementById("hangar-btn").addEventListener("click", () => showScreen("HANGAR"));
+    document.getElementById("lobby-hangar-btn").addEventListener("click", () => showScreen("HANGAR"));
+    document.getElementById("go-hangar-btn").addEventListener("click", () => showScreen("HANGAR"));
+    document.getElementById("close-hangar-btn").addEventListener("click", () => showScreen("LOBBY"));
+
+    // Main Game Loop
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // Background Stars
+      for (const st of bgStars) {
+        ctx.fillStyle = `rgba(226, 232, 240, ${st.a})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (gameState === "PLAYING") {
+        // Wave Progression every 18 seconds
+        waveTimer += dt;
+        if (waveTimer >= 18) {
+          waveTimer = 0;
+          wave++;
+          bossSpawnedThisWave = false;
+          updateHUD();
+        }
+
+        // Boss spawn every 5 waves
+        if (wave % 5 === 0 && !bossSpawnedThisWave) {
+          bossSpawnedThisWave = true;
+          spawnEnemy(true);
+        }
+
+        // Enemy Spawner
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnEnemy(false);
+          spawnTimer = Math.max(0.28, 1.15 - wave * 0.065);
+        }
+
+        // Player Movement & Damping
+        const speedMult = 1 + (shipUpgrades.speed || 0) * 0.06;
+        const accel = 250 * speedMult;
+        const moveX = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+        const moveY = (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0) - (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0);
+
+        if (moveX !== 0 || moveY !== 0) {
+          const norm = Math.hypot(moveX, moveY);
+          player.vx += (moveX / norm) * accel * 7 * dt;
+          player.vy += (moveY / norm) * accel * 7 * dt;
+        }
+
+        player.vx *= Math.pow(0.02, dt);
+        player.vy *= Math.pow(0.02, dt);
+        player.x = Math.max(20, Math.min(viewW - 20, player.x + player.vx * dt));
+        player.y = Math.max(70, Math.min(viewH - 20, player.y + player.vy * dt));
+
+        player.angle = Math.atan2(mouseY - player.y, mouseX - player.x);
+        if (player.dashCooldown > 0) player.dashCooldown -= dt;
+        if (player.invuln > 0) player.invuln -= dt;
+
+        // Shooting
+        player.fireCooldown -= dt;
+        if ((autoFire || mouseDown) && player.fireCooldown <= 0) {
+          player.fireCooldown = 0.24 / player.fireRateBonus;
+          const count = player.multishot;
+          const spreadAngle = 0.14;
+          for (let i = 0; i < count; i++) {
+            const offset = (i - (count - 1) / 2) * spreadAngle;
+            const a = player.angle + offset;
+            bullets.push({
+              x: player.x + Math.cos(a) * 18,
+              y: player.y + Math.sin(a) * 18,
+              vx: Math.cos(a) * 680,
+              vy: Math.sin(a) * 680,
+              dmg: 14 * player.damageBonus,
+              pierceLeft: player.pierce,
+              hitList: []
+            });
+          }
+          playSound("shoot");
+        }
+
+        // Update Bullets
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.x < -40 || b.x > viewW + 40 || b.y < -40 || b.y > viewH + 40) {
+            bullets.splice(i, 1);
+          }
+        }
+
+        // Orbiting Defense Drones
+        const dronePositions = [];
+        for (let d = 0; d < player.drones; d++) {
+          const da = now * 0.004 + (d * Math.PI * 2) / player.drones;
+          dronePositions.push({
+            x: player.x + Math.cos(da) * 44,
+            y: player.y + Math.sin(da) * 44
+          });
+        }
+
+        // Update Enemies
+        const ship = getActiveShip();
+        const bountyMult =
+          (1 + (shipUpgrades.bounty || 0) * 0.2) * (ship.id === "sovereign" ? 1.5 : 1);
+
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          const ang = Math.atan2(player.y - e.y, player.x - e.x);
+          e.x += Math.cos(ang) * e.speed * dt;
+          e.y += Math.sin(ang) * e.speed * dt;
+
+          // Drone damage
+          for (const dp of dronePositions) {
+            if (Math.hypot(dp.x - e.x, dp.y - e.y) <= e.r + 9) {
+              e.hp -= 45 * player.damageBonus * dt;
+            }
+          }
+
+          // Bullet collisions
+          for (let j = bullets.length - 1; j >= 0; j--) {
+            const b = bullets[j];
+            if (b.hitList.includes(e)) continue;
+            if (Math.hypot(b.x - e.x, b.y - e.y) <= e.r + 6) {
+              e.hp -= b.dmg;
+              b.hitList.push(e);
+              spawnParticles(b.x, b.y, e.color, 4);
+              if (b.pierceLeft > 0) {
+                b.pierceLeft--;
+              } else {
+                bullets.splice(j, 1);
+              }
+              break;
+            }
+          }
+
+          // Enemy Defeated
+          if (e.hp <= 0) {
+            score += e.type === "boss" ? 500 : 25;
+            spawnParticles(e.x, e.y, e.color, e.type === "boss" ? 32 : 14);
+            playSound("hit");
+
+            // Drop XP
+            pickups.push({ x: e.x, y: e.y, kind: "xp", val: e.xpVal });
+
+            // Drop Coins
+            const coinDrop = Math.max(1, Math.round(e.coinVal * bountyMult));
+            pickups.push({ x: e.x + 8, y: e.y - 6, kind: "coin", val: coinDrop });
+
+            // Rare Star Shard Drop
+            if (Math.random() < e.shardChance) {
+              pickups.push({ x: e.x - 8, y: e.y + 8, kind: "shard", val: 1 });
+            }
+
+            enemies.splice(i, 1);
+            updateHUD();
+            continue;
+          }
+
+          // Enemy collides with Player
+          if (Math.hypot(player.x - e.x, player.y - e.y) <= e.r + 14) {
+            if (player.invuln <= 0) {
+              player.hp -= e.type === "boss" ? 30 : 16;
+              player.invuln = 0.55;
+              spawnParticles(player.x, player.y, "#ef4444", 16);
+              playSound("hit");
+              updateHUD();
+              if (player.hp <= 0) {
+                triggerGameOver();
+              }
+            }
+          }
+        }
+
+        // Update Pickups (XP, Coins, Rare Star Shards)
+        for (let i = pickups.length - 1; i >= 0; i--) {
+          const p = pickups[i];
+          const dist = Math.hypot(player.x - p.x, player.y - p.y);
+          if (dist < player.magnetRange) {
+            const pullAng = Math.atan2(player.y - p.y, player.x - p.x);
+            p.x += Math.cos(pullAng) * 340 * dt;
+            p.y += Math.sin(pullAng) * 340 * dt;
+          }
+          if (dist < 22) {
+            if (p.kind === "xp") {
+              player.xp += p.val;
+              if (player.xp >= player.xpNext) {
+                player.xp -= player.xpNext;
+                player.level++;
+                player.xpNext = Math.round(player.xpNext * 1.32);
+                pickups.splice(i, 1);
+                updateHUD();
+                openLevelUpModal();
+                break;
+              }
+            } else if (p.kind === "coin") {
+              coins += p.val;
+              runCoins += p.val;
+              playSound("pickup");
+              saveData();
+            } else if (p.kind === "shard") {
+              starShards += p.val;
+              runShards += p.val;
+              playSound("levelup");
+              saveData();
+            }
+            pickups.splice(i, 1);
+            updateHUD();
+          }
+        }
+      }
+
+      // Draw Pickups
+      for (const p of pickups) {
+        ctx.beginPath();
+        if (p.kind === "xp") {
+          ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#a855f7";
+        } else if (p.kind === "coin") {
+          ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#fde047";
+        } else {
+          ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8";
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = "#38bdf8";
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Draw Bullets
+      const ship = getActiveShip();
+      for (const b of bullets) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = ship.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = ship.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Draw Enemies
+      for (const e of enemies) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.beginPath();
+        if (e.type === "boss") {
+          for (let k = 0; k < 8; k++) {
+            const a = (k * Math.PI * 2) / 8 + now * 0.001;
+            const rad = k % 2 === 0 ? e.r : e.r * 0.72;
+            ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath();
+        } else {
+          ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+        }
+        ctx.fillStyle = e.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = e.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Player Starfighter & Orbiting Drones
+      if (gameState === "PLAYING" || gameState === "LEVELUP") {
+        for (let d = 0; d < player.drones; d++) {
+          const da = now * 0.004 + (d * Math.PI * 2) / player.drones;
+          const dx = player.x + Math.cos(da) * 44;
+          const dy = player.y + Math.sin(da) * 44;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#e879f9";
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.rotate(player.angle);
+        if (player.invuln > 0 && Math.floor(now / 60) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+        ctx.beginPath();
+        ctx.moveTo(19, 0);
+        ctx.lineTo(-13, -12);
+        ctx.lineTo(-7, 0);
+        ctx.lineTo(-13, 12);
+        ctx.closePath();
+        ctx.fillStyle = ship.color;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = ship.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt * 2.2;
+        if (pt.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = pt.life;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = pt.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    saveData();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

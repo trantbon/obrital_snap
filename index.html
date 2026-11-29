@@ -32,7 +32,6 @@
       gap: 2rem;
     }
 
-    /* Header Bar */
     .hub-header {
       background: rgba(15, 23, 42, 0.8);
       backdrop-filter: blur(14px);
@@ -87,7 +86,6 @@
       color: #7dd3fc;
     }
 
-    /* Section Title */
     .grid-header {
       display: flex;
       justify-content: space-between;
@@ -106,7 +104,6 @@
       font-weight: 600;
     }
 
-    /* Game Cards Grid */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -152,6 +149,11 @@
       font-size: 1.8rem;
       background: linear-gradient(135deg, #38bdf8, #2563eb);
       box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .krillion-icon {
+      background: linear-gradient(135deg, #f43f5e, #8b5cf6);
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
     }
 
     .coming-soon .game-icon {
@@ -215,6 +217,11 @@
       transition: filter 0.15s ease;
     }
 
+    .krillion-link {
+      background: linear-gradient(135deg, #f43f5e, #7c3aed);
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
+    }
+
     .play-link:hover {
       filter: brightness(1.1);
     }
@@ -234,11 +241,10 @@
 </head>
 <body>
   <div class="hub-wrapper">
-    <!-- Top Arcade Header -->
     <header class="hub-header">
       <div class="brand">
         <h1>TRANTBON ARCADE 🕹️</h1>
-        <p>Your personal collection of custom browser games</p>
+        <p>Shared Coins & Star Shards across every game you play</p>
       </div>
       <div class="wallet-bar">
         <div class="currency-chip chip-shards">💠 <span id="hub-shards">0</span> Shards</div>
@@ -248,12 +254,11 @@
 
     <div class="grid-header">
       <h2>All Games</h2>
-      <span>1 Playable • More Slots Ready</span>
+      <span>2 Playable • Shared Wallet Enabled</span>
     </div>
 
-    <!-- Games Showcase Grid -->
     <main class="games-grid">
-      <!-- Game 1: Orbit Snap (Live) -->
+      <!-- Game 1: Orbit Snap -->
       <article class="game-card playable">
         <div>
           <div class="card-top">
@@ -262,30 +267,35 @@
           </div>
           <div class="card-body" style="margin-top: 1rem;">
             <h3>Orbit Snap</h3>
-            <p>Launch across rotating planets, dodge asteroid blockers, hunt rare Star Shards, and roll multiplier trails up to 125x.</p>
+            <p>Launch across rotating planets, dodge asteroid blockers, rebirth for huge multipliers, and roll rare trails.</p>
             <div class="card-stats">
               <span>🏆 Best: <strong id="orbit-best">0</strong></span>
               <span>•</span>
-              <span>✨ Idle Mining Active</span>
+              <span>♻️ Rebirths: <strong id="orbit-rebirths">0</strong></span>
             </div>
           </div>
         </div>
         <a href="orbit.html" class="play-link">▶ Play Orbit Snap</a>
       </article>
 
-      <!-- Future Game Slot 2 -->
-      <article class="game-card coming-soon">
+      <!-- Game 2: Krillion Void -->
+      <article class="game-card playable">
         <div>
           <div class="card-top">
-            <div class="game-icon">⚡</div>
-            <span class="status-badge badge-soon">Coming Soon</span>
+            <div class="game-icon krillion-icon">🛸</div>
+            <span class="status-badge badge-live">● New</span>
           </div>
           <div class="card-body" style="margin-top: 1rem;">
-            <h3>Game #2 Slot</h3>
-            <p>Ready for your next arcade idea! Share coins and Star Shards across every game you add here.</p>
+            <h3>Krillion Void</h3>
+            <p>Twin-stick space arena shooter! Evolve your plasma cannons mid-run, battle Dreadnought Bosses, and unlock starfighters.</p>
+            <div class="card-stats">
+              <span>🏆 Best: <strong id="kv-best">0</strong></span>
+              <span>•</span>
+              <span>🌊 Wave: <strong id="kv-wave">1</strong></span>
+            </div>
           </div>
         </div>
-        <div class="locked-btn">🔒 In Development</div>
+        <a href="krillion.html" class="play-link krillion-link">▶ Play Krillion Void</a>
       </article>
 
       <!-- Future Game Slot 3 -->
@@ -297,7 +307,7 @@
           </div>
           <div class="card-body" style="margin-top: 1rem;">
             <h3>Game #3 Slot</h3>
-            <p>Another empty slot reserved for future mini-games, high-score challenges, and unlockables.</p>
+            <p>Reserved for your next arcade creation! Coins and Star Shards will automatically carry over.</p>
           </div>
         </div>
         <div class="locked-btn">🔒 In Development</div>
@@ -308,11 +318,17 @@
   <script>
     const coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     const shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
-    const best = parseInt(localStorage.getItem("os_best") || "0", 10);
+    const orbitBest = parseInt(localStorage.getItem("os_best") || "0", 10);
+    const orbitRebirths = parseInt(localStorage.getItem("os_rebirths") || "0", 10);
+    const kvBest = parseInt(localStorage.getItem("kv_best_score") || "0", 10);
+    const kvWave = parseInt(localStorage.getItem("kv_best_wave") || "1", 10);
 
     document.getElementById("hub-coins").textContent = coins.toLocaleString();
     document.getElementById("hub-shards").textContent = shards.toLocaleString();
-    document.getElementById("orbit-best").textContent = best;
+    document.getElementById("orbit-best").textContent = orbitBest;
+    document.getElementById("orbit-rebirths").textContent = orbitRebirths;
+    document.getElementById("kv-best").textContent = kvBest.toLocaleString();
+    document.getElementById("kv-wave").textContent = kvWave;
   </script>
 </body>
 </html>
