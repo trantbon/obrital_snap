@@ -118,7 +118,6 @@
       cursor: crosshair;
     }
 
-    /* In-Game Combat HUD */
     .combat-hud {
       position: absolute;
       top: 64px;
@@ -204,7 +203,6 @@
       display: none;
     }
 
-    /* Screens */
     .screen-overlay {
       position: absolute;
       inset: 0;
@@ -306,7 +304,6 @@
       cursor: pointer;
     }
 
-    /* Level Up Evolution Modal */
     .evo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -345,7 +342,6 @@
       line-height: 1.4;
     }
 
-    /* Hangar Shop */
     .scroll-screen {
       justify-content: flex-start;
       overflow-y: auto;
@@ -355,7 +351,7 @@
 
     .panel-header {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -364,7 +360,7 @@
 
     .section-label {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       font-size: 0.76rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -375,7 +371,7 @@
 
     .shop-grid {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 0.75rem;
@@ -474,7 +470,7 @@
     <!-- LOBBY SCREEN -->
     <div class="screen-overlay active" id="lobby-screen">
       <div class="game-title">KRILLION VOID 🛸</div>
-      <p class="subtitle">Pilot your starfighter through endless alien swarms, evolve your plasma cannons mid-run, defeat Dreadnought Bosses, and earn shared <strong>🪙 Coins</strong> & <strong>💠 Star Shards</strong>!</p>
+      <p class="subtitle">Pilot your starfighter through endless alien swarms, upgrade <strong>8 permanent ship systems</strong> to Level 10, forge <strong>💠 Star Shard Relics</strong>, and unlock elite starfighters!</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Best Score</span>
@@ -533,11 +529,14 @@
     <!-- HANGAR SHOP SCREEN -->
     <div class="screen-overlay scroll-screen" id="hangar-screen">
       <div class="panel-header">
-        <h2>🚀 Starfighter Hangar</h2>
+        <h2>🚀 Starfighter Hangar & Tech Bay</h2>
         <button class="hud-btn" id="close-hangar-btn">✕ Back</button>
       </div>
 
-      <div class="section-label">🔧 Permanent Ship Systems (Up to Level 10)</div>
+      <div class="section-label">💠 Star Shard Forge — OP Permanent Ship Relics</div>
+      <div class="shop-grid" id="relics-grid"></div>
+
+      <div class="section-label">🔧 Permanent Ship Systems (All Upgradeable to Level 10!)</div>
       <div class="shop-grid" id="upgrades-grid"></div>
 
       <div class="section-label">🛸 Elite Starfighter Hulls (Unlock with Coins or Rare Star Shards)</div>
@@ -564,19 +563,48 @@
     let bestScore = parseInt(localStorage.getItem("kv_best_score") || "0", 10);
     let bestWave = parseInt(localStorage.getItem("kv_best_wave") || "1", 10);
     let shipUpgrades = JSON.parse(
-      localStorage.getItem("kv_upgrades") || '{"hull":0,"damage":0,"speed":0,"bounty":0}'
+      localStorage.getItem("kv_upgrades") ||
+        '{"hull":0,"damage":0,"speed":0,"bounty":0,"firerate":0,"magnet":0,"regen":0,"crit":0}'
     );
+    let unlockedRelics = JSON.parse(localStorage.getItem("kv_relics") || "[]");
     let unlockedShips = JSON.parse(localStorage.getItem("kv_ships") || '["interceptor"]');
     let equippedShip = localStorage.getItem("kv_equipped_ship") || "interceptor";
 
     let audioEnabled = true;
     let autoFire = true;
 
+    // 8 Permanent Ship Upgrades (Up to Level 10!)
     const upgradesCatalog = [
       { id: "hull", name: "🛡️ Titanium Hull", desc: "+25 Max HP per level.", baseCost: 75, maxLvl: 10 },
       { id: "damage", name: "⚡ Plasma Overcharge", desc: "+18% Cannon Damage per level.", baseCost: 90, maxLvl: 10 },
+      { id: "firerate", name: "🔫 Gatling Reloader", desc: "+8% Base Fire Rate per level.", baseCost: 95, maxLvl: 10 },
+      { id: "crit", name: "🎯 Crit Targeting Matrix", desc: "+5% Crit Chance (2.5x massive yellow bolts!) per level.", baseCost: 110, maxLvl: 10 },
+      { id: "regen", name: "💚 Nanite Auto-Repair", desc: "Regenerates +1.5 HP/sec continuously per level.", baseCost: 120, maxLvl: 10 },
+      { id: "magnet", name: "🧲 Tractor Beam", desc: "+24px XP, Coin & Shard magnet radius per level.", baseCost: 65, maxLvl: 10 },
       { id: "speed", name: "🔥 Ion Thrusters", desc: "+6% Flight & Dash Speed per level.", baseCost: 70, maxLvl: 10 },
       { id: "bounty", name: "💰 Salvage Scanner", desc: "+20% Coin Drops per level.", baseCost: 110, maxLvl: 10 }
+    ];
+
+    // Permanent OP Star Shard Ship Relics
+    const shipRelicsCatalog = [
+      {
+        id: "twin_barrel",
+        name: "🔱 Twin-Barrel Core",
+        desc: "Permanently start EVERY run with +1 extra Plasma Barrel!",
+        shardCost: 6
+      },
+      {
+        id: "sentinel_bay",
+        name: "🛸 Sentinel Drone Bay",
+        desc: "Permanently start EVERY run with +2 Orbiting Defense Drones!",
+        shardCost: 12
+      },
+      {
+        id: "hyper_pierce",
+        name: "☄️ Hyper-Pierce Rail",
+        desc: "All plasma bolts permanently pierce through +2 extra enemies!",
+        shardCost: 18
+      }
     ];
 
     const shipsCatalog = [
@@ -632,6 +660,7 @@
       localStorage.setItem("kv_best_score", bestScore.toString());
       localStorage.setItem("kv_best_wave", bestWave.toString());
       localStorage.setItem("kv_upgrades", JSON.stringify(shipUpgrades));
+      localStorage.setItem("kv_relics", JSON.stringify(unlockedRelics));
       localStorage.setItem("kv_ships", JSON.stringify(unlockedShips));
       localStorage.setItem("kv_equipped_ship", equippedShip);
 
@@ -732,13 +761,16 @@
       fireCooldown: 0,
       dashCooldown: 0,
       invuln: 0,
-      // In-run evolution stats
       multishot: 1,
       fireRateBonus: 1,
       damageBonus: 1,
       pierce: 0,
       drones: 0,
-      magnetRange: 95
+      magnetRange: 105,
+      regenPerSec: 0,
+      critChance: 0,
+      leechHp: 0,
+      dashNova: false
     };
 
     let bullets = [];
@@ -750,6 +782,7 @@
     let waveTimer = 0;
     let spawnTimer = 0;
     let bossSpawnedThisWave = false;
+    let hudSyncTimer = 0;
 
     const keys = {};
     let mouseX = 0;
@@ -843,6 +876,11 @@
       bossSpawnedThisWave = false;
 
       const maxHp = 100 + (shipUpgrades.hull || 0) * 25;
+      const baseFireRate = ship.fireRateMult * (1 + (shipUpgrades.firerate || 0) * 0.08);
+      const startBarrels = 1 + ship.spreadBonus + (unlockedRelics.includes("twin_barrel") ? 1 : 0);
+      const startDrones = (ship.id === "krillion_prime" ? 2 : 0) + (unlockedRelics.includes("sentinel_bay") ? 2 : 0);
+      const startPierce = unlockedRelics.includes("hyper_pierce") ? 2 : 0;
+
       player = {
         x: viewW / 2,
         y: viewH / 2,
@@ -857,12 +895,16 @@
         fireCooldown: 0,
         dashCooldown: 0,
         invuln: 1.0,
-        multishot: 1 + ship.spreadBonus,
-        fireRateBonus: ship.fireRateMult,
+        multishot: startBarrels,
+        fireRateBonus: baseFireRate,
         damageBonus: 1 + (shipUpgrades.damage || 0) * 0.18,
-        pierce: 0,
-        drones: ship.id === "krillion_prime" ? 2 : 0,
-        magnetRange: 105
+        pierce: startPierce,
+        drones: startDrones,
+        magnetRange: 105 + (shipUpgrades.magnet || 0) * 24,
+        regenPerSec: (shipUpgrades.regen || 0) * 1.5,
+        critChance: (shipUpgrades.crit || 0) * 0.05,
+        leechHp: 0,
+        dashNova: false
       };
 
       bullets = [];
@@ -876,7 +918,7 @@
 
     function triggerDash() {
       if (player.dashCooldown > 0) return;
-      player.dashCooldown = 2.2;
+      player.dashCooldown = 2.1;
       player.invuln = 0.35;
       const moveX = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
       const moveY = (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0) - (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0);
@@ -885,6 +927,23 @@
       player.vy = Math.sin(dashAngle) * 760;
       playSound("dash");
       spawnParticles(player.x, player.y, "#38bdf8", 16);
+
+      // Shockwave Nova evolution fires 12 bolts in a circle on Dash!
+      if (player.dashNova) {
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI * 2) / 12;
+          bullets.push({
+            x: player.x,
+            y: player.y,
+            vx: Math.cos(a) * 620,
+            vy: Math.sin(a) * 620,
+            dmg: 18 * player.damageBonus,
+            isCrit: true,
+            pierceLeft: player.pierce + 1,
+            hitList: []
+          });
+        }
+      }
     }
 
     function spawnParticles(x, y, color, count = 12) {
@@ -930,7 +989,6 @@
 
       const roll = Math.random();
       if (wave >= 3 && roll < 0.22) {
-        // Armored Tank Alien
         enemies.push({
           x,
           y,
@@ -945,7 +1003,6 @@
           shardChance: 0.04
         });
       } else if (wave >= 2 && roll < 0.45) {
-        // Fast Swarmer
         enemies.push({
           x,
           y,
@@ -960,7 +1017,6 @@
           shardChance: 0.02
         });
       } else {
-        // Standard Krillion Drone
         enemies.push({
           x,
           y,
@@ -1002,6 +1058,16 @@
         title: "🛸 Orbiting Defense Drone",
         desc: "Adds a spinning plasma drone around your ship that shreds enemies.",
         apply: () => { player.drones++; }
+      },
+      {
+        title: "🩸 Vampiric Hull Leech",
+        desc: "Restores +2 HP every time you destroy an enemy ship.",
+        apply: () => { player.leechHp += 2; }
+      },
+      {
+        title: "💥 Dash Shockwave Nova",
+        desc: "Dashing (Spacebar) unleashes a 12-bolt plasma ring around your ship!",
+        apply: () => { player.dashNova = true; }
       },
       {
         title: "💚 Nanite Hull Repair",
@@ -1057,6 +1123,44 @@
     }
 
     function renderHangar() {
+      // Render Star Shard Ship Relics
+      const rGrid = document.getElementById("relics-grid");
+      rGrid.innerHTML = "";
+      shipRelicsCatalog.forEach((rel) => {
+        const owned = unlockedRelics.includes(rel.id);
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.style.borderColor = owned ? "#22c55e" : "rgba(192, 132, 252, 0.45)";
+        card.innerHTML = `
+          <div>
+            <div style="font-size:0.66rem; font-weight:800; color:#e879f9; margin-bottom:0.25rem;">PERMANENT SHIP RELIC</div>
+            <h3>${rel.name}</h3>
+            <p>${rel.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn shard-btn";
+        if (owned) {
+          btn.textContent = "✓ Installed Forever";
+          btn.className = "buy-btn equipped";
+        } else {
+          btn.textContent = `Forge Relic (${rel.shardCost} 💠)`;
+          btn.disabled = starShards < rel.shardCost;
+          btn.addEventListener("click", () => {
+            if (starShards >= rel.shardCost && !owned) {
+              starShards -= rel.shardCost;
+              unlockedRelics.push(rel.id);
+              playSound("levelup");
+              saveData();
+              renderHangar();
+            }
+          });
+        }
+        card.appendChild(btn);
+        rGrid.appendChild(card);
+      });
+
+      // Render 8 Permanent Ship Systems (Up to Level 10)
       const uGrid = document.getElementById("upgrades-grid");
       uGrid.innerHTML = "";
       upgradesCatalog.forEach((u) => {
@@ -1094,6 +1198,7 @@
         uGrid.appendChild(card);
       });
 
+      // Render Starfighter Hulls
       const sGrid = document.getElementById("ships-grid");
       sGrid.innerHTML = "";
       shipsCatalog.forEach((s) => {
@@ -1165,7 +1270,6 @@
 
       ctx.clearRect(0, 0, viewW, viewH);
 
-      // Background Stars
       for (const st of bgStars) {
         ctx.fillStyle = `rgba(226, 232, 240, ${st.a})`;
         ctx.beginPath();
@@ -1174,6 +1278,16 @@
       }
 
       if (gameState === "PLAYING") {
+        // Nanite Auto-Repair passive healing
+        if (player.regenPerSec > 0 && player.hp < player.maxHp) {
+          player.hp = Math.min(player.maxHp, player.hp + player.regenPerSec * dt);
+          hudSyncTimer += dt;
+          if (hudSyncTimer >= 0.35) {
+            hudSyncTimer = 0;
+            updateHUD();
+          }
+        }
+
         // Wave Progression every 18 seconds
         waveTimer += dt;
         if (waveTimer >= 18) {
@@ -1183,20 +1297,17 @@
           updateHUD();
         }
 
-        // Boss spawn every 5 waves
         if (wave % 5 === 0 && !bossSpawnedThisWave) {
           bossSpawnedThisWave = true;
           spawnEnemy(true);
         }
 
-        // Enemy Spawner
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnEnemy(false);
           spawnTimer = Math.max(0.28, 1.15 - wave * 0.065);
         }
 
-        // Player Movement & Damping
         const speedMult = 1 + (shipUpgrades.speed || 0) * 0.06;
         const accel = 250 * speedMult;
         const moveX = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
@@ -1217,7 +1328,7 @@
         if (player.dashCooldown > 0) player.dashCooldown -= dt;
         if (player.invuln > 0) player.invuln -= dt;
 
-        // Shooting
+        // Shooting with Crit Targeting Matrix
         player.fireCooldown -= dt;
         if ((autoFire || mouseDown) && player.fireCooldown <= 0) {
           player.fireCooldown = 0.24 / player.fireRateBonus;
@@ -1226,12 +1337,14 @@
           for (let i = 0; i < count; i++) {
             const offset = (i - (count - 1) / 2) * spreadAngle;
             const a = player.angle + offset;
+            const isCrit = Math.random() < player.critChance;
             bullets.push({
               x: player.x + Math.cos(a) * 18,
               y: player.y + Math.sin(a) * 18,
               vx: Math.cos(a) * 680,
               vy: Math.sin(a) * 680,
-              dmg: 14 * player.damageBonus,
+              dmg: 14 * player.damageBonus * (isCrit ? 2.5 : 1),
+              isCrit,
               pierceLeft: player.pierce,
               hitList: []
             });
@@ -1239,7 +1352,6 @@
           playSound("shoot");
         }
 
-        // Update Bullets
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           b.x += b.vx * dt;
@@ -1249,7 +1361,6 @@
           }
         }
 
-        // Orbiting Defense Drones
         const dronePositions = [];
         for (let d = 0; d < player.drones; d++) {
           const da = now * 0.004 + (d * Math.PI * 2) / player.drones;
@@ -1259,7 +1370,6 @@
           });
         }
 
-        // Update Enemies
         const ship = getActiveShip();
         const bountyMult =
           (1 + (shipUpgrades.bounty || 0) * 0.2) * (ship.id === "sovereign" ? 1.5 : 1);
@@ -1270,21 +1380,19 @@
           e.x += Math.cos(ang) * e.speed * dt;
           e.y += Math.sin(ang) * e.speed * dt;
 
-          // Drone damage
           for (const dp of dronePositions) {
             if (Math.hypot(dp.x - e.x, dp.y - e.y) <= e.r + 9) {
               e.hp -= 45 * player.damageBonus * dt;
             }
           }
 
-          // Bullet collisions
           for (let j = bullets.length - 1; j >= 0; j--) {
             const b = bullets[j];
             if (b.hitList.includes(e)) continue;
             if (Math.hypot(b.x - e.x, b.y - e.y) <= e.r + 6) {
               e.hp -= b.dmg;
               b.hitList.push(e);
-              spawnParticles(b.x, b.y, e.color, 4);
+              spawnParticles(b.x, b.y, b.isCrit ? "#fde047" : e.color, b.isCrit ? 8 : 4);
               if (b.pierceLeft > 0) {
                 b.pierceLeft--;
               } else {
@@ -1294,20 +1402,18 @@
             }
           }
 
-          // Enemy Defeated
           if (e.hp <= 0) {
             score += e.type === "boss" ? 500 : 25;
+            if (player.leechHp > 0) {
+              player.hp = Math.min(player.maxHp, player.hp + player.leechHp);
+            }
             spawnParticles(e.x, e.y, e.color, e.type === "boss" ? 32 : 14);
             playSound("hit");
 
-            // Drop XP
             pickups.push({ x: e.x, y: e.y, kind: "xp", val: e.xpVal });
-
-            // Drop Coins
             const coinDrop = Math.max(1, Math.round(e.coinVal * bountyMult));
             pickups.push({ x: e.x + 8, y: e.y - 6, kind: "coin", val: coinDrop });
 
-            // Rare Star Shard Drop
             if (Math.random() < e.shardChance) {
               pickups.push({ x: e.x - 8, y: e.y + 8, kind: "shard", val: 1 });
             }
@@ -1317,7 +1423,6 @@
             continue;
           }
 
-          // Enemy collides with Player
           if (Math.hypot(player.x - e.x, player.y - e.y) <= e.r + 14) {
             if (player.invuln <= 0) {
               player.hp -= e.type === "boss" ? 30 : 16;
@@ -1332,14 +1437,13 @@
           }
         }
 
-        // Update Pickups (XP, Coins, Rare Star Shards)
         for (let i = pickups.length - 1; i >= 0; i--) {
           const p = pickups[i];
           const dist = Math.hypot(player.x - p.x, player.y - p.y);
           if (dist < player.magnetRange) {
             const pullAng = Math.atan2(player.y - p.y, player.x - p.x);
-            p.x += Math.cos(pullAng) * 340 * dt;
-            p.y += Math.sin(pullAng) * 340 * dt;
+            p.x += Math.cos(pullAng) * 360 * dt;
+            p.y += Math.sin(pullAng) * 360 * dt;
           }
           if (dist < 22) {
             if (p.kind === "xp") {
@@ -1370,7 +1474,6 @@
         }
       }
 
-      // Draw Pickups
       for (const p of pickups) {
         ctx.beginPath();
         if (p.kind === "xp") {
@@ -1389,19 +1492,17 @@
         ctx.shadowBlur = 0;
       }
 
-      // Draw Bullets
       const ship = getActiveShip();
       for (const b of bullets) {
         ctx.beginPath();
-        ctx.arc(b.x, b.y, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = ship.color;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = ship.color;
+        ctx.arc(b.x, b.y, b.isCrit ? 6 : 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = b.isCrit ? "#fde047" : ship.color;
+        ctx.shadowBlur = b.isCrit ? 14 : 10;
+        ctx.shadowColor = b.isCrit ? "#fde047" : ship.color;
         ctx.fill();
         ctx.shadowBlur = 0;
       }
 
-      // Draw Enemies
       for (const e of enemies) {
         ctx.save();
         ctx.translate(e.x, e.y);
@@ -1427,7 +1528,6 @@
         ctx.restore();
       }
 
-      // Draw Player Starfighter & Orbiting Drones
       if (gameState === "PLAYING" || gameState === "LEVELUP") {
         for (let d = 0; d < player.drones; d++) {
           const da = now * 0.004 + (d * Math.PI * 2) / player.drones;
@@ -1462,7 +1562,6 @@
         ctx.restore();
       }
 
-      // Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
