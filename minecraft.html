@@ -156,6 +156,28 @@
       height: 18px;
     }
 
+    .mine-bar-wrap {
+      position: absolute;
+      top: calc(50% + 18px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 7px;
+      background: rgba(9, 13, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 999px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 16;
+      display: none;
+    }
+
+    .mine-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4ade80, #facc15);
+    }
+
     .info-pill {
       position: absolute;
       top: 14px;
@@ -167,6 +189,22 @@
       font-size: 0.74rem;
       font-weight: 700;
       color: #e2e8f0;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+
+    .tool-pill {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(9, 13, 24, 0.84);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 0.45rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #86efac;
       pointer-events: none;
       z-index: 15;
       display: none;
@@ -220,6 +258,10 @@
       border-color: #4ade80;
       background: rgba(34, 197, 94, 0.22);
       transform: translateY(-2px);
+    }
+
+    .slot.empty {
+      opacity: 0.55;
     }
 
     .slot-num {
@@ -445,18 +487,22 @@
     <div id="viewport">
       <canvas id="game-canvas"></canvas>
       <div class="crosshair" id="crosshair"></div>
+      <div class="mine-bar-wrap" id="mine-bar-wrap">
+        <div class="mine-bar-fill" id="mine-bar-fill"></div>
+      </div>
       <div class="info-pill" id="info-pill">XYZ: 0, 14, 0 • Endless • 60 FPS</div>
+      <div class="tool-pill" id="tool-pill">✊ Bare Hands • 🪓 No Axe</div>
       <div class="survival-bars" id="survival-bars">
         <span style="color:#f87171;" id="hp-display">❤️❤️❤️❤️❤️ 20/20</span>
         <span style="color:#fbbf24;" id="hunger-display">🍗🍗🍗🍗🍗 20/20</span>
       </div>
       <div class="hotbar" id="hotbar"></div>
-      <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse / Arrows • Mine: Left Click / F • Place/Eat: Right Click / E • Craft: C</div>
+      <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse / Arrows • Hold Mine: Left Click / F • Place/Eat: Right Click / E • Craft Tools: C</div>
     </div>
 
     <div class="screen-overlay active" id="lobby-screen">
       <div class="game-title">VOXEL CRAFT 🧱</div>
-      <p class="subtitle">Explore an <strong>endless textured 3D world</strong> in Survival Mode! Gather wood, stone, gold & diamonds, craft planks, bricks & Golden Apples, and earn shared <strong>🪙 Coins</strong>.</p>
+      <p class="subtitle">Start with an <strong>empty inventory</strong> in an endless textured 3D world! Punch trees, craft <strong>Pickaxes & Axes</strong> to mine faster, and earn shared <strong>🪙 Coins</strong>.</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Blocks Mined</span>
@@ -471,8 +517,8 @@
           <strong id="lobby-shard-display" style="color:#7dd3fc;">0 💠</strong>
         </div>
       </div>
-      <button class="big-play-btn" id="play-btn">▶ Enter Endless World</button>
-      <button class="secondary-link" id="lobby-craft-btn">🔨 Open Survival Crafting</button>
+      <button class="big-play-btn" id="play-btn">▶ Start Survival</button>
+      <button class="secondary-link" id="lobby-craft-btn">🔨 Open Crafting Table</button>
     </div>
 
     <div class="screen-overlay" id="death-screen">
@@ -483,7 +529,7 @@
 
     <div class="screen-overlay scroll-screen" id="craft-screen">
       <div class="panel-header">
-        <h2>🔨 Survival Crafting Table</h2>
+        <h2>🔨 Survival Crafting & Tools</h2>
         <button class="hud-btn" id="close-craft-btn">✕ Resume</button>
       </div>
       <div class="shop-grid" id="craft-grid"></div>
@@ -498,7 +544,10 @@
     const deathScreen = document.getElementById("death-screen");
     const craftScreen = document.getElementById("craft-screen");
     const crosshair = document.getElementById("crosshair");
+    const mineBarWrap = document.getElementById("mine-bar-wrap");
+    const mineBarFill = document.getElementById("mine-bar-fill");
     const infoPill = document.getElementById("info-pill");
+    const toolPill = document.getElementById("tool-pill");
     const survivalBars = document.getElementById("survival-bars");
     const hotbarEl = document.getElementById("hotbar");
     const controlsHint = document.getElementById("controls-hint");
@@ -529,15 +578,13 @@
       const now = audioCtx.currentTime;
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.07);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + 0.06);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
       osc.start(now);
-      osc.stop(now + 0.07);
+      osc.stop(now + 0.06);
     }
 
-    // Procedural 16x16 Pixel Textures (split R, G, B channels for zero bit-unpacking overhead in loop)
-    const TEX_SIZE = 16;
     const blockTextures = {};
 
     function hash2(x, y) {
@@ -642,55 +689,130 @@
     }
     buildBlockTextures();
 
+    // Block Registry with Hardness (seconds to break by hand) and Preferred Tool Category
     const BLOCKS = {
-      0: { name: "Air" },
-      1: { name: "Grass", swatch: "#4ade80", reward: 0, placeable: true },
-      2: { name: "Dirt", swatch: "#78350f", reward: 0, placeable: true },
-      3: { name: "Stone", swatch: "#64748b", reward: 1, placeable: true },
-      4: { name: "Oak Log", swatch: "#713f12", reward: 1, placeable: true },
-      5: { name: "Leaves", swatch: "#16a34a", reward: 0, placeable: true },
-      6: { name: "Sand", swatch: "#fde047", reward: 0, placeable: true },
-      7: { name: "Planks", swatch: "#d97706", reward: 0, placeable: true },
-      8: { name: "Gold Ore", swatch: "#facc15", reward: 15, placeable: true },
-      9: { name: "Diamond", swatch: "#38bdf8", reward: 40, shard: 1, placeable: true },
-      10: { name: "Glowstone", swatch: "#fef08a", reward: 5, placeable: true },
-      11: { name: "Bricks", swatch: "#dc2626", reward: 2, placeable: true },
-      12: { name: "Gold Apple", swatch: "#fbbf24", reward: 0, placeable: false, food: true }
+      0: { name: "Air", hardness: 0 },
+      1: { name: "Grass", swatch: "#4ade80", reward: 0, placeable: true, hardness: 0.55, tool: "shovel" },
+      2: { name: "Dirt", swatch: "#78350f", reward: 0, placeable: true, hardness: 0.5, tool: "shovel" },
+      3: { name: "Stone", swatch: "#64748b", reward: 1, placeable: true, hardness: 2.6, tool: "pickaxe", minPick: 1 },
+      4: { name: "Oak Log", swatch: "#713f12", reward: 1, placeable: true, hardness: 1.15, tool: "axe" },
+      5: { name: "Leaves", swatch: "#16a34a", reward: 0, placeable: true, hardness: 0.25, tool: "axe" },
+      6: { name: "Sand", swatch: "#fde047", reward: 0, placeable: true, hardness: 0.45, tool: "shovel" },
+      7: { name: "Planks", swatch: "#d97706", reward: 0, placeable: true, hardness: 0.95, tool: "axe" },
+      8: { name: "Gold Ore", swatch: "#facc15", reward: 15, placeable: true, hardness: 3.4, tool: "pickaxe", minPick: 1 },
+      9: { name: "Diamond", swatch: "#38bdf8", reward: 40, shard: 1, placeable: true, hardness: 4.5, tool: "pickaxe", minPick: 2 },
+      10: { name: "Glowstone", swatch: "#fef08a", reward: 5, placeable: true, hardness: 0.65, tool: "pickaxe" },
+      11: { name: "Bricks", swatch: "#dc2626", reward: 2, placeable: true, hardness: 2.4, tool: "pickaxe", minPick: 1 },
+      12: { name: "Gold Apple", swatch: "#fbbf24", reward: 0, placeable: false, food: true, hardness: 0 }
     };
 
-    const hotbarOrder = [7, 3, 1, 4, 11, 10, 6, 12, 9];
+    // Empty Survival Inventory at Spawn!
+    const hotbarOrder = [4, 7, 1, 2, 3, 6, 11, 10, 12];
     let inventory = {
-      1: 12,
-      2: 8,
-      3: 16,
-      4: 6,
-      5: 4,
-      6: 8,
-      7: 16,
+      1: 0,
+      2: 0,
+      3: 0,
+      4: 0,
+      5: 0,
+      6: 0,
+      7: 0,
       8: 0,
       9: 0,
-      10: 4,
-      11: 8,
-      12: 2
+      10: 0,
+      11: 0,
+      12: 0
     };
     let selectedSlot = 0;
     let creativeMode = false;
 
+    // Craftable Tools (0 = None, 1 = Wood, 2 = Stone, 3 = Diamond)
+    let pickaxeTier = 0;
+    let hasAxe = false;
+
+    const PICKAXE_NAMES = ["No Pickaxe", "Wooden Pickaxe", "Stone Pickaxe", "Diamond Pickaxe"];
+    const PICKAXE_MULT = [1.0, 2.3, 4.0, 6.8];
+
+    function updateToolHUD() {
+      const pickTxt = pickaxeTier === 0 ? "✊ No Pickaxe" : `⛏️ ${PICKAXE_NAMES[pickaxeTier]}`;
+      const axeTxt = hasAxe ? "🪓 Wood Axe" : "No Axe";
+      toolPill.textContent = `${pickTxt} • ${axeTxt}`;
+    }
+
     const craftingRecipes = [
-      { name: "🪵 Oak Planks (×4)", desc: "Craft 4 sturdy wooden planks from 1 Oak Log.", cost: { 4: 1 }, outId: 7, outQty: 4 },
-      { name: "🧱 Red Bricks (×4)", desc: "Smelt & press 2 Stone blocks into 4 Bricks.", cost: { 3: 2 }, outId: 11, outQty: 4 },
-      { name: "💡 Glowstone Lamp (×2)", desc: "Combine 2 Stone + 1 Planks into glowing lamps.", cost: { 3: 2, 7: 1 }, outId: 10, outQty: 2 },
-      { name: "🍎 Golden Apple (×1)", desc: "Craft from 1 Gold Ore + 2 Leaves. Restores +8 HP & +10 Hunger!", cost: { 8: 1, 5: 2 }, outId: 12, outQty: 1 },
-      { name: "💎 Diamond Block (×1)", desc: "Spend 40 🪙 Coins to synthesize 1 pure Diamond block.", coinCost: 40, outId: 9, outQty: 1 }
+      {
+        id: "planks",
+        name: "🪵 Oak Planks (×4)",
+        desc: "Craft 4 wooden planks from 1 Oak Log.",
+        cost: { 4: 1 },
+        outId: 7,
+        outQty: 4
+      },
+      {
+        id: "wood_pick",
+        name: "⛏️ Wooden Pickaxe",
+        desc: "Cost: 3 Planks. Mines Stone & Gold Ore 2.3× faster and lets them drop!",
+        cost: { 7: 3 },
+        toolUpgrade: "pick1",
+        owned: () => pickaxeTier >= 1
+      },
+      {
+        id: "wood_axe",
+        name: "🪓 Wooden Axe",
+        desc: "Cost: 3 Planks. Chops Oak Logs & Planks 3.0× faster!",
+        cost: { 7: 3 },
+        toolUpgrade: "axe1",
+        owned: () => hasAxe
+      },
+      {
+        id: "stone_pick",
+        name: "⛏️ Stone Pickaxe",
+        desc: "Cost: 3 Stone + 2 Planks. Mines Stone 4× faster & unlocks Diamond mining!",
+        cost: { 3: 3, 7: 2 },
+        toolUpgrade: "pick2",
+        owned: () => pickaxeTier >= 2
+      },
+      {
+        id: "dia_pick",
+        name: "💎 Diamond Pickaxe",
+        desc: "Cost: 2 Diamond + 2 Planks. Ultimate mining speed (6.8× faster)!",
+        cost: { 9: 2, 7: 2 },
+        toolUpgrade: "pick3",
+        owned: () => pickaxeTier >= 3
+      },
+      {
+        id: "bricks",
+        name: "🧱 Red Bricks (×4)",
+        desc: "Cost: 2 Stone. Craft 4 sturdy red brick blocks.",
+        cost: { 3: 2 },
+        outId: 11,
+        outQty: 4
+      },
+      {
+        id: "glowstone",
+        name: "💡 Glowstone Lamp (×2)",
+        desc: "Cost: 2 Stone + 1 Planks. Craft 2 glowing blocks.",
+        cost: { 3: 2, 7: 1 },
+        outId: 10,
+        outQty: 2
+      },
+      {
+        id: "apple",
+        name: "🍎 Golden Apple (×1)",
+        desc: "Cost: 1 Gold Ore + 2 Leaves. Restores +8 HP & +10 Hunger!",
+        cost: { 8: 1, 5: 2 },
+        outId: 12,
+        outQty: 1
+      }
     ];
 
     function renderHotbar() {
       hotbarEl.innerHTML = "";
       hotbarOrder.forEach((blockId, idx) => {
         const b = BLOCKS[blockId];
-        const count = creativeMode ? "∞" : (inventory[blockId] || 0);
+        const qty = inventory[blockId] || 0;
+        const count = creativeMode ? "∞" : qty;
         const slot = document.createElement("div");
-        slot.className = idx === selectedSlot ? "slot active" : "slot";
+        slot.className = `${idx === selectedSlot ? "slot active" : "slot"}${!creativeMode && qty === 0 ? " empty" : ""}`;
         slot.innerHTML = `
           <span class="slot-num">${idx + 1}</span>
           <div class="slot-swatch" style="background:${b.swatch};"></div>
@@ -709,13 +831,17 @@
       const grid = document.getElementById("craft-grid");
       grid.innerHTML = "";
       craftingRecipes.forEach((rec) => {
-        let canCraft = true;
-        if (rec.coinCost && coins < rec.coinCost) canCraft = false;
+        const isOwned = rec.owned && rec.owned();
+        let canCraft = !isOwned;
         if (rec.cost) {
           for (const [id, amt] of Object.entries(rec.cost)) {
             if ((inventory[id] || 0) < amt) canCraft = false;
           }
         }
+
+        const statusLine = rec.toolUpgrade
+          ? (isOwned ? "✓ Crafted & Equipped" : "Tool Upgrade")
+          : `In Bag: ${inventory[rec.outId] || 0}`;
 
         const card = document.createElement("div");
         card.className = "item-card";
@@ -723,23 +849,28 @@
           <div>
             <h3>${rec.name}</h3>
             <p>${rec.desc}</p>
-            <div style="font-size:0.72rem; font-weight:800; color:#4ade80; margin-top:0.35rem;">In Bag: ${inventory[rec.outId] || 0}</div>
+            <div style="font-size:0.72rem; font-weight:800; color:#4ade80; margin-top:0.35rem;">${statusLine}</div>
           </div>
         `;
         const btn = document.createElement("button");
         btn.className = "buy-btn";
-        btn.textContent = "🔨 Craft Item";
+        btn.textContent = isOwned ? "✓ Unlocked" : "🔨 Craft";
         btn.disabled = !canCraft;
         btn.addEventListener("click", () => {
           if (!canCraft) return;
-          if (rec.coinCost) coins -= rec.coinCost;
           if (rec.cost) {
             for (const [id, amt] of Object.entries(rec.cost)) {
               inventory[id] -= amt;
             }
           }
-          inventory[rec.outId] = (inventory[rec.outId] || 0) + rec.outQty;
+          if (rec.toolUpgrade === "pick1") pickaxeTier = Math.max(pickaxeTier, 1);
+          else if (rec.toolUpgrade === "pick2") pickaxeTier = Math.max(pickaxeTier, 2);
+          else if (rec.toolUpgrade === "pick3") pickaxeTier = Math.max(pickaxeTier, 3);
+          else if (rec.toolUpgrade === "axe1") hasAxe = true;
+          else inventory[rec.outId] = (inventory[rec.outId] || 0) + rec.outQty;
+
           playPop(440);
+          updateToolHUD();
           saveData();
           renderHotbar();
           renderCrafting();
@@ -791,7 +922,7 @@
 
       const cellX = Math.floor(x / 8);
       const cellZ = Math.floor(z / 8);
-      if (hash2(cellX + worldSeed, cellZ - worldSeed) < 0.32) {
+      if (hash2(cellX + worldSeed, cellZ - worldSeed) < 0.34) {
         const tx = cellX * 8 + 4;
         const tz = cellZ * 8 + 4;
         const th = getGroundHeight(tx, tz);
@@ -839,20 +970,18 @@
       highestY: 14
     };
 
-    // Finds the exact solid ground height at spawn so you NEVER fall from the sky!
     function resetPlayerToSpawn() {
       let spawnX = 0;
       let spawnZ = 0;
       let topSolidY = getGroundHeight(spawnX, spawnZ);
 
-      // Scan upward in case a tree is at (0,0), and stand right on top of the highest solid block
       for (let y = topSolidY + 1; y < MAX_Y; y++) {
         if (getBlock(spawnX, y, spawnZ) !== 0) {
           topSolidY = y;
         }
       }
 
-      const eyeY = topSolidY + 2.62; // Feet at topSolidY + 1.12 (safely resting right above block top!)
+      const eyeY = topSolidY + 2.62;
       player.x = spawnX + 0.5;
       player.y = eyeY;
       player.z = spawnZ + 0.5;
@@ -873,7 +1002,6 @@
       document.getElementById("hunger-display").textContent = `${foodIcons} ${Math.ceil(player.hunger)}/20`;
     }
 
-    // High-Speed 220x136 Pixel Buffer for Silky 60 FPS Raycasted 3D Voxels
     const RW = 220;
     const RH = 136;
     const offCanvas = document.createElement("canvas");
@@ -895,12 +1023,19 @@
     const keys = {};
     let lastSpaceTap = 0;
 
+    // Hold-to-mine state
+    let mouseMining = false;
+    let mineProgress = 0;
+    let miningKey = "";
+    let mineSoundTimer = 0;
+
     function toggleMode() {
       creativeMode = !creativeMode;
       player.flying = creativeMode;
       player.vy = 0;
       document.getElementById("mode-btn").textContent = creativeMode ? "🪽 Mode: Creative" : "⚔️ Mode: Survival";
       survivalBars.style.display = creativeMode ? "none" : "flex";
+      toolPill.style.display = creativeMode ? "none" : "block";
       renderHotbar();
     }
 
@@ -912,6 +1047,7 @@
       crosshair.style.display = "block";
       infoPill.style.display = "block";
       survivalBars.style.display = creativeMode ? "none" : "flex";
+      toolPill.style.display = creativeMode ? "none" : "block";
       hotbarEl.style.display = "flex";
       controlsHint.style.display = "block";
       if (canvas.requestPointerLock) {
@@ -933,9 +1069,13 @@
 
     document.getElementById("pause-btn").addEventListener("click", () => {
       isPlaying = false;
+      mouseMining = false;
+      mineProgress = 0;
+      mineBarWrap.style.display = "none";
       if (document.pointerLockElement) document.exitPointerLock();
       crosshair.style.display = "none";
       infoPill.style.display = "none";
+      toolPill.style.display = "none";
       survivalBars.style.display = "none";
       hotbarEl.style.display = "none";
       controlsHint.style.display = "none";
@@ -953,6 +1093,9 @@
 
     function openCrafting() {
       isPlaying = false;
+      mouseMining = false;
+      mineProgress = 0;
+      mineBarWrap.style.display = "none";
       if (document.pointerLockElement) document.exitPointerLock();
       renderCrafting();
       lobbyScreen.classList.remove("active");
@@ -981,10 +1124,8 @@
           selectedSlot = idx;
           renderHotbar();
         }
-      } else if (e.code === "KeyF" && isPlaying) {
-        interactBlock(false);
       } else if (e.code === "KeyE" && isPlaying) {
-        interactBlock(true);
+        placeOrEat();
       } else if (e.code === "KeyC") {
         if (craftScreen.classList.contains("active")) startGame();
         else openCrafting();
@@ -1019,10 +1160,21 @@
       if (!isPlaying) return;
       dragging = true;
       lastMouse = { x: e.clientX, y: e.clientY };
-      if (e.button === 0) interactBlock(false);
-      else if (e.button === 2) interactBlock(true);
+      if (e.button === 0) {
+        mouseMining = true;
+        if (creativeMode) finishBreakBlock();
+      } else if (e.button === 2) {
+        placeOrEat();
+      }
     });
-    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("mouseup", (e) => {
+      dragging = false;
+      if (e.button === 0) {
+        mouseMining = false;
+        mineProgress = 0;
+        mineBarWrap.style.display = "none";
+      }
+    });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     function castRay(ox, oy, oz, dx, dy, dz, maxDist) {
@@ -1125,11 +1277,43 @@
 
     let targetedBlock = null;
 
-    function interactBlock(isPlace) {
+    function getMineSpeedMultiplier(blockInfo) {
+      if (creativeMode) return 999;
+      if (blockInfo.tool === "pickaxe") return PICKAXE_MULT[pickaxeTier];
+      if (blockInfo.tool === "axe" && hasAxe) return 3.0;
+      return 1.0;
+    }
+
+    function finishBreakBlock() {
+      if (!targetedBlock) return;
+      const { x, y, z, block } = targetedBlock;
+      const info = BLOCKS[block];
+      if (!info || block === 0) return;
+
+      setBlock(x, y, z, 0);
+      playPop(220);
+      blocksMined++;
+
+      // Check if player had the right tool tier to harvest the item drop
+      const canHarvest = creativeMode || !info.minPick || pickaxeTier >= info.minPick;
+      if (canHarvest) {
+        inventory[block] = (inventory[block] || 0) + 1;
+        if (info.reward > 0) coins += info.reward;
+        if (info.shard) starShards += info.shard;
+      }
+
+      if (!creativeMode) player.hunger = Math.max(0, player.hunger - 0.12);
+      mineProgress = 0;
+      mineBarWrap.style.display = "none";
+      saveData();
+      renderHotbar();
+    }
+
+    function placeOrEat() {
       const heldId = hotbarOrder[selectedSlot];
       const heldInfo = BLOCKS[heldId];
 
-      if (isPlace && heldInfo && heldInfo.food) {
+      if (heldInfo && heldInfo.food) {
         if ((creativeMode || (inventory[heldId] || 0) > 0) && (player.hp < 20 || player.hunger < 20)) {
           if (!creativeMode) inventory[heldId]--;
           player.hp = Math.min(20, player.hp + 8);
@@ -1142,33 +1326,19 @@
       }
 
       if (!targetedBlock) return;
-      if (!isPlace) {
-        const { x, y, z, block } = targetedBlock;
-        const info = BLOCKS[block];
-        setBlock(x, y, z, 0);
-        playPop(240);
-        blocksMined++;
-        inventory[block] = (inventory[block] || 0) + 1;
-        if (info.reward > 0) coins += info.reward;
-        if (info.shard) starShards += info.shard;
-        if (!creativeMode) player.hunger = Math.max(0, player.hunger - 0.12);
-        saveData();
-        renderHotbar();
-      } else {
-        if (!heldInfo || !heldInfo.placeable) return;
-        if (!creativeMode && (inventory[heldId] || 0) <= 0) return;
+      if (!heldInfo || !heldInfo.placeable) return;
+      if (!creativeMode && (inventory[heldId] || 0) <= 0) return;
 
-        const { px, py, pz } = targetedBlock;
-        const dx = Math.abs(px + 0.5 - player.x);
-        const dz = Math.abs(pz + 0.5 - player.z);
-        const dyFeet = py - (player.y - 1.5);
-        if (dx < 0.72 && dz < 0.72 && dyFeet > -0.7 && dyFeet < 1.5) return;
+      const { px, py, pz } = targetedBlock;
+      const dx = Math.abs(px + 0.5 - player.x);
+      const dz = Math.abs(pz + 0.5 - player.z);
+      const dyFeet = py - (player.y - 1.5);
+      if (dx < 0.72 && dz < 0.72 && dyFeet > -0.7 && dyFeet < 1.5) return;
 
-        setBlock(px, py, pz, heldId);
-        if (!creativeMode) inventory[heldId]--;
-        playPop(380);
-        renderHotbar();
-      }
+      setBlock(px, py, pz, heldId);
+      if (!creativeMode) inventory[heldId]--;
+      playPop(380);
+      renderHotbar();
     }
 
     function collidesAt(nx, ny, nz) {
@@ -1190,7 +1360,6 @@
       return false;
     }
 
-    // Pre-allocated NDC coordinate lookup tables for fast ray generation
     const ndcXArr = new Float32Array(RW);
     const ndcYArr = new Float32Array(RH);
     const fov = 0.78;
@@ -1210,6 +1379,7 @@
       const tX = targetedBlock ? targetedBlock.x : -999999;
       const tY = targetedBlock ? targetedBlock.y : -999999;
       const tZ = targetedBlock ? targetedBlock.z : -999999;
+      const crackStage = (mineProgress * 8) | 0; // 0..7 progressive crack stages on target block
 
       for (let py = 0; py < RH; py++) {
         const ndcY = ndcYArr[py];
@@ -1246,7 +1416,15 @@
 
             if (hit.x === tX && hit.y === tY && hit.z === tZ) {
               if (tx === 0 || tx === 15 || ty === 0 || ty === 15) shade *= 0.35;
-              else shade = Math.min(1.35, shade * 1.18);
+              else shade = Math.min(1.35, shade * 1.16);
+
+              // Draw progressive crack lines across block pixels while mining!
+              if (crackStage > 0) {
+                const distCenter = Math.abs(tx - 7.5) + Math.abs(ty - 7.5);
+                if (distCenter <= crackStage * 1.8 && ((tx + ty) % 3 === 0 || (tx - ty + 16) % 4 === 0)) {
+                  shade *= 0.18;
+                }
+              }
             }
 
             const invFog = 1 - fog;
@@ -1264,6 +1442,7 @@
     }
 
     resetPlayerToSpawn();
+    updateToolHUD();
     renderHotbar();
     saveData();
 
@@ -1361,6 +1540,7 @@
 
           if (player.hp <= 0 || player.y < -8) {
             isPlaying = false;
+            mouseMining = false;
             if (document.pointerLockElement) document.exitPointerLock();
             deathScreen.classList.add("active");
           }
@@ -1368,6 +1548,38 @@
       }
 
       render3DWorld();
+
+      // Hold-to-Mine Progress Update
+      const activelyMining = isPlaying && (mouseMining || keys["KeyF"]);
+      if (activelyMining && targetedBlock) {
+        const key = `${targetedBlock.x},${targetedBlock.y},${targetedBlock.z}`;
+        if (key !== miningKey) {
+          miningKey = key;
+          mineProgress = 0;
+        }
+
+        const blockInfo = BLOCKS[targetedBlock.block];
+        const hardness = Math.max(0.15, blockInfo.hardness || 1.0);
+        const speedMult = getMineSpeedMultiplier(blockInfo);
+        mineProgress += (dt * speedMult) / hardness;
+
+        mineSoundTimer += dt;
+        if (mineSoundTimer >= 0.22) {
+          mineSoundTimer = 0;
+          playPop(165);
+        }
+
+        mineBarWrap.style.display = "block";
+        mineBarFill.style.width = `${Math.min(100, mineProgress * 100)}%`;
+
+        if (mineProgress >= 1.0) {
+          finishBreakBlock();
+        }
+      } else {
+        mineProgress = 0;
+        miningKey = "";
+        mineBarWrap.style.display = "none";
+      }
 
       fpsCounter++;
       fpsTimer += dt;
