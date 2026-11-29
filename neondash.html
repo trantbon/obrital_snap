@@ -34,8 +34,8 @@
       max-width: 980px;
       height: 90vh;
       max-height: 740px;
-      background: rgba(9, 13, 26, 0.9);
-      border: 1px solid rgba(168, 85, 247, 0.3);
+      background: #050814;
+      border: 1px solid rgba(168, 85, 247, 0.35);
       border-radius: 26px;
       box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
       overflow: hidden;
@@ -50,7 +50,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 0.75rem 1.2rem;
-      background: rgba(2, 6, 23, 0.85);
+      background: rgba(2, 6, 23, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(148, 163, 184, 0.15);
       gap: 0.5rem;
@@ -131,7 +131,7 @@
     }
 
     .fever-box {
-      width: 190px;
+      width: 205px;
     }
 
     .fever-label {
@@ -163,7 +163,7 @@
     .dist-num {
       font-size: 2.3rem;
       font-weight: 900;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
     }
 
     .status-sub {
@@ -211,7 +211,7 @@
     .subtitle {
       color: #94a3b8;
       font-size: 0.9rem;
-      max-width: 470px;
+      max-width: 490px;
       line-height: 1.5;
       margin-bottom: 1.35rem;
     }
@@ -385,11 +385,12 @@
       </div>
       <div class="dist-center">
         <div class="dist-num" id="score-display">0m</div>
-        <div class="status-sub" id="status-banner">Tap / Space to Double-Jump • Down to Slam!</div>
+        <div class="status-sub" id="status-banner">Multi-Jump • Land on Platforms & Boost Pads!</div>
       </div>
-      <div style="width:190px; text-align:right;">
+      <div style="width:205px; text-align:right;">
         <div style="font-size:0.76rem; font-weight:800; color:#fde047;" id="run-coins-display">+0 🪙</div>
         <div style="font-size:0.76rem; font-weight:800; color:#7dd3fc; margin-top:0.2rem;" id="run-shards-display">+0 💠</div>
+        <div style="font-size:0.72rem; font-weight:800; color:#4ade80; margin-top:0.2rem;" id="jumps-left-display">🦘 Jumps: 3 / 3</div>
       </div>
     </div>
 
@@ -398,7 +399,7 @@
     <!-- LOBBY SCREEN -->
     <div class="screen-overlay active" id="lobby-screen">
       <div class="game-title">NEON DASH ⚡</div>
-      <p class="subtitle">Sprint across the cyber skyline, double-jump over laser spikes, trigger <strong>Fever Overdrive</strong>, and collect shared <strong>🪙 Coins</strong> & <strong>💠 Star Shards</strong>!</p>
+      <p class="subtitle">Sprint across the textured cyber skyline! Multi-jump across hover platforms, bounce off <strong>Green Boost Pads</strong>, dodge spinning sawblades, and trigger <strong>Fever Overdrive</strong>!</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Best Distance</span>
@@ -420,7 +421,7 @@
     <!-- GAME OVER SCREEN -->
     <div class="screen-overlay" id="gameover-screen">
       <div class="game-title" style="font-size:2.1rem;">SYSTEM CRASH 💥</div>
-      <p class="subtitle">You hit a laser barrier on the cyber grid!</p>
+      <p class="subtitle">You hit a laser hazard on the cyber grid!</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Distance</span>
@@ -446,7 +447,7 @@
         <button class="hud-btn" id="close-garage-btn">✕ Back</button>
       </div>
 
-      <div class="section-label">🔧 Runner Tech Upgrades (Up to Level 10!)</div>
+      <div class="section-label">🔧 Runner Tech Upgrades</div>
       <div class="shop-grid" id="upgrades-grid"></div>
 
       <div class="section-label">🏃 Cyber Runner Skins</div>
@@ -463,19 +464,20 @@
     const garageScreen = document.getElementById("garage-screen");
     const runHud = document.getElementById("run-hud");
 
-    // Shared Wallet across all games!
+    // Shared Wallet across all games
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
 
     let bestDist = parseInt(localStorage.getItem("nd_best_dist") || "0", 10);
     let ndUpgrades = JSON.parse(
-      localStorage.getItem("nd_upgrades") || '{"magnet":0,"fever":0,"coinmult":0,"shield":0}'
+      localStorage.getItem("nd_upgrades") || '{"magnet":0,"fever":0,"coinmult":0,"shield":0,"jumps":0}'
     );
     let unlockedRunners = JSON.parse(localStorage.getItem("nd_runners") || '["cyber_cyan"]');
     let equippedRunner = localStorage.getItem("nd_equipped") || "cyber_cyan";
     let audioEnabled = true;
 
     const upgradesCatalog = [
+      { id: "jumps", name: "🚀 Thruster Boots", desc: "+1 extra mid-air jump per level (up to 8+ jumps!).", baseCost: 90, maxLvl: 5 },
       { id: "coinmult", name: "💰 Crypto Multiplier", desc: "+25% Coin value on every orb per level.", baseCost: 75, maxLvl: 10 },
       { id: "magnet", name: "🧲 Pulse Magnet", desc: "+28px Orb & Shard pull radius per level.", baseCost: 65, maxLvl: 10 },
       { id: "fever", name: "🔥 Overdrive Battery", desc: "+0.8s longer Fever Overdrive duration per level.", baseCost: 85, maxLvl: 10 },
@@ -483,10 +485,10 @@
     ];
 
     const runnersCatalog = [
-      { id: "cyber_cyan", name: "⚡ Neon Striker", desc: "Standard cyber runner.", currency: "coins", price: 0, color: "#38bdf8", mult: 1 },
-      { id: "crimson_blade", name: "🔥 Crimson Blade", desc: "1.5x Bonus Coins on every run!", currency: "coins", price: 300, color: "#f43f5e", mult: 1.5 },
-      { id: "solar_gold", name: "👑 24K Phantom", desc: "2.5x Bonus Coins + triple-jump capability!", currency: "coins", price: 1000, color: "#facc15", mult: 2.5 },
-      { id: "astral_god", name: "🌌 Astral Overlord", desc: "5x Bonus Coins + starts every run in Fever Overdrive!", currency: "shards", price: 8, color: "#e879f9", mult: 5 }
+      { id: "cyber_cyan", name: "⚡ Neon Striker", desc: "3 mid-air jumps & sleek cyber armor.", currency: "coins", price: 0, color: "#38bdf8", accent: "#0284c7", mult: 1 },
+      { id: "crimson_blade", name: "🔥 Crimson Blade", desc: "1.5x Bonus Coins + glowing plasma visor.", currency: "coins", price: 300, color: "#f43f5e", accent: "#be123c", mult: 1.5 },
+      { id: "solar_gold", name: "👑 24K Phantom", desc: "2.5x Bonus Coins + +1 bonus mid-air jump!", currency: "coins", price: 1000, color: "#facc15", accent: "#ca8a04", mult: 2.5 },
+      { id: "astral_god", name: "🌌 Astral Overlord", desc: "5x Bonus Coins + starts every run in Fever Overdrive!", currency: "shards", price: 8, color: "#e879f9", accent: "#9333ea", mult: 5 }
     ];
 
     function getActiveRunner() {
@@ -526,6 +528,14 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
         osc.start(now);
         osc.stop(now + 0.1);
+      } else if (type === "boost") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.18);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
       } else if (type === "coin") {
         osc.type = "triangle";
         osc.frequency.setValueAtTime(740, now);
@@ -576,16 +586,51 @@
       x: 130,
       y: 0,
       vy: 0,
-      size: 32,
+      size: 36,
       jumpsUsed: 0,
-      maxJumps: 2,
+      maxJumps: 3,
       trail: []
     };
 
     let obstacles = [];
+    let platforms = [];
+    let boostPads = [];
     let orbs = [];
     let particles = [];
+    let skylineFar = [];
+    let skylineNear = [];
+    let stars = [];
     let spawnTimer = 0;
+
+    function initBackgroundLayers() {
+      stars = [];
+      for (let i = 0; i < 65; i++) {
+        stars.push({
+          x: Math.random() * viewW,
+          y: Math.random() * (groundY - 80),
+          r: 0.7 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      skylineFar = [];
+      let bx = 0;
+      while (bx < viewW + 240) {
+        const w = 55 + Math.random() * 65;
+        const h = 110 + Math.random() * 170;
+        skylineFar.push({ x: bx, w, h, windows: Math.floor(w / 14) });
+        bx += w + 12;
+      }
+
+      skylineNear = [];
+      bx = 0;
+      while (bx < viewW + 280) {
+        const w = 70 + Math.random() * 80;
+        const h = 75 + Math.random() * 125;
+        skylineNear.push({ x: bx, w, h, neonEdge: Math.random() < 0.5 ? "#38bdf8" : "#c084fc" });
+        bx += w + 24;
+      }
+    }
 
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
@@ -594,10 +639,11 @@
       canvas.width = viewW * dpr;
       canvas.height = viewH * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      groundY = viewH - 95;
+      groundY = viewH - 96;
       if (runner.y === 0 || runner.y > groundY - runner.size) {
         runner.y = groundY - runner.size;
       }
+      initBackgroundLayers();
     }
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
@@ -637,20 +683,25 @@
       hasShield = (ndUpgrades.shield || 0) > 0;
       nextShieldDist = shieldStep;
 
+      const totalJumps =
+        3 + (activeR.id === "solar_gold" ? 1 : 0) + (ndUpgrades.jumps || 0);
+
       runner = {
         x: 130,
-        y: groundY - 32,
+        y: groundY - 36,
         vy: 0,
-        size: 32,
+        size: 36,
         jumpsUsed: 0,
-        maxJumps: activeR.id === "solar_gold" ? 3 : 2,
+        maxJumps: totalJumps,
         trail: []
       };
 
       obstacles = [];
+      platforms = [];
+      boostPads = [];
       orbs = [];
       particles = [];
-      spawnTimer = 0.6;
+      spawnTimer = 0.55;
 
       updateHUD();
       showScreen("PLAYING");
@@ -659,17 +710,20 @@
     function doJump() {
       if (gameState !== "PLAYING") return;
       if (runner.jumpsUsed < runner.maxJumps) {
-        runner.vy = -660;
+        // Slightly lighter boost on later air jumps for crisp control
+        const jumpPower = runner.jumpsUsed === 0 ? -660 : -590;
+        runner.vy = jumpPower;
         runner.jumpsUsed++;
         playSound("jump");
-        spawnParticles(runner.x + 16, runner.y + 32, "#38bdf8", 8);
+        spawnParticles(runner.x + 18, runner.y + 36, "#38bdf8", 10);
+        updateHUD();
       }
     }
 
     function doSlam() {
       if (gameState !== "PLAYING") return;
       if (runner.y < groundY - runner.size) {
-        runner.vy = 980;
+        runner.vy = 1020;
       }
     }
 
@@ -698,30 +752,42 @@
 
     function spawnPattern() {
       const pattern = Math.random();
-      if (pattern < 0.45) {
-        // Ground Spike + Arc of Coins
-        obstacles.push({ x: viewW + 40, y: groundY - 36, w: 30, h: 36, kind: "spike" });
+      if (pattern < 0.28) {
+        // Pattern 1: Textured Hover Platform + Spikes Underneath + Coin Trail Above
+        const platW = 165;
+        const platY = groundY - 115;
+        platforms.push({ x: viewW + 40, y: platY, w: platW, h: 24 });
+        obstacles.push({ x: viewW + 85, y: groundY - 38, w: 68, h: 38, kind: "spike" });
         for (let i = 0; i < 4; i++) {
           orbs.push({
-            x: viewW + 10 + i * 34,
-            y: groundY - 95 - Math.sin((i / 3) * Math.PI) * 45,
-            kind: "coin"
+            x: viewW + 55 + i * 36,
+            y: platY - 34,
+            kind: i === 3 && Math.random() < 0.14 ? "shard" : "coin"
+          });
+        }
+      } else if (pattern < 0.54) {
+        // Pattern 2: Neon Spring Boost Pad + High Sky Arc of Orbs
+        boostPads.push({ x: viewW + 40, y: groundY - 16, w: 54, h: 16 });
+        obstacles.push({ x: viewW + 170, y: groundY - 42, w: 80, h: 42, kind: "spike" });
+        for (let i = 0; i < 5; i++) {
+          orbs.push({
+            x: viewW + 110 + i * 44,
+            y: groundY - 190 - Math.sin((i / 4) * Math.PI) * 70,
+            kind: i === 2 && Math.random() < 0.18 ? "shard" : "coin"
           });
         }
       } else if (pattern < 0.78) {
-        // Double Spike + High Rare Star Shard chance
-        obstacles.push({ x: viewW + 40, y: groundY - 38, w: 54, h: 38, kind: "spike" });
-        const isShard = Math.random() < 0.16;
-        orbs.push({
-          x: viewW + 65,
-          y: groundY - 145,
-          kind: isShard ? "shard" : "coin"
-        });
-      } else {
-        // High Floating Laser Drone (run under or jump high over!)
-        obstacles.push({ x: viewW + 40, y: groundY - 115, w: 38, h: 34, kind: "drone" });
+        // Pattern 3: Spinning Sawblade Hazard + Elevated Platform Step
+        obstacles.push({ x: viewW + 45, y: groundY - 46, w: 46, h: 46, kind: "saw" });
+        platforms.push({ x: viewW + 150, y: groundY - 145, w: 140, h: 24 });
         for (let i = 0; i < 3; i++) {
-          orbs.push({ x: viewW + 30 + i * 35, y: groundY - 26, kind: "coin" });
+          orbs.push({ x: viewW + 165 + i * 38, y: groundY - 180, kind: "coin" });
+        }
+      } else {
+        // Pattern 4: Armored Laser Drone + Low Sprint Coins
+        obstacles.push({ x: viewW + 40, y: groundY - 118, w: 46, h: 36, kind: "drone" });
+        for (let i = 0; i < 4; i++) {
+          orbs.push({ x: viewW + 25 + i * 36, y: groundY - 26, kind: "coin" });
         }
       }
     }
@@ -730,6 +796,8 @@
       document.getElementById("score-display").textContent = `${Math.floor(distance).toLocaleString()}m`;
       document.getElementById("run-coins-display").textContent = `+${runCoins.toLocaleString()} 🪙`;
       document.getElementById("run-shards-display").textContent = `+${runShards} 💠`;
+      const jumpsRemaining = Math.max(0, runner.maxJumps - runner.jumpsUsed);
+      document.getElementById("jumps-left-display").textContent = `🦘 Jumps: ${jumpsRemaining} / ${runner.maxJumps}`;
 
       if (feverTimer > 0) {
         document.getElementById("fever-text").textContent = `🔥 FEVER OVERDRIVE (${feverTimer.toFixed(1)}s)`;
@@ -770,7 +838,7 @@
       upgradesCatalog.forEach((u) => {
         const lvl = ndUpgrades[u.id] || 0;
         const isMax = lvl >= u.maxLvl;
-        const cost = Math.round(u.baseCost * Math.pow(1.42, lvl));
+        const cost = Math.round(u.baseCost * Math.pow(1.45, lvl));
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
@@ -783,7 +851,7 @@
         const btn = document.createElement("button");
         btn.className = "buy-btn";
         if (isMax) {
-          btn.textContent = "✓ MAX LEVEL (10)";
+          btn.textContent = `✓ MAX LEVEL (${u.maxLvl})`;
           btn.classList.add("equipped");
         } else {
           btn.textContent = `Upgrade (${cost.toLocaleString()} 🪙)`;
@@ -865,6 +933,300 @@
     document.getElementById("go-garage-btn").addEventListener("click", () => showScreen("GARAGE"));
     document.getElementById("close-garage-btn").addEventListener("click", () => showScreen("LOBBY"));
 
+    // Textured Drawing Helpers
+    function drawBackground(now, speedFactor) {
+      // Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, "#050714");
+      skyGrad.addColorStop(0.55, "#111633");
+      skyGrad.addColorStop(1, "#1e1b4b");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, groundY);
+
+      // Twinkling Stars
+      for (const st of stars) {
+        const alpha = 0.35 + 0.55 * Math.sin(now * 0.003 + st.phase);
+        ctx.fillStyle = `rgba(226, 232, 240, ${alpha})`;
+        ctx.fillRect(st.x, st.y, st.r * 1.4, st.r * 1.4);
+      }
+
+      // Synthwave Horizon Sun Glow
+      const sunGrad = ctx.createRadialGradient(viewW * 0.72, groundY - 45, 10, viewW * 0.72, groundY - 45, 145);
+      sunGrad.addColorStop(0, "rgba(236, 72, 153, 0.35)");
+      sunGrad.addColorStop(0.6, "rgba(139, 92, 246, 0.14)");
+      sunGrad.addColorStop(1, "rgba(139, 92, 246, 0)");
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(viewW * 0.72, groundY - 45, 145, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Far Parallax Skyscrapers
+      for (const b of skylineFar) {
+        if (gameState === "PLAYING") b.x -= speedFactor * 0.12;
+        if (b.x + b.w < 0) b.x = viewW + 20;
+
+        ctx.fillStyle = "#0b1124";
+        ctx.fillRect(b.x, groundY - b.h, b.w, b.h);
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(b.x, groundY - b.h, b.w, b.h);
+
+        // Lit Building Windows
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+        for (let wy = groundY - b.h + 12; wy < groundY - 14; wy += 18) {
+          for (let wx = b.x + 8; wx < b.x + b.w - 10; wx += 14) {
+            ctx.fillRect(wx, wy, 5, 7);
+          }
+        }
+      }
+
+      // Near Parallax Cyber Towers
+      for (const b of skylineNear) {
+        if (gameState === "PLAYING") b.x -= speedFactor * 0.28;
+        if (b.x + b.w < 0) b.x = viewW + 30;
+
+        ctx.fillStyle = "#111936";
+        ctx.fillRect(b.x, groundY - b.h, b.w, b.h);
+        ctx.fillStyle = b.neonEdge;
+        ctx.fillRect(b.x, groundY - b.h, 3, b.h);
+
+        // Horizontal Neon Stripes
+        ctx.fillStyle = "rgba(192, 132, 252, 0.25)";
+        ctx.fillRect(b.x + 10, groundY - b.h + 14, b.w - 20, 4);
+        ctx.fillRect(b.x + 10, groundY - b.h + 26, b.w - 30, 3);
+      }
+
+      // Textured Armored Floor Deck
+      const floorGrad = ctx.createLinearGradient(0, groundY, 0, viewH);
+      floorGrad.addColorStop(0, "#0f172a");
+      floorGrad.addColorStop(1, "#020617");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, groundY, viewW, viewH - groundY);
+
+      // Top Neon Track Rail
+      ctx.fillStyle = "#38bdf8";
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = "#38bdf8";
+      ctx.fillRect(0, groundY, viewW, 4);
+      ctx.shadowBlur = 0;
+
+      // Scrolling Floor Tech Plates & Diagonal Stripes
+      const tileW = 64;
+      const scroll = (now * 0.42) % tileW;
+      for (let gx = -scroll; gx < viewW + tileW; gx += tileW) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(gx + 3, groundY + 8, tileW - 6, 26);
+
+        // Inner circuit rivet
+        ctx.fillStyle = "rgba(192, 132, 252, 0.35)";
+        ctx.fillRect(gx + 10, groundY + 18, tileW - 20, 3);
+
+        // Perspective grid lines below
+        ctx.beginPath();
+        ctx.moveTo(gx, groundY + 38);
+        ctx.lineTo(gx - 28, viewH);
+        ctx.stroke();
+      }
+    }
+
+    function drawTexturedPlatform(pl) {
+      // Metallic Beveled Hover Block
+      const grad = ctx.createLinearGradient(pl.x, pl.y, pl.x, pl.y + pl.h);
+      grad.addColorStop(0, "#1e293b");
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+
+      // Glowing Cyan Top Trim
+      ctx.fillStyle = "#38bdf8";
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = "#38bdf8";
+      ctx.fillRect(pl.x, pl.y, pl.w, 4);
+      ctx.shadowBlur = 0;
+
+      // Circuit Pattern & Rivets
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pl.x + 1, pl.y + 1, pl.w - 2, pl.h - 2);
+      for (let rx = pl.x + 14; rx < pl.x + pl.w - 10; rx += 28) {
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(rx, pl.y + 10, 12, 3);
+      }
+    }
+
+    function drawBoostPad(bp, now) {
+      const pulse = 0.7 + 0.3 * Math.sin(now * 0.012);
+      ctx.fillStyle = "#064e3b";
+      ctx.fillRect(bp.x, bp.y, bp.w, bp.h);
+
+      ctx.fillStyle = `rgba(74, 222, 128, ${pulse})`;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = "#4ade80";
+      ctx.fillRect(bp.x + 3, bp.y - 3, bp.w - 6, 6);
+      ctx.shadowBlur = 0;
+
+      // Upward chevron arrows
+      ctx.strokeStyle = "#bbf7d0";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bp.x + bp.w / 2 - 8, bp.y + 11);
+      ctx.lineTo(bp.x + bp.w / 2, bp.y + 4);
+      ctx.lineTo(bp.x + bp.w / 2 + 8, bp.y + 11);
+      ctx.stroke();
+    }
+
+    function drawTexturedObstacle(ob, now) {
+      if (ob.kind === "spike") {
+        // Hazard-striped base + multi-tooth metallic laser spikes
+        const teeth = Math.max(1, Math.floor(ob.w / 24));
+        const toothW = ob.w / teeth;
+        for (let t = 0; t < teeth; t++) {
+          const tx = ob.x + t * toothW;
+          const grad = ctx.createLinearGradient(tx, ob.y, tx, ob.y + ob.h);
+          grad.addColorStop(0, "#fda4af");
+          grad.addColorStop(0.35, "#f43f5e");
+          grad.addColorStop(1, "#881337");
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(tx, ob.y + ob.h);
+          ctx.lineTo(tx + toothW / 2, ob.y);
+          ctx.lineTo(tx + toothW, ob.y + ob.h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#ffe4e6";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      } else if (ob.kind === "saw") {
+        // Spinning Toothed Sawblade
+        const cx = ob.x + ob.w / 2;
+        const cy = ob.y + ob.h / 2;
+        const r = ob.w / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-now * 0.012);
+
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        const spikes = 10;
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.68;
+          const a = (i * Math.PI) / spikes;
+          ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#fda4af";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Metallic Hub Core
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2);
+        ctx.fillStyle = "#1e293b";
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Textured Hover Drone with Thruster Fins & Glowing Eye
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(ob.x, ob.y + 6, ob.w, ob.h - 12);
+        ctx.strokeStyle = "#fb923c";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ob.x, ob.y + 6, ob.w, ob.h - 12);
+
+        // Top rotor bar
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(ob.x + 6, ob.y, ob.w - 12, 4);
+
+        // Glowing Laser Eye
+        ctx.fillStyle = "#ef4444";
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(ob.x + 12, ob.y + ob.h / 2, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function drawTexturedRunner(activeR, now) {
+      const runnerColor = feverTimer > 0 ? `hsl(${(now * 0.4) % 360}, 95%, 60%)` : activeR.color;
+
+      // Multi-layered motion trail
+      runner.trail.push({ x: runner.x, y: runner.y });
+      if (runner.trail.length > 14) runner.trail.shift();
+
+      for (let i = 0; i < runner.trail.length; i++) {
+        const ratio = i / runner.trail.length;
+        ctx.globalAlpha = ratio * 0.4;
+        ctx.fillStyle = runnerColor;
+        ctx.fillRect(runner.trail[i].x + 4, runner.trail[i].y + 4, (runner.size - 8) * ratio, (runner.size - 8) * ratio);
+      }
+      ctx.globalAlpha = 1;
+
+      const rx = runner.x;
+      const ry = runner.y;
+      const s = runner.size;
+      const legSwing = runner.jumpsUsed === 0 ? Math.sin(now * 0.025) * 5 : 4;
+
+      // Animated Cyber Legs
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(rx + 6, ry + s - 8 + legSwing * 0.5, 8, 8);
+      ctx.fillRect(rx + s - 14, ry + s - 8 - legSwing * 0.5, 8, 8);
+
+      // Armored Cyber Suit Torso & Helmet
+      const bodyGrad = ctx.createLinearGradient(rx, ry, rx + s, ry + s);
+      bodyGrad.addColorStop(0, runnerColor);
+      bodyGrad.addColorStop(1, activeR.accent);
+      ctx.fillStyle = bodyGrad;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = runnerColor;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, s, s - 6, 8);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Metallic Armor Trim
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Glowing Cyber Visor
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(rx + 12, ry + 6, s - 14, 9);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(rx + 15, ry + 8, s - 19, 5);
+
+      // Chest Reactor Core
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(rx + s / 2, ry + 21, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Floating Jump Pips above Runner's Head
+      const jumpsLeft = Math.max(0, runner.maxJumps - runner.jumpsUsed);
+      const pipW = 6;
+      const gap = 3;
+      const totalW = runner.maxJumps * pipW + (runner.maxJumps - 1) * gap;
+      const startX = rx + s / 2 - totalW / 2;
+      for (let p = 0; p < runner.maxJumps; p++) {
+        ctx.fillStyle = p < jumpsLeft ? "#4ade80" : "rgba(148, 163, 184, 0.3)";
+        ctx.fillRect(startX + p * (pipW + gap), ry - 11, pipW, 4);
+      }
+
+      // Active Shield Bubble
+      if (hasShield) {
+        ctx.beginPath();
+        ctx.arc(rx + s / 2, ry + s / 2, 27, 0, Math.PI * 2);
+        ctx.strokeStyle = "#4ade80";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+    }
+
     let lastTime = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -872,28 +1234,13 @@
 
       ctx.clearRect(0, 0, viewW, viewH);
 
-      // Cyber Grid Floor & Horizon
-      ctx.strokeStyle = "rgba(168, 85, 247, 0.25)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, groundY);
-      ctx.lineTo(viewW, groundY);
-      ctx.stroke();
-
-      const gridOffset = (now * 0.35) % 60;
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
-      for (let gx = -gridOffset; gx < viewW; gx += 60) {
-        ctx.beginPath();
-        ctx.moveTo(gx, groundY);
-        ctx.lineTo(gx - 35, viewH);
-        ctx.stroke();
-      }
-
       const activeR = getActiveRunner();
+      const speedMult = feverTimer > 0 ? 1.45 : 1;
+      const currentSpeed = gameState === "PLAYING" ? runSpeed * speedMult : 160;
+
+      drawBackground(now, currentSpeed * dt);
 
       if (gameState === "PLAYING") {
-        const speedMult = feverTimer > 0 ? 1.45 : 1;
-        const currentSpeed = runSpeed * speedMult;
         distance += (currentSpeed * dt) / 18;
         runSpeed = Math.min(820, 430 + distance * 0.18);
 
@@ -902,28 +1249,70 @@
           if (feverTimer <= 0) feverTimer = 0;
         }
 
-        // Auto-Shield Recharge Check
         if ((ndUpgrades.shield || 0) > 0 && !hasShield && distance >= nextShieldDist) {
           hasShield = true;
           const shieldStep = Math.max(90, 250 - (ndUpgrades.shield || 0) * 15);
           nextShieldDist = Math.floor(distance) + shieldStep;
-          spawnParticles(runner.x + 16, runner.y + 16, "#4ade80", 16);
+          spawnParticles(runner.x + 18, runner.y + 18, "#4ade80", 16);
         }
 
-        // Runner Gravity
-        runner.vy += 1780 * dt;
+        const prevBottom = runner.y + runner.size;
+        runner.vy += 1760 * dt;
         runner.y += runner.vy * dt;
+
+        // Ground Landing
         if (runner.y >= groundY - runner.size) {
           runner.y = groundY - runner.size;
           runner.vy = 0;
           runner.jumpsUsed = 0;
         }
 
-        // Spawn Obstacles & Orbs
+        // Spawn Objects
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnPattern();
-          spawnTimer = Math.max(0.65, 1.35 - distance * 0.0004);
+          spawnTimer = Math.max(0.72, 1.38 - distance * 0.00038);
+        }
+
+        // Update Elevated Hover Platforms (One-way landing from above)
+        for (let i = platforms.length - 1; i >= 0; i--) {
+          const pl = platforms[i];
+          pl.x -= currentSpeed * dt;
+
+          const currBottom = runner.y + runner.size;
+          if (
+            runner.vy >= 0 &&
+            prevBottom <= pl.y + 10 &&
+            currBottom >= pl.y &&
+            runner.x + runner.size - 6 > pl.x &&
+            runner.x + 6 < pl.x + pl.w
+          ) {
+            runner.y = pl.y - runner.size;
+            runner.vy = 0;
+            runner.jumpsUsed = 0;
+          }
+
+          if (pl.x + pl.w < -50) platforms.splice(i, 1);
+        }
+
+        // Update Neon Spring Boost Pads
+        for (let i = boostPads.length - 1; i >= 0; i--) {
+          const bp = boostPads[i];
+          bp.x -= currentSpeed * dt;
+
+          if (
+            runner.x + runner.size > bp.x &&
+            runner.x < bp.x + bp.w &&
+            runner.y + runner.size >= bp.y - 4 &&
+            runner.y < bp.y + bp.h
+          ) {
+            runner.vy = -960;
+            runner.jumpsUsed = 0;
+            playSound("boost");
+            spawnParticles(bp.x + bp.w / 2, bp.y, "#4ade80", 20);
+          }
+
+          if (bp.x + bp.w < -50) boostPads.splice(i, 1);
         }
 
         // Update Obstacles
@@ -931,8 +1320,7 @@
           const ob = obstacles[i];
           ob.x -= currentSpeed * dt;
 
-          // AABB Collision with Runner
-          const pad = 5;
+          const pad = 6;
           if (
             runner.x + runner.size - pad > ob.x &&
             runner.x + pad < ob.x + ob.w &&
@@ -940,7 +1328,6 @@
             runner.y + pad < ob.y + ob.h
           ) {
             if (feverTimer > 0) {
-              // Smash obstacle during Fever Overdrive!
               spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, "#facc15", 20);
               obstacles.splice(i, 1);
               continue;
@@ -953,31 +1340,31 @@
               obstacles.splice(i, 1);
               continue;
             } else {
-              spawnParticles(runner.x + 16, runner.y + 16, "#ef4444", 26);
+              spawnParticles(runner.x + 18, runner.y + 18, "#ef4444", 26);
               triggerGameOver();
               break;
             }
           }
 
-          if (ob.x + ob.w < -40) obstacles.splice(i, 1);
+          if (ob.x + ob.w < -50) obstacles.splice(i, 1);
         }
 
         // Update Orbs & Star Shards
-        const magnetRadius = (feverTimer > 0 ? 320 : 65) + (ndUpgrades.magnet || 0) * 28;
+        const magnetRadius = (feverTimer > 0 ? 320 : 75) + (ndUpgrades.magnet || 0) * 28;
         const totalCoinMult = activeR.mult * (1 + (ndUpgrades.coinmult || 0) * 0.25) * (feverTimer > 0 ? 2 : 1);
 
         for (let i = orbs.length - 1; i >= 0; i--) {
           const o = orbs[i];
           o.x -= currentSpeed * dt;
 
-          const distToRunner = Math.hypot(runner.x + 16 - o.x, runner.y + 16 - o.y);
+          const distToRunner = Math.hypot(runner.x + 18 - o.x, runner.y + 18 - o.y);
           if (distToRunner < magnetRadius) {
-            const ang = Math.atan2(runner.y + 16 - o.y, runner.x + 16 - o.x);
-            o.x += Math.cos(ang) * 520 * dt;
-            o.y += Math.sin(ang) * 520 * dt;
+            const ang = Math.atan2(runner.y + 18 - o.y, runner.x + 18 - o.x);
+            o.x += Math.cos(ang) * 540 * dt;
+            o.y += Math.sin(ang) * 540 * dt;
           }
 
-          if (distToRunner < 28) {
+          if (distToRunner < 30) {
             if (o.kind === "coin") {
               const gain = Math.max(1, Math.round(2 * totalCoinMult));
               coins += gain;
@@ -1009,70 +1396,38 @@
         updateHUD();
       }
 
-      // Draw Orbs
+      // Draw Platforms, Boost Pads, Orbs, Obstacles & Runner
+      for (const pl of platforms) drawTexturedPlatform(pl);
+      for (const bp of boostPads) drawBoostPad(bp, now);
+
       for (const o of orbs) {
         ctx.beginPath();
         if (o.kind === "coin") {
-          ctx.arc(o.x, o.y, 7, 0, Math.PI * 2);
+          ctx.arc(o.x, o.y, 7.5, 0, Math.PI * 2);
           ctx.fillStyle = "#fde047";
           ctx.shadowBlur = 10;
           ctx.shadowColor = "#fde047";
+          ctx.fill();
+          ctx.strokeStyle = "#ca8a04";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
         } else {
-          ctx.arc(o.x, o.y, 9, 0, Math.PI * 2);
+          ctx.arc(o.x, o.y, 9.5, 0, Math.PI * 2);
           ctx.fillStyle = "#38bdf8";
           ctx.shadowBlur = 14;
           ctx.shadowColor = "#38bdf8";
-        }
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
-
-      // Draw Obstacles
-      for (const ob of obstacles) {
-        ctx.fillStyle = ob.kind === "spike" ? "#f43f5e" : "#fb923c";
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = ctx.fillStyle;
-        if (ob.kind === "spike") {
-          ctx.beginPath();
-          ctx.moveTo(ob.x, ob.y + ob.h);
-          ctx.lineTo(ob.x + ob.w / 2, ob.y);
-          ctx.lineTo(ob.x + ob.w, ob.y + ob.h);
-          ctx.closePath();
           ctx.fill();
-        } else {
-          ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
         }
         ctx.shadowBlur = 0;
       }
 
-      // Draw Runner & Trail
-      const runnerColor = feverTimer > 0 ? `hsl(${(now * 0.4) % 360}, 95%, 60%)` : activeR.color;
-      runner.trail.push({ x: runner.x, y: runner.y });
-      if (runner.trail.length > 14) runner.trail.shift();
+      for (const ob of obstacles) drawTexturedObstacle(ob, now);
 
-      for (let i = 0; i < runner.trail.length; i++) {
-        const ratio = i / runner.trail.length;
-        ctx.globalAlpha = ratio * 0.45;
-        ctx.fillStyle = runnerColor;
-        ctx.fillRect(runner.trail[i].x, runner.trail[i].y, runner.size * ratio, runner.size * ratio);
-      }
-      ctx.globalAlpha = 1;
+      drawTexturedRunner(activeR, now);
 
-      ctx.fillStyle = runnerColor;
-      ctx.shadowBlur = 16;
-      ctx.shadowColor = runnerColor;
-      ctx.fillRect(runner.x, runner.y, runner.size, runner.size);
-      ctx.shadowBlur = 0;
-
-      if (hasShield) {
-        ctx.beginPath();
-        ctx.arc(runner.x + runner.size / 2, runner.y + runner.size / 2, 26, 0, Math.PI * 2);
-        ctx.strokeStyle = "#4ade80";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-      }
-
-      // Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt;
