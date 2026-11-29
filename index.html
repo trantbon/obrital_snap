@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trantbon Arcade | Game Hub</title>
+  <title>Popular Games 🕹️ | Play Free Arcade Games</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@
     }
 
     .brand h1 {
-      font-size: 2.1rem;
+      font-size: 2.15rem;
       font-weight: 900;
       background: linear-gradient(to right, #38bdf8, #fb923c, #f472b6);
       -webkit-background-clip: text;
@@ -128,11 +128,6 @@
       box-shadow: 0 15px 35px rgba(56, 189, 248, 0.22);
     }
 
-    .game-card.coming-soon {
-      opacity: 0.65;
-      border-style: dashed;
-    }
-
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -156,9 +151,9 @@
       box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
     }
 
-    .coming-soon .game-icon {
-      background: rgba(30, 41, 59, 0.9);
-      box-shadow: none;
+    .dash-icon {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
     }
 
     .status-badge {
@@ -174,12 +169,6 @@
       background: rgba(34, 197, 94, 0.16);
       color: #4ade80;
       border: 1px solid rgba(74, 222, 128, 0.4);
-    }
-
-    .badge-soon {
-      background: rgba(148, 163, 184, 0.14);
-      color: #94a3b8;
-      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .card-body h3 {
@@ -222,20 +211,13 @@
       box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
     }
 
-    .play-link:hover {
-      filter: brightness(1.1);
+    .dash-link {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
     }
 
-    .locked-btn {
-      display: block;
-      text-align: center;
-      background: rgba(30, 41, 59, 0.8);
-      color: #64748b;
-      padding: 0.85rem;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      border: 1px solid rgba(148, 163, 184, 0.15);
+    .play-link:hover {
+      filter: brightness(1.1);
     }
   </style>
 </head>
@@ -243,7 +225,7 @@
   <div class="hub-wrapper">
     <header class="hub-header">
       <div class="brand">
-        <h1>TRANTBON ARCADE 🕹️</h1>
+        <h1>POPULAR GAMES 🕹️</h1>
         <p>Shared Coins & Star Shards across every game you play</p>
       </div>
       <div class="wallet-bar">
@@ -253,8 +235,8 @@
     </header>
 
     <div class="grid-header">
-      <h2>All Games</h2>
-      <span>2 Playable • Shared Wallet Enabled</span>
+      <h2>All Popular Games</h2>
+      <span>3 Playable • Shared Wallet Enabled</span>
     </div>
 
     <main class="games-grid">
@@ -263,7 +245,7 @@
         <div>
           <div class="card-top">
             <div class="game-icon">🪐</div>
-            <span class="status-badge badge-live">● Live</span>
+            <span class="status-badge badge-live">● Popular</span>
           </div>
           <div class="card-body" style="margin-top: 1rem;">
             <h3>Orbit Snap</h3>
@@ -283,11 +265,11 @@
         <div>
           <div class="card-top">
             <div class="game-icon krillion-icon">🛸</div>
-            <span class="status-badge badge-live">● New</span>
+            <span class="status-badge badge-live">● Hot</span>
           </div>
           <div class="card-body" style="margin-top: 1rem;">
             <h3>Krillion Void</h3>
-            <p>Twin-stick space arena shooter! Evolve your plasma cannons mid-run, battle Dreadnought Bosses, and unlock starfighters.</p>
+            <p>Twin-stick space arena shooter! Evolve your plasma cannons mid-run, battle Dreadnought Bosses, and upgrade 8 ship systems.</p>
             <div class="card-stats">
               <span>🏆 Best: <strong id="kv-best">0</strong></span>
               <span>•</span>
@@ -298,19 +280,24 @@
         <a href="krillion.html" class="play-link krillion-link">▶ Play Krillion Void</a>
       </article>
 
-      <!-- Future Game Slot 3 -->
-      <article class="game-card coming-soon">
+      <!-- Game 3: Neon Dash -->
+      <article class="game-card playable">
         <div>
           <div class="card-top">
-            <div class="game-icon">👾</div>
-            <span class="status-badge badge-soon">Coming Soon</span>
+            <div class="game-icon dash-icon">⚡</div>
+            <span class="status-badge badge-live">● New</span>
           </div>
           <div class="card-body" style="margin-top: 1rem;">
-            <h3>Game #3 Slot</h3>
-            <p>Reserved for your next arcade creation! Coins and Star Shards will automatically carry over.</p>
+            <h3>Neon Dash</h3>
+            <p>High-speed cyber runner! Double-jump over laser spikes, trigger Fever Overdrive, and unlock elite runners.</p>
+            <div class="card-stats">
+              <span>🏆 Best: <strong id="nd-best">0m</strong></span>
+              <span>•</span>
+              <span>🔥 Fever Mode</span>
+            </div>
           </div>
         </div>
-        <div class="locked-btn">🔒 In Development</div>
+        <a href="neondash.html" class="play-link dash-link">▶ Play Neon Dash</a>
       </article>
     </main>
   </div>
@@ -322,6 +309,7 @@
     const orbitRebirths = parseInt(localStorage.getItem("os_rebirths") || "0", 10);
     const kvBest = parseInt(localStorage.getItem("kv_best_score") || "0", 10);
     const kvWave = parseInt(localStorage.getItem("kv_best_wave") || "1", 10);
+    const ndBest = parseInt(localStorage.getItem("nd_best_dist") || "0", 10);
 
     document.getElementById("hub-coins").textContent = coins.toLocaleString();
     document.getElementById("hub-shards").textContent = shards.toLocaleString();
@@ -329,6 +317,7 @@
     document.getElementById("orbit-rebirths").textContent = orbitRebirths;
     document.getElementById("kv-best").textContent = kvBest.toLocaleString();
     document.getElementById("kv-wave").textContent = kvWave;
+    document.getElementById("nd-best").textContent = `${ndBest.toLocaleString()}m`;
   </script>
 </body>
 </html>

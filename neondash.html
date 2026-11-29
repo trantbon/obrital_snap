@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Neon Dash ⚡ | Popular Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #060913 70%, #020308 100%);
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      height: 90vh;
+      max-height: 740px;
+      background: rgba(9, 13, 26, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 26px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1.2rem;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.42rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .hud-btn:hover {
+      border-color: #c084fc;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .shop-trigger {
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+    }
+
+    .shard-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 0.4rem 0.7rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .coin-badge {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 0.4rem 0.7rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .run-hud {
+      position: absolute;
+      top: 66px;
+      left: 20px;
+      right: 20px;
+      pointer-events: none;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 12;
+    }
+
+    .fever-box {
+      width: 190px;
+    }
+
+    .fever-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #e879f9;
+      margin-bottom: 0.25rem;
+    }
+
+    .bar-wrap {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 999px;
+      height: 11px;
+      overflow: hidden;
+    }
+
+    .fever-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #e879f9, #facc15);
+      transition: width 0.12s ease;
+    }
+
+    .dist-center {
+      text-align: center;
+    }
+
+    .dist-num {
+      font-size: 2.3rem;
+      font-weight: 900;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+
+    .status-sub {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fde047;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      top: 56px;
+      background: rgba(6, 9, 19, 0.88);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 30;
+    }
+
+    .screen-overlay.active {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .game-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #38bdf8, #e879f9, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      max-width: 470px;
+      line-height: 1.5;
+      margin-bottom: 1.35rem;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 0.7rem 1.1rem;
+      border-radius: 16px;
+      min-width: 115px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.66rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-box strong {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .big-play-btn {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #fff;
+      border: none;
+      padding: 0.92rem 2.4rem;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.45);
+      transition: transform 0.15s ease;
+      margin-bottom: 0.8rem;
+    }
+
+    .big-play-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .secondary-link {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      padding: 0.58rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scroll-screen {
+      justify-content: flex-start;
+      overflow-y: auto;
+      text-align: left;
+      padding-bottom: 2.5rem;
+    }
+
+    .panel-header {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .section-label {
+      width: 100%;
+      max-width: 760px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin: 0.95rem 0 0.5rem;
+    }
+
+    .shop-grid {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .item-card {
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .item-card h3 {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .item-card p {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      color: #fff;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .buy-btn.shard-btn {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+    }
+
+    .buy-btn.equipped {
+      background: #16a34a;
+      cursor: default;
+    }
+
+    .buy-btn.owned {
+      background: #334155;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="top-hud">
+      <div class="hud-left">
+        <a href="index.html" class="hud-btn">🎮 Popular Games</a>
+        <button class="hud-btn" id="lobby-btn">🏠 Lobby</button>
+        <button class="hud-btn" id="sfx-btn">🎵</button>
+      </div>
+      <div class="hud-right">
+        <div class="shard-badge">💠 <span id="shard-display">0</span></div>
+        <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
+        <button class="hud-btn shop-trigger" id="garage-btn">⚡ Cyber Garage</button>
+      </div>
+    </div>
+
+    <div class="run-hud" id="run-hud">
+      <div class="fever-box">
+        <div class="fever-label" id="fever-text">⚡ Fever Meter: 0 / 15</div>
+        <div class="bar-wrap"><div class="fever-fill" id="fever-bar" style="width:0%"></div></div>
+        <div style="font-size:0.7rem; font-weight:800; color:#38bdf8; margin-top:0.35rem;" id="shield-status">🛡️ Shield: Ready</div>
+      </div>
+      <div class="dist-center">
+        <div class="dist-num" id="score-display">0m</div>
+        <div class="status-sub" id="status-banner">Tap / Space to Double-Jump • Down to Slam!</div>
+      </div>
+      <div style="width:190px; text-align:right;">
+        <div style="font-size:0.76rem; font-weight:800; color:#fde047;" id="run-coins-display">+0 🪙</div>
+        <div style="font-size:0.76rem; font-weight:800; color:#7dd3fc; margin-top:0.2rem;" id="run-shards-display">+0 💠</div>
+      </div>
+    </div>
+
+    <canvas id="game-canvas"></canvas>
+
+    <!-- LOBBY SCREEN -->
+    <div class="screen-overlay active" id="lobby-screen">
+      <div class="game-title">NEON DASH ⚡</div>
+      <p class="subtitle">Sprint across the cyber skyline, double-jump over laser spikes, trigger <strong>Fever Overdrive</strong>, and collect shared <strong>🪙 Coins</strong> & <strong>💠 Star Shards</strong>!</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Best Distance</span>
+          <strong id="best-dist-display">0m</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Coins</span>
+          <strong id="lobby-coin-display" style="color:#fde047;">0 🪙</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Shards</span>
+          <strong id="lobby-shard-display" style="color:#7dd3fc;">0 💠</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="start-btn">▶ Start Sprint</button>
+      <button class="secondary-link" id="lobby-garage-btn">⚡ Cyber Garage & Upgrades</button>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div class="screen-overlay" id="gameover-screen">
+      <div class="game-title" style="font-size:2.1rem;">SYSTEM CRASH 💥</div>
+      <p class="subtitle">You hit a laser barrier on the cyber grid!</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Distance</span>
+          <strong id="final-dist">0m</strong>
+        </div>
+        <div class="stat-box">
+          <span>Coins Earned</span>
+          <strong id="earned-coins" style="color:#fde047;">+0 🪙</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shards Found</span>
+          <strong id="earned-shards" style="color:#7dd3fc;">+0 💠</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="retry-btn">↻ Sprint Again</button>
+      <button class="secondary-link" id="go-garage-btn">⚡ Upgrade Runner</button>
+    </div>
+
+    <!-- CYBER GARAGE SHOP -->
+    <div class="screen-overlay scroll-screen" id="garage-screen">
+      <div class="panel-header">
+        <h2>⚡ Cyber Garage</h2>
+        <button class="hud-btn" id="close-garage-btn">✕ Back</button>
+      </div>
+
+      <div class="section-label">🔧 Runner Tech Upgrades (Up to Level 10!)</div>
+      <div class="shop-grid" id="upgrades-grid"></div>
+
+      <div class="section-label">🏃 Cyber Runner Skins</div>
+      <div class="shop-grid" id="runners-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const lobbyScreen = document.getElementById("lobby-screen");
+    const gameoverScreen = document.getElementById("gameover-screen");
+    const garageScreen = document.getElementById("garage-screen");
+    const runHud = document.getElementById("run-hud");
+
+    // Shared Wallet across all games!
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+
+    let bestDist = parseInt(localStorage.getItem("nd_best_dist") || "0", 10);
+    let ndUpgrades = JSON.parse(
+      localStorage.getItem("nd_upgrades") || '{"magnet":0,"fever":0,"coinmult":0,"shield":0}'
+    );
+    let unlockedRunners = JSON.parse(localStorage.getItem("nd_runners") || '["cyber_cyan"]');
+    let equippedRunner = localStorage.getItem("nd_equipped") || "cyber_cyan";
+    let audioEnabled = true;
+
+    const upgradesCatalog = [
+      { id: "coinmult", name: "💰 Crypto Multiplier", desc: "+25% Coin value on every orb per level.", baseCost: 75, maxLvl: 10 },
+      { id: "magnet", name: "🧲 Pulse Magnet", desc: "+28px Orb & Shard pull radius per level.", baseCost: 65, maxLvl: 10 },
+      { id: "fever", name: "🔥 Overdrive Battery", desc: "+0.8s longer Fever Overdrive duration per level.", baseCost: 85, maxLvl: 10 },
+      { id: "shield", name: "🛡️ Auto-Shield Matrix", desc: "Regenerates a free crash shield every 250m (-15m per level).", baseCost: 110, maxLvl: 10 }
+    ];
+
+    const runnersCatalog = [
+      { id: "cyber_cyan", name: "⚡ Neon Striker", desc: "Standard cyber runner.", currency: "coins", price: 0, color: "#38bdf8", mult: 1 },
+      { id: "crimson_blade", name: "🔥 Crimson Blade", desc: "1.5x Bonus Coins on every run!", currency: "coins", price: 300, color: "#f43f5e", mult: 1.5 },
+      { id: "solar_gold", name: "👑 24K Phantom", desc: "2.5x Bonus Coins + triple-jump capability!", currency: "coins", price: 1000, color: "#facc15", mult: 2.5 },
+      { id: "astral_god", name: "🌌 Astral Overlord", desc: "5x Bonus Coins + starts every run in Fever Overdrive!", currency: "shards", price: 8, color: "#e879f9", mult: 5 }
+    ];
+
+    function getActiveRunner() {
+      return runnersCatalog.find((r) => r.id === equippedRunner) || runnersCatalog[0];
+    }
+
+    function saveData() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", starShards.toString());
+      localStorage.setItem("nd_best_dist", bestDist.toString());
+      localStorage.setItem("nd_upgrades", JSON.stringify(ndUpgrades));
+      localStorage.setItem("nd_runners", JSON.stringify(unlockedRunners));
+      localStorage.setItem("nd_equipped", equippedRunner);
+
+      document.getElementById("coin-display").textContent = coins.toLocaleString();
+      document.getElementById("shard-display").textContent = starShards.toLocaleString();
+      document.getElementById("lobby-coin-display").textContent = `${coins.toLocaleString()} 🪙`;
+      document.getElementById("lobby-shard-display").textContent = `${starShards.toLocaleString()} 💠`;
+      document.getElementById("best-dist-display").textContent = `${bestDist.toLocaleString()}m`;
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+      if (!audioEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === "jump") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.1);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (type === "coin") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.setValueAtTime(1040, now + 0.05);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === "fever") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.25);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "crash") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.exponentialRampToValueAtTime(60, now + 0.3);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+    }
+
+    document.getElementById("sfx-btn").addEventListener("click", (e) => {
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? "🎵" : "🔇";
+    });
+
+    let gameState = "LOBBY";
+    let viewW = 0;
+    let viewH = 0;
+    let groundY = 0;
+
+    let distance = 0;
+    let runSpeed = 420;
+    let runCoins = 0;
+    let runShards = 0;
+    let feverCharge = 0;
+    let feverTimer = 0;
+    let hasShield = false;
+    let nextShieldDist = 250;
+
+    let runner = {
+      x: 130,
+      y: 0,
+      vy: 0,
+      size: 32,
+      jumpsUsed: 0,
+      maxJumps: 2,
+      trail: []
+    };
+
+    let obstacles = [];
+    let orbs = [];
+    let particles = [];
+    let spawnTimer = 0;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      viewW = canvas.clientWidth;
+      viewH = canvas.clientHeight;
+      canvas.width = viewW * dpr;
+      canvas.height = viewH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      groundY = viewH - 95;
+      if (runner.y === 0 || runner.y > groundY - runner.size) {
+        runner.y = groundY - runner.size;
+      }
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function showScreen(name) {
+      lobbyScreen.classList.remove("active");
+      gameoverScreen.classList.remove("active");
+      garageScreen.classList.remove("active");
+      runHud.style.display = "none";
+
+      if (name === "LOBBY") {
+        gameState = "LOBBY";
+        lobbyScreen.classList.add("active");
+      } else if (name === "PLAYING") {
+        gameState = "PLAYING";
+        runHud.style.display = "flex";
+      } else if (name === "GAMEOVER") {
+        gameState = "GAMEOVER";
+        gameoverScreen.classList.add("active");
+      } else if (name === "GARAGE") {
+        gameState = "GARAGE";
+        renderGarage();
+        garageScreen.classList.add("active");
+      }
+    }
+
+    function startNewRun() {
+      const activeR = getActiveRunner();
+      distance = 0;
+      runSpeed = 430;
+      runCoins = 0;
+      runShards = 0;
+      feverCharge = 0;
+      feverTimer = activeR.id === "astral_god" ? 6 + (ndUpgrades.fever || 0) * 0.8 : 0;
+
+      const shieldStep = Math.max(90, 250 - (ndUpgrades.shield || 0) * 15);
+      hasShield = (ndUpgrades.shield || 0) > 0;
+      nextShieldDist = shieldStep;
+
+      runner = {
+        x: 130,
+        y: groundY - 32,
+        vy: 0,
+        size: 32,
+        jumpsUsed: 0,
+        maxJumps: activeR.id === "solar_gold" ? 3 : 2,
+        trail: []
+      };
+
+      obstacles = [];
+      orbs = [];
+      particles = [];
+      spawnTimer = 0.6;
+
+      updateHUD();
+      showScreen("PLAYING");
+    }
+
+    function doJump() {
+      if (gameState !== "PLAYING") return;
+      if (runner.jumpsUsed < runner.maxJumps) {
+        runner.vy = -660;
+        runner.jumpsUsed++;
+        playSound("jump");
+        spawnParticles(runner.x + 16, runner.y + 32, "#38bdf8", 8);
+      }
+    }
+
+    function doSlam() {
+      if (gameState !== "PLAYING") return;
+      if (runner.y < groundY - runner.size) {
+        runner.vy = 980;
+      }
+    }
+
+    canvas.addEventListener("pointerdown", doJump);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        if (gameState === "PLAYING") {
+          e.preventDefault();
+          doJump();
+        }
+      } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+        if (gameState === "PLAYING") {
+          e.preventDefault();
+          doSlam();
+        }
+      }
+    });
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 60 + Math.random() * 190;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
+      }
+    }
+
+    function spawnPattern() {
+      const pattern = Math.random();
+      if (pattern < 0.45) {
+        // Ground Spike + Arc of Coins
+        obstacles.push({ x: viewW + 40, y: groundY - 36, w: 30, h: 36, kind: "spike" });
+        for (let i = 0; i < 4; i++) {
+          orbs.push({
+            x: viewW + 10 + i * 34,
+            y: groundY - 95 - Math.sin((i / 3) * Math.PI) * 45,
+            kind: "coin"
+          });
+        }
+      } else if (pattern < 0.78) {
+        // Double Spike + High Rare Star Shard chance
+        obstacles.push({ x: viewW + 40, y: groundY - 38, w: 54, h: 38, kind: "spike" });
+        const isShard = Math.random() < 0.16;
+        orbs.push({
+          x: viewW + 65,
+          y: groundY - 145,
+          kind: isShard ? "shard" : "coin"
+        });
+      } else {
+        // High Floating Laser Drone (run under or jump high over!)
+        obstacles.push({ x: viewW + 40, y: groundY - 115, w: 38, h: 34, kind: "drone" });
+        for (let i = 0; i < 3; i++) {
+          orbs.push({ x: viewW + 30 + i * 35, y: groundY - 26, kind: "coin" });
+        }
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById("score-display").textContent = `${Math.floor(distance).toLocaleString()}m`;
+      document.getElementById("run-coins-display").textContent = `+${runCoins.toLocaleString()} 🪙`;
+      document.getElementById("run-shards-display").textContent = `+${runShards} 💠`;
+
+      if (feverTimer > 0) {
+        document.getElementById("fever-text").textContent = `🔥 FEVER OVERDRIVE (${feverTimer.toFixed(1)}s)`;
+        document.getElementById("fever-bar").style.width = "100%";
+      } else {
+        document.getElementById("fever-text").textContent = `⚡ Fever Meter: ${feverCharge} / 15`;
+        document.getElementById("fever-bar").style.width = `${(feverCharge / 15) * 100}%`;
+      }
+
+      const shieldEl = document.getElementById("shield-status");
+      if (hasShield) {
+        shieldEl.textContent = "🛡️ Auto-Shield: ACTIVE";
+        shieldEl.style.color = "#4ade80";
+      } else if ((ndUpgrades.shield || 0) > 0) {
+        shieldEl.textContent = `🛡️ Next Shield at ${nextShieldDist}m`;
+        shieldEl.style.color = "#94a3b8";
+      } else {
+        shieldEl.textContent = "🛡️ Unlock Shield in Garage";
+        shieldEl.style.color = "#64748b";
+      }
+    }
+
+    function triggerGameOver() {
+      playSound("crash");
+      const finalM = Math.floor(distance);
+      if (finalM > bestDist) bestDist = finalM;
+      saveData();
+
+      document.getElementById("final-dist").textContent = `${finalM.toLocaleString()}m`;
+      document.getElementById("earned-coins").textContent = `+${runCoins.toLocaleString()} 🪙`;
+      document.getElementById("earned-shards").textContent = `+${runShards} 💠`;
+      showScreen("GAMEOVER");
+    }
+
+    function renderGarage() {
+      const uGrid = document.getElementById("upgrades-grid");
+      uGrid.innerHTML = "";
+      upgradesCatalog.forEach((u) => {
+        const lvl = ndUpgrades[u.id] || 0;
+        const isMax = lvl >= u.maxLvl;
+        const cost = Math.round(u.baseCost * Math.pow(1.42, lvl));
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <div style="font-size:0.68rem; font-weight:800; color:#e879f9; margin-bottom:0.25rem;">LVL ${lvl} / ${u.maxLvl}</div>
+            <h3>${u.name}</h3>
+            <p>${u.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn";
+        if (isMax) {
+          btn.textContent = "✓ MAX LEVEL (10)";
+          btn.classList.add("equipped");
+        } else {
+          btn.textContent = `Upgrade (${cost.toLocaleString()} 🪙)`;
+          btn.disabled = coins < cost;
+          btn.addEventListener("click", () => {
+            if (coins >= cost && lvl < u.maxLvl) {
+              coins -= cost;
+              ndUpgrades[u.id] = lvl + 1;
+              playSound("fever");
+              saveData();
+              renderGarage();
+            }
+          });
+        }
+        card.appendChild(btn);
+        uGrid.appendChild(card);
+      });
+
+      const rGrid = document.getElementById("runners-grid");
+      rGrid.innerHTML = "";
+      runnersCatalog.forEach((r) => {
+        const owned = unlockedRunners.includes(r.id);
+        const equipped = equippedRunner === r.id;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.style.borderColor = equipped ? r.color : "rgba(148, 163, 184, 0.2)";
+        card.innerHTML = `
+          <div>
+            <h3>${r.name}</h3>
+            <p>${r.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = r.currency === "shards" ? "buy-btn shard-btn" : "buy-btn";
+        if (equipped) {
+          btn.textContent = "✓ Equipped";
+          btn.className = "buy-btn equipped";
+        } else if (owned) {
+          btn.textContent = "Equip";
+          btn.className = "buy-btn owned";
+          btn.addEventListener("click", () => {
+            equippedRunner = r.id;
+            playSound("coin");
+            saveData();
+            renderGarage();
+          });
+        } else {
+          const icon = r.currency === "shards" ? "💠" : "🪙";
+          btn.textContent = `Unlock (${r.price.toLocaleString()} ${icon})`;
+          btn.disabled = r.currency === "shards" ? starShards < r.price : coins < r.price;
+          btn.addEventListener("click", () => {
+            if (r.currency === "shards" && starShards >= r.price) {
+              starShards -= r.price;
+              unlockedRunners.push(r.id);
+              equippedRunner = r.id;
+              playSound("fever");
+              saveData();
+              renderGarage();
+            } else if (r.currency === "coins" && coins >= r.price) {
+              coins -= r.price;
+              unlockedRunners.push(r.id);
+              equippedRunner = r.id;
+              playSound("fever");
+              saveData();
+              renderGarage();
+            }
+          });
+        }
+        card.appendChild(btn);
+        rGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startNewRun);
+    document.getElementById("retry-btn").addEventListener("click", startNewRun);
+    document.getElementById("lobby-btn").addEventListener("click", () => showScreen("LOBBY"));
+    document.getElementById("garage-btn").addEventListener("click", () => showScreen("GARAGE"));
+    document.getElementById("lobby-garage-btn").addEventListener("click", () => showScreen("GARAGE"));
+    document.getElementById("go-garage-btn").addEventListener("click", () => showScreen("GARAGE"));
+    document.getElementById("close-garage-btn").addEventListener("click", () => showScreen("LOBBY"));
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // Cyber Grid Floor & Horizon
+      ctx.strokeStyle = "rgba(168, 85, 247, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(viewW, groundY);
+      ctx.stroke();
+
+      const gridOffset = (now * 0.35) % 60;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
+      for (let gx = -gridOffset; gx < viewW; gx += 60) {
+        ctx.beginPath();
+        ctx.moveTo(gx, groundY);
+        ctx.lineTo(gx - 35, viewH);
+        ctx.stroke();
+      }
+
+      const activeR = getActiveRunner();
+
+      if (gameState === "PLAYING") {
+        const speedMult = feverTimer > 0 ? 1.45 : 1;
+        const currentSpeed = runSpeed * speedMult;
+        distance += (currentSpeed * dt) / 18;
+        runSpeed = Math.min(820, 430 + distance * 0.18);
+
+        if (feverTimer > 0) {
+          feverTimer -= dt;
+          if (feverTimer <= 0) feverTimer = 0;
+        }
+
+        // Auto-Shield Recharge Check
+        if ((ndUpgrades.shield || 0) > 0 && !hasShield && distance >= nextShieldDist) {
+          hasShield = true;
+          const shieldStep = Math.max(90, 250 - (ndUpgrades.shield || 0) * 15);
+          nextShieldDist = Math.floor(distance) + shieldStep;
+          spawnParticles(runner.x + 16, runner.y + 16, "#4ade80", 16);
+        }
+
+        // Runner Gravity
+        runner.vy += 1780 * dt;
+        runner.y += runner.vy * dt;
+        if (runner.y >= groundY - runner.size) {
+          runner.y = groundY - runner.size;
+          runner.vy = 0;
+          runner.jumpsUsed = 0;
+        }
+
+        // Spawn Obstacles & Orbs
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnPattern();
+          spawnTimer = Math.max(0.65, 1.35 - distance * 0.0004);
+        }
+
+        // Update Obstacles
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const ob = obstacles[i];
+          ob.x -= currentSpeed * dt;
+
+          // AABB Collision with Runner
+          const pad = 5;
+          if (
+            runner.x + runner.size - pad > ob.x &&
+            runner.x + pad < ob.x + ob.w &&
+            runner.y + runner.size - pad > ob.y &&
+            runner.y + pad < ob.y + ob.h
+          ) {
+            if (feverTimer > 0) {
+              // Smash obstacle during Fever Overdrive!
+              spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, "#facc15", 20);
+              obstacles.splice(i, 1);
+              continue;
+            } else if (hasShield) {
+              hasShield = false;
+              const shieldStep = Math.max(90, 250 - (ndUpgrades.shield || 0) * 15);
+              nextShieldDist = Math.floor(distance) + shieldStep;
+              playSound("fever");
+              spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, "#4ade80", 22);
+              obstacles.splice(i, 1);
+              continue;
+            } else {
+              spawnParticles(runner.x + 16, runner.y + 16, "#ef4444", 26);
+              triggerGameOver();
+              break;
+            }
+          }
+
+          if (ob.x + ob.w < -40) obstacles.splice(i, 1);
+        }
+
+        // Update Orbs & Star Shards
+        const magnetRadius = (feverTimer > 0 ? 320 : 65) + (ndUpgrades.magnet || 0) * 28;
+        const totalCoinMult = activeR.mult * (1 + (ndUpgrades.coinmult || 0) * 0.25) * (feverTimer > 0 ? 2 : 1);
+
+        for (let i = orbs.length - 1; i >= 0; i--) {
+          const o = orbs[i];
+          o.x -= currentSpeed * dt;
+
+          const distToRunner = Math.hypot(runner.x + 16 - o.x, runner.y + 16 - o.y);
+          if (distToRunner < magnetRadius) {
+            const ang = Math.atan2(runner.y + 16 - o.y, runner.x + 16 - o.x);
+            o.x += Math.cos(ang) * 520 * dt;
+            o.y += Math.sin(ang) * 520 * dt;
+          }
+
+          if (distToRunner < 28) {
+            if (o.kind === "coin") {
+              const gain = Math.max(1, Math.round(2 * totalCoinMult));
+              coins += gain;
+              runCoins += gain;
+              playSound("coin");
+              if (feverTimer <= 0) {
+                feverCharge++;
+                if (feverCharge >= 15) {
+                  feverCharge = 0;
+                  feverTimer = 6 + (ndUpgrades.fever || 0) * 0.8;
+                  playSound("fever");
+                }
+              }
+              saveData();
+            } else {
+              starShards += 1;
+              runShards += 1;
+              playSound("fever");
+              spawnParticles(o.x, o.y, "#38bdf8", 16);
+              saveData();
+            }
+            orbs.splice(i, 1);
+            continue;
+          }
+
+          if (o.x < -30) orbs.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      // Draw Orbs
+      for (const o of orbs) {
+        ctx.beginPath();
+        if (o.kind === "coin") {
+          ctx.arc(o.x, o.y, 7, 0, Math.PI * 2);
+          ctx.fillStyle = "#fde047";
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = "#fde047";
+        } else {
+          ctx.arc(o.x, o.y, 9, 0, Math.PI * 2);
+          ctx.fillStyle = "#38bdf8";
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = "#38bdf8";
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Draw Obstacles
+      for (const ob of obstacles) {
+        ctx.fillStyle = ob.kind === "spike" ? "#f43f5e" : "#fb923c";
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = ctx.fillStyle;
+        if (ob.kind === "spike") {
+          ctx.beginPath();
+          ctx.moveTo(ob.x, ob.y + ob.h);
+          ctx.lineTo(ob.x + ob.w / 2, ob.y);
+          ctx.lineTo(ob.x + ob.w, ob.y + ob.h);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      // Draw Runner & Trail
+      const runnerColor = feverTimer > 0 ? `hsl(${(now * 0.4) % 360}, 95%, 60%)` : activeR.color;
+      runner.trail.push({ x: runner.x, y: runner.y });
+      if (runner.trail.length > 14) runner.trail.shift();
+
+      for (let i = 0; i < runner.trail.length; i++) {
+        const ratio = i / runner.trail.length;
+        ctx.globalAlpha = ratio * 0.45;
+        ctx.fillStyle = runnerColor;
+        ctx.fillRect(runner.trail[i].x, runner.trail[i].y, runner.size * ratio, runner.size * ratio);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = runnerColor;
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = runnerColor;
+      ctx.fillRect(runner.x, runner.y, runner.size, runner.size);
+      ctx.shadowBlur = 0;
+
+      if (hasShield) {
+        ctx.beginPath();
+        ctx.arc(runner.x + runner.size / 2, runner.y + runner.size / 2, 26, 0, Math.PI * 2);
+        ctx.strokeStyle = "#4ade80";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt * 2.4;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 4, 4);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    saveData();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
