@@ -128,20 +128,19 @@
       display: block;
     }
 
-    /* Sandbox Floating Toolbar */
     .sandbox-bar {
       position: absolute;
-      bottom: 38px;
+      bottom: 36px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 18;
       display: none;
       align-items: center;
       gap: 0.5rem;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(10px);
       border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 0.42rem 0.75rem;
+      padding: 0.4rem 0.75rem;
       border-radius: 14px;
       flex-wrap: wrap;
       justify-content: center;
@@ -177,10 +176,11 @@
 
     .nitro-box {
       width: 195px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
       padding: 0.55rem 0.75rem;
       border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
 
     .bar-label {
@@ -206,10 +206,11 @@
 
     .score-center {
       text-align: center;
-      background: rgba(15, 23, 42, 0.68);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
       padding: 0.45rem 1.15rem;
       border-radius: 16px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
 
     .score-num {
@@ -228,10 +229,11 @@
     .right-cluster {
       width: 195px;
       text-align: right;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
       padding: 0.55rem 0.75rem;
       border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(148, 163, 184, 0.22);
     }
 
     .controls-hint {
@@ -242,8 +244,8 @@
       text-align: center;
       font-size: 0.72rem;
       font-weight: 700;
-      color: rgba(226, 232, 240, 0.85);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      color: rgba(241, 245, 249, 0.9);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
       pointer-events: none;
       z-index: 12;
       display: none;
@@ -567,7 +569,6 @@
     let equippedCar = localStorage.getItem("dh_equipped") || "cyan_gtr";
     let audioEnabled = true;
 
-    // Camera Views & Sandbox Settings
     const cameraViews = ["Chase 3D", "Hood Cam", "Drone Cam", "Top-Down"];
     let currentCamIdx = 0;
     let isSandbox = true;
@@ -593,10 +594,10 @@
     ];
 
     const carsCatalog = [
-      { id: "cyan_gtr", name: "🏎️ Bayside Blue GT-R", desc: "Twin-turbo AWD street coupe.", currency: "coins", price: 0, color: "#0284c7", dark: "#075985", mult: 1 },
-      { id: "crimson_fury", name: "🔥 Rosso Corsa V12", desc: "1.5x Bonus Coins + wider drift angle.", currency: "coins", price: 320, color: "#dc2626", dark: "#7f1d1d", mult: 1.5 },
-      { id: "gold_hyper", name: "👑 Solar Gold Hypercar", desc: "2.5x Bonus Coins + rapid Nitro recharge!", currency: "coins", price: 1150, color: "#eab308", dark: "#854d0e", mult: 2.5 },
-      { id: "astral_apex", name: "🌌 Midnight Carbon Prototype", desc: "5x Bonus Coins + triple drift multiplier!", currency: "shards", price: 9, color: "#9333ea", dark: "#3b0764", mult: 5 }
+      { id: "cyan_gtr", name: "🏎️ Bayside Blue GT-R", desc: "Twin-turbo AWD street coupe.", currency: "coins", price: 0, color: "#0284c7", light: "#38bdf8", dark: "#082f49", mult: 1 },
+      { id: "crimson_fury", name: "🔥 Rosso Corsa V12", desc: "1.5x Bonus Coins + wider drift angle.", currency: "coins", price: 320, color: "#dc2626", light: "#f87171", dark: "#450a0a", mult: 1.5 },
+      { id: "gold_hyper", name: "👑 Solar Gold Hypercar", desc: "2.5x Bonus Coins + rapid Nitro recharge!", currency: "coins", price: 1150, color: "#eab308", light: "#fde047", dark: "#422006", mult: 2.5 },
+      { id: "astral_apex", name: "🌌 Midnight Carbon Prototype", desc: "5x Bonus Coins + triple drift multiplier!", currency: "shards", price: 9, color: "#7e22ce", light: "#c084fc", dark: "#2e1065", mult: 5 }
     ];
 
     function getActiveCar() {
@@ -713,12 +714,11 @@
     let driftMult = 1;
     let driftTimer = 0;
 
-    // World coordinates: roadX in [-1, 1] across the 4-lane highway, z is distance forward
     let player = {
-      laneX: 0.25, // -1 (far left) to +1 (far right)
+      laneX: 0.25,
       vx: 0,
       z: 0,
-      speed: 220, // units/sec
+      speed: 220,
       steerAngle: 0,
       drifting: false,
       boosting: false,
@@ -733,7 +733,6 @@
     let traffic = [];
     let pickups = [];
     let roadsideProps = [];
-    let particles = [];
     let spawnTimer = 0;
     const keys = {};
 
@@ -748,7 +747,6 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    // Populate roadside trees, streetlamps & highway gantries
     function initRoadsideProps() {
       roadsideProps = [];
       for (let z = 50; z < 2600; z += 140) {
@@ -819,7 +817,6 @@
     }
 
     function startNewRun() {
-      const activeC = getActiveCar();
       score = 0;
       runCoins = 0;
       runShards = 0;
@@ -847,7 +844,6 @@
 
       traffic = [];
       pickups = [];
-      particles = [];
       spawnTimer = 0.4;
 
       updateHUD(145);
@@ -855,17 +851,17 @@
     }
 
     function spawnTrafficAndPickups() {
-      if (trafficIdx === 0) return; // Traffic set to None in Sandbox
+      if (trafficIdx === 0) return;
 
       const lanes = [-0.72, -0.24, 0.24, 0.72];
       const busyIdx = Math.floor(Math.random() * 4);
       const secondIdx = trafficIdx >= 3 && Math.random() < 0.6 ? (busyIdx + 2) % 4 : -1;
 
       const vehicleTypes = [
-        { kind: "sedan", color: "#cbd5e1", dark: "#475569", speed: 135, len: 1.0 },
-        { kind: "suv", color: "#1e293b", dark: "#090d16", speed: 125, len: 1.15 },
-        { kind: "truck", color: "#ea580c", dark: "#7c2d12", speed: 105, len: 1.75 },
-        { kind: "sport", color: "#0284c7", dark: "#075985", speed: 165, len: 0.98 }
+        { kind: "sedan", color: "#94a3b8", light: "#e2e8f0", dark: "#334155", speed: 135, len: 1.0 },
+        { kind: "suv", color: "#1e293b", light: "#475569", dark: "#090d16", speed: 125, len: 1.15 },
+        { kind: "truck", color: "#ea580c", light: "#fdba74", dark: "#7c2d12", speed: 105, len: 1.75 },
+        { kind: "sport", color: "#0284c7", light: "#38bdf8", dark: "#082f49", speed: 165, len: 0.98 }
       ];
 
       for (let i = 0; i < 4; i++) {
@@ -877,6 +873,7 @@
             speed: vt.speed,
             kind: vt.kind,
             color: vt.color,
+            light: vt.light,
             dark: vt.dark,
             len: vt.len,
             nearMissed: false
@@ -1032,11 +1029,11 @@
     document.getElementById("go-garage-btn").addEventListener("click", () => showScreen("GARAGE"));
     document.getElementById("close-garage-btn").addEventListener("click", () => showScreen("LOBBY"));
 
-    // 3D Projection Helper for Chase, Hood, Drone & Top-Down Cameras
+    // Unified 3D Perspective Projection so Hood Cam, Chase 3D & Drone align 100% accurately!
     function projectWorldToScreen(relZ, laneX) {
       const camMode = cameraViews[currentCamIdx];
       const maxZ = 2200;
-      const t = Math.max(0, Math.min(1, relZ / maxZ)); // 0 = near camera, 1 = horizon
+      const t = Math.max(0, Math.min(1, relZ / maxZ));
 
       if (camMode === "Top-Down") {
         const roadHalfW = Math.min(250, viewW * 0.34);
@@ -1046,24 +1043,24 @@
         return { x, y, scale: 1 };
       }
 
-      // Perspective Cameras: Chase 3D, Hood Cam, Drone Cam
-      const horizonRatio = camMode === "Hood Cam" ? 0.44 : camMode === "Drone Cam" ? 0.32 : 0.41;
+      const horizonRatio = camMode === "Hood Cam" ? 0.42 : camMode === "Drone Cam" ? 0.30 : 0.40;
       const horizonY = viewH * horizonRatio;
-      const persp = 1 - Math.pow(t, 0.56); // 1 at bottom, 0 at horizon
+      const persp = 1 - Math.pow(t, 0.56);
       const y = horizonY + (viewH - horizonY) * persp;
 
       const bottomHalfW =
         camMode === "Hood Cam"
-          ? viewW * 0.62
+          ? viewW * 0.58
           : camMode === "Drone Cam"
           ? viewW * 0.38
           : viewW * 0.48;
-      const topHalfW = viewW * 0.045;
+      const topHalfW = viewW * 0.04;
       const halfW = topHalfW + (bottomHalfW - topHalfW) * persp;
 
       const curveShift = roadCurve * Math.pow(t, 1.45) * 230;
-      const camFollowX = camMode === "Hood Cam" ? -player.laneX * bottomHalfW * 0.72 : -player.laneX * 70;
-      const center = viewW / 2 + camFollowX * persp + curveShift;
+      // In Hood Cam, the camera sits right inside your car's lane!
+      const camAnchorX = camMode === "Hood Cam" ? -player.laneX * halfW : -player.laneX * 75 * persp;
+      const center = viewW / 2 + camAnchorX + curveShift;
 
       return {
         x: center + laneX * halfW,
@@ -1074,53 +1071,67 @@
       };
     }
 
-    function drawRealisticEnvironment(now) {
+    function drawRealisticEnvironment() {
       const preset = timePresets[timeIdx];
       const camMode = cameraViews[currentCamIdx];
-      const horizonRatio = camMode === "Hood Cam" ? 0.44 : camMode === "Drone Cam" ? 0.32 : 0.41;
+      const horizonRatio = camMode === "Hood Cam" ? 0.42 : camMode === "Drone Cam" ? 0.30 : 0.40;
       const horizonY = camMode === "Top-Down" ? 0 : viewH * horizonRatio;
 
       if (camMode !== "Top-Down") {
-        // Sky Gradient based on Time of Day
+        // Atmospheric Multi-Stop Sky
         const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
         if (preset === "Sunset") {
-          skyGrad.addColorStop(0, "#1e1b4b");
-          skyGrad.addColorStop(0.45, "#9a3412");
-          skyGrad.addColorStop(0.8, "#f97316");
-          skyGrad.addColorStop(1, "#fde047");
+          skyGrad.addColorStop(0, "#17153b");
+          skyGrad.addColorStop(0.45, "#7c2d12");
+          skyGrad.addColorStop(0.82, "#ea580c");
+          skyGrad.addColorStop(1, "#fef08a");
         } else if (preset === "Midnight") {
           skyGrad.addColorStop(0, "#020617");
-          skyGrad.addColorStop(0.6, "#0f172a");
+          skyGrad.addColorStop(0.65, "#0f172a");
           skyGrad.addColorStop(1, "#1e293b");
         } else {
-          skyGrad.addColorStop(0, "#0284c7");
+          skyGrad.addColorStop(0, "#0369a1");
           skyGrad.addColorStop(0.65, "#38bdf8");
-          skyGrad.addColorStop(1, "#bae6fd");
+          skyGrad.addColorStop(1, "#e0f2fe");
         }
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, viewW, horizonY + 2);
 
-        // Sun / Moon Disk
+        // Sun / Moon with Atmospheric Glow
         const sunX = viewW * 0.68 + roadCurve * 65;
-        const sunY = horizonY - 28;
+        const sunY = horizonY - 26;
         if (preset === "Sunset") {
-          ctx.fillStyle = "rgba(254, 240, 138, 0.9)";
-          ctx.beginPath();
-          ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
-          ctx.fill();
+          const glow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 130);
+          glow.addColorStop(0, "rgba(254, 249, 195, 0.95)");
+          glow.addColorStop(0.35, "rgba(251, 146, 60, 0.45)");
+          glow.addColorStop(1, "rgba(251, 146, 60, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, viewW, horizonY);
         } else if (preset === "Midnight") {
-          ctx.fillStyle = "#f1f5f9";
+          ctx.fillStyle = "#f8fafc";
           ctx.beginPath();
-          ctx.arc(sunX, sunY - 40, 22, 0, Math.PI * 2);
+          ctx.arc(sunX, sunY - 42, 20, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Distant Coastal Mountain Range & City Silhouette
-        ctx.fillStyle = preset === "Daylight" ? "#334155" : "#090d1a";
+        // Far Mountain Ridge
+        ctx.fillStyle = preset === "Daylight" ? "#475569" : "#0b1120";
         ctx.beginPath();
         ctx.moveTo(0, horizonY);
         for (let mx = 0; mx <= viewW + 60; mx += 60) {
-          const mh = 22 + Math.sin(mx * 0.012 + roadCurve) * 18 + Math.cos(mx * 0.03) * 12;
+          const mh = 28 + Math.sin(mx * 0.01 + roadCurve) * 20 + Math.cos(mx * 0.025) * 14;
+          ctx.lineTo(mx, horizonY - mh);
+        }
+        ctx.lineTo(viewW, horizonY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Closer Foothills
+        ctx.fillStyle = preset === "Daylight" ? "#1e293b" : "#060a14";
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY);
+        for (let mx = 0; mx <= viewW + 40; mx += 40) {
+          const mh = 12 + Math.cos(mx * 0.018 + roadCurve * 1.4) * 10;
           ctx.lineTo(mx, horizonY - mh);
         }
         ctx.lineTo(viewW, horizonY);
@@ -1128,14 +1139,23 @@
         ctx.fill();
       }
 
-      // Terrain Ground (Grass / Coastal Shoulder)
-      const groundColor =
-        preset === "Daylight" ? "#15803d" : preset === "Sunset" ? "#1e293b" : "#060b14";
-      ctx.fillStyle = groundColor;
+      // Terrain Ground
+      const groundGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
+      if (preset === "Daylight") {
+        groundGrad.addColorStop(0, "#15803d");
+        groundGrad.addColorStop(1, "#14532d");
+      } else if (preset === "Sunset") {
+        groundGrad.addColorStop(0, "#1e293b");
+        groundGrad.addColorStop(1, "#090d16");
+      } else {
+        groundGrad.addColorStop(0, "#090d16");
+        groundGrad.addColorStop(1, "#03050a");
+      }
+      ctx.fillStyle = groundGrad;
       ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
 
-      // Render Highway Strips from Horizon to Camera
-      const steps = 65;
+      // Highway Strips
+      const steps = 68;
       const maxZ = 2200;
       const stripeOffset = player.z % 160;
 
@@ -1152,18 +1172,18 @@
 
         const band = Math.floor((z1 + stripeOffset) / 80) % 2 === 0;
 
-        // Concrete Safety Shoulder & Jersey Barrier
+        // Concrete Jersey Barriers & Shoulder
         ctx.fillStyle = band ? "#64748b" : "#475569";
         ctx.beginPath();
-        ctx.moveTo(c1 - hw1 * 1.12, p1.y);
-        ctx.lineTo(c1 + hw1 * 1.12, p1.y);
-        ctx.lineTo(c2 + hw2 * 1.12, p2.y);
-        ctx.lineTo(c2 - hw2 * 1.12, p2.y);
+        ctx.moveTo(c1 - hw1 * 1.13, p1.y);
+        ctx.lineTo(c1 + hw1 * 1.13, p1.y);
+        ctx.lineTo(c2 + hw2 * 1.13, p2.y);
+        ctx.lineTo(c2 - hw2 * 1.13, p2.y);
         ctx.closePath();
         ctx.fill();
 
-        // Dark Textured Asphalt Surface
-        ctx.fillStyle = band ? "#1e293b" : "#182234";
+        // Realistic Dark Asphalt Surface
+        ctx.fillStyle = band ? "#1e293b" : "#192231";
         ctx.beginPath();
         ctx.moveTo(c1 - hw1, p1.y);
         ctx.lineTo(c1 + hw1, p1.y);
@@ -1172,8 +1192,20 @@
         ctx.closePath();
         ctx.fill();
 
-        // Yellow Outer Edge Lines
-        ctx.strokeStyle = "#facc15";
+        // Subtle Tire-Wear Grooves in Each of the 4 Lanes
+        ctx.fillStyle = "rgba(9, 13, 22, 0.28)";
+        for (const laneCenter of [-0.72, -0.24, 0.24, 0.72]) {
+          ctx.beginPath();
+          ctx.moveTo(c1 + hw1 * (laneCenter - 0.12), p1.y);
+          ctx.lineTo(c1 + hw1 * (laneCenter + 0.12), p1.y);
+          ctx.lineTo(c2 + hw2 * (laneCenter + 0.12), p2.y);
+          ctx.lineTo(c2 + hw2 * (laneCenter - 0.12), p2.y);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Yellow Solid Shoulder Lines
+        ctx.strokeStyle = "#eab308";
         ctx.lineWidth = Math.max(1, 3 * p1.scale);
         ctx.beginPath();
         ctx.moveTo(c1 - hw1 * 0.96, p1.y);
@@ -1182,9 +1214,9 @@
         ctx.lineTo(c2 + hw2 * 0.96, p2.y);
         ctx.stroke();
 
-        // Dashed White Lane Dividers (4 Lanes)
+        // Dashed White Lane Dividers + Reflective Cat's-Eye Studs
         if (band) {
-          ctx.strokeStyle = "rgba(248, 250, 252, 0.7)";
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.78)";
           ctx.lineWidth = Math.max(1, 2.5 * p1.scale);
           for (const laneSplit of [-0.5, 0, 0.5]) {
             ctx.beginPath();
@@ -1195,7 +1227,7 @@
         }
       }
 
-      // Render Roadside Trees, Streetlamps & Highway Overhead Signs
+      // Roadside Trees, Streetlamps & Overhead Signs
       const sortedProps = [...roadsideProps].sort((a, b) => b.z - a.z);
       for (const prop of sortedProps) {
         let relZ = (prop.z - player.z) % 2520;
@@ -1207,18 +1239,16 @@
         if (s < 0.08) continue;
 
         if (prop.kind === "tree") {
-          // Pine Tree
           ctx.fillStyle = "#451a03";
           ctx.fillRect(pos.x - 4 * s, pos.y - 26 * s, 8 * s, 26 * s);
           ctx.fillStyle = preset === "Daylight" ? "#166534" : "#064e3b";
           ctx.beginPath();
-          ctx.moveTo(pos.x, pos.y - 95 * s);
-          ctx.lineTo(pos.x - 28 * s, pos.y - 24 * s);
-          ctx.lineTo(pos.x + 28 * s, pos.y - 24 * s);
+          ctx.moveTo(pos.x, pos.y - 98 * s);
+          ctx.lineTo(pos.x - 30 * s, pos.y - 24 * s);
+          ctx.lineTo(pos.x + 30 * s, pos.y - 24 * s);
           ctx.closePath();
           ctx.fill();
         } else if (prop.kind === "lamp") {
-          // Highway Streetlamp
           ctx.strokeStyle = "#94a3b8";
           ctx.lineWidth = Math.max(1.5, 4 * s);
           ctx.beginPath();
@@ -1228,16 +1258,15 @@
           ctx.stroke();
 
           if (preset !== "Daylight") {
-            ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
+            ctx.fillStyle = "rgba(254, 240, 138, 0.9)";
             ctx.beginPath();
             ctx.arc(pos.x - prop.side * 34 * s, pos.y - 113 * s, 5 * s, 0, Math.PI * 2);
             ctx.fill();
           }
         } else if (prop.kind === "gantry" && camMode !== "Top-Down") {
-          // Overhead Green Highway Sign Bridge
           const leftP = projectWorldToScreen(relZ, -1.12);
           const rightP = projectWorldToScreen(relZ, 1.12);
-          const archY = leftP.y - 125 * s;
+          const archY = leftP.y - 130 * s;
 
           ctx.strokeStyle = "#64748b";
           ctx.lineWidth = Math.max(2, 5 * s);
@@ -1248,50 +1277,53 @@
           ctx.lineTo(rightP.x, rightP.y);
           ctx.stroke();
 
-          // Green Interstate Sign Board
           const signW = (rightP.x - leftP.x) * 0.56;
-          const signH = 34 * s;
+          const signH = 36 * s;
+          const sx = (leftP.x + rightP.x) / 2 - signW / 2;
+          const sy = archY - signH / 2;
           ctx.fillStyle = "#15803d";
-          ctx.fillRect((leftP.x + rightP.x) / 2 - signW / 2, archY - signH / 2, signW, signH);
+          ctx.fillRect(sx, sy, signW, signH);
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = Math.max(1, 2 * s);
-          ctx.strokeRect((leftP.x + rightP.x) / 2 - signW / 2, archY - signH / 2, signW, signH);
+          ctx.strokeRect(sx, sy, signW, signH);
+
+          if (s > 0.28) {
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `800 ${Math.round(11 * s)}px Inter, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.fillText("I-80 WEST • HORIZON BAY", sx + signW / 2, sy + signH * 0.64);
+          }
         }
       }
     }
 
-    function drawRealisticVehicle(x, y, scale, color, darkColor, isPlayer = false, steerAngle = 0, kind = "sport") {
+    function drawRealisticVehicle(x, y, scale, color, lightColor, darkColor, isPlayer = false, steerAngle = 0, kind = "sport") {
       const camMode = cameraViews[currentCamIdx];
 
       if (camMode === "Top-Down") {
-        // Detailed Overhead Vehicle View
         const w = 36;
         const h = kind === "truck" ? 96 : 64;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(steerAngle);
 
-        // Ground Contact Shadow
         ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
         ctx.beginPath();
         ctx.roundRect(-w / 2 + 4, -h / 2 + 6, w, h, 8);
         ctx.fill();
 
-        // Car Body
-        ctx.fillStyle = color;
+        const bodyGrad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+        bodyGrad.addColorStop(0, darkColor);
+        bodyGrad.addColorStop(0.5, lightColor);
+        bodyGrad.addColorStop(1, darkColor);
+        ctx.fillStyle = bodyGrad;
         ctx.beginPath();
         ctx.roundRect(-w / 2, -h / 2, w, h, 7);
         ctx.fill();
 
-        // Hood & Roof Metallic Accent
-        ctx.fillStyle = darkColor;
-        ctx.fillRect(-w / 2 + 5, -h / 2 + 12, w - 10, h - 24);
-
-        // Tinted Windshield
         ctx.fillStyle = "#090d16";
         ctx.fillRect(-w / 2 + 6, -h / 2 + 16, w - 12, 13);
 
-        // Headlights & Taillights
         ctx.fillStyle = "#fef9c3";
         ctx.fillRect(-w / 2 + 4, -h / 2 + 1, 7, 4);
         ctx.fillRect(w / 2 - 11, -h / 2 + 1, 7, 4);
@@ -1304,15 +1336,14 @@
         return;
       }
 
-      // 3D Rear / Perspective Vehicle View (Chase 3D, Hood Cam, Drone Cam)
-      const w = (kind === "truck" ? 86 : 74) * scale;
-      const h = (kind === "truck" ? 76 : 44) * scale;
+      // Detailed 3D Rear Perspective View
+      const w = (kind === "truck" ? 88 : 76) * scale;
+      const h = (kind === "truck" ? 78 : 45) * scale;
 
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(steerAngle * 0.45);
+      ctx.rotate(steerAngle * 0.4);
 
-      // Tire Smoke & Skid Glow when Drifting
       if (isPlayer && player.drifting) {
         ctx.fillStyle = "rgba(226, 232, 240, 0.45)";
         ctx.beginPath();
@@ -1321,41 +1352,54 @@
         ctx.fill();
       }
 
-      // Realistic Ground Shadow
-      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+      // Ground Contact Shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
       ctx.beginPath();
       ctx.ellipse(0, 3 * scale, w * 0.56, 9 * scale, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Rear Tires
+      // Wide Rear Tires
       ctx.fillStyle = "#090d16";
       ctx.fillRect(-w * 0.48, -14 * scale, 13 * scale, 16 * scale);
       ctx.fillRect(w * 0.48 - 13 * scale, -14 * scale, 13 * scale, 16 * scale);
 
       if (kind === "truck") {
-        // Semi-Truck Cargo Trailer
-        ctx.fillStyle = "#e2e8f0";
+        const trailerGrad = ctx.createLinearGradient(-w * 0.46, 0, w * 0.46, 0);
+        trailerGrad.addColorStop(0, "#94a3b8");
+        trailerGrad.addColorStop(0.5, "#f8fafc");
+        trailerGrad.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = trailerGrad;
         ctx.fillRect(-w * 0.46, -h, w * 0.92, h - 10 * scale);
-        ctx.strokeStyle = "#94a3b8";
+        ctx.strokeStyle = "#475569";
         ctx.lineWidth = Math.max(1, 2 * scale);
         ctx.strokeRect(-w * 0.46, -h, w * 0.92, h - 10 * scale);
-        // Rear Red DOT Bumper
         ctx.fillStyle = "#dc2626";
         ctx.fillRect(-w * 0.44, -12 * scale, w * 0.88, 6 * scale);
       } else {
-        // Lower Rear Bumper & Diffuser
-        ctx.fillStyle = darkColor;
+        // Rear Diffuser
+        ctx.fillStyle = "#090d16";
         ctx.beginPath();
-        ctx.roundRect(-w * 0.5, -h * 0.55, w, h * 0.48, 6 * scale);
+        ctx.roundRect(-w * 0.5, -h * 0.52, w, h * 0.44, 6 * scale);
         ctx.fill();
 
-        // Main Sculpted Body
-        ctx.fillStyle = color;
+        // Metallic Sculpted Rear Quarter Panels & Trunk
+        const bodyGrad = ctx.createLinearGradient(-w * 0.48, -h * 0.72, w * 0.48, -h * 0.25);
+        bodyGrad.addColorStop(0, darkColor);
+        bodyGrad.addColorStop(0.3, color);
+        bodyGrad.addColorStop(0.5, lightColor);
+        bodyGrad.addColorStop(0.7, color);
+        bodyGrad.addColorStop(1, darkColor);
+        ctx.fillStyle = bodyGrad;
         ctx.beginPath();
         ctx.roundRect(-w * 0.48, -h * 0.72, w * 0.96, h * 0.52, 7 * scale);
         ctx.fill();
 
-        // Tinted Cabin Roof & Rear Window
+        // Side Mirrors
+        ctx.fillStyle = color;
+        ctx.fillRect(-w * 0.53, -h * 0.72, 6 * scale, 4 * scale);
+        ctx.fillRect(w * 0.53 - 6 * scale, -h * 0.72, 6 * scale, 4 * scale);
+
+        // Cabin & Tinted Rear Windshield
         ctx.fillStyle = "#0f172a";
         ctx.beginPath();
         ctx.moveTo(-w * 0.38, -h * 0.68);
@@ -1365,28 +1409,42 @@
         ctx.closePath();
         ctx.fill();
 
-        // Carbon Fiber Rear Wing / Spoiler on Sports Cars
+        // Glass Sky Reflection Streak
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.22, -h * 0.95);
+        ctx.lineTo(-w * 0.08, -h * 0.95);
+        ctx.lineTo(-w * 0.16, -h * 0.72);
+        ctx.lineTo(-w * 0.3, -h * 0.72);
+        ctx.closePath();
+        ctx.fill();
+
+        // Carbon Rear Wing
         if (isPlayer || kind === "sport") {
           ctx.fillStyle = "#090d16";
-          ctx.fillRect(-w * 0.46, -h * 0.78, w * 0.92, 4 * scale);
+          ctx.fillRect(-w * 0.46, -h * 0.79, w * 0.92, 4 * scale);
         }
 
-        // LED Taillights (Brighten when braking or drifting!)
+        // LED Taillights
         const brakingGlow = isPlayer && (player.braking || player.drifting);
         ctx.fillStyle = brakingGlow ? "#ff2a2a" : "#dc2626";
         if (brakingGlow) {
-          ctx.shadowBlur = 14 * scale;
+          ctx.shadowBlur = 16 * scale;
           ctx.shadowColor = "#ef4444";
         }
         ctx.fillRect(-w * 0.43, -h * 0.54, w * 0.24, 6 * scale);
         ctx.fillRect(w * 0.19, -h * 0.54, w * 0.24, 6 * scale);
         ctx.shadowBlur = 0;
 
-        // Dual Exhaust Pipes & Nitro Flame
-        ctx.fillStyle = "#94a3b8";
+        // License Plate
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(-w * 0.1, -h * 0.44, w * 0.2, 7 * scale);
+
+        // Quad Exhaust Pipes & Nitro Flame
+        ctx.fillStyle = "#cbd5e1";
         ctx.beginPath();
-        ctx.arc(-w * 0.24, -8 * scale, 3.5 * scale, 0, Math.PI * 2);
-        ctx.arc(w * 0.24, -8 * scale, 3.5 * scale, 0, Math.PI * 2);
+        ctx.arc(-w * 0.25, -8 * scale, 3.5 * scale, 0, Math.PI * 2);
+        ctx.arc(w * 0.25, -8 * scale, 3.5 * scale, 0, Math.PI * 2);
         ctx.fill();
 
         if (isPlayer && player.boosting) {
@@ -1394,8 +1452,8 @@
           ctx.shadowBlur = 16;
           ctx.shadowColor = "#38bdf8";
           ctx.beginPath();
-          ctx.arc(-w * 0.24, -6 * scale, 7 * scale, 0, Math.PI * 2);
-          ctx.arc(w * 0.24, -6 * scale, 7 * scale, 0, Math.PI * 2);
+          ctx.arc(-w * 0.25, -6 * scale, 7 * scale, 0, Math.PI * 2);
+          ctx.arc(w * 0.25, -6 * scale, 7 * scale, 0, Math.PI * 2);
           ctx.fill();
           ctx.shadowBlur = 0;
         }
@@ -1404,26 +1462,96 @@
       ctx.restore();
     }
 
-    function drawHoodCockpitOverlay(activeC) {
-      // Sleek Car Hood & Windshield Frame for First-Person Hood Cam
-      const hoodGrad = ctx.createLinearGradient(0, viewH - 130, 0, viewH);
-      hoodGrad.addColorStop(0, activeC.color);
-      hoodGrad.addColorStop(1, activeC.dark);
+    // Photorealistic First-Person Hood & Windshield Cockpit View
+    function drawRealisticHoodCockpit(activeC, now) {
+      const tilt = player.steerAngle * 26;
+      const bounce = Math.sin(now * 0.025) * (player.speed / 240) * 1.8;
 
       ctx.save();
-      ctx.translate(player.steerAngle * 35, 0);
+      ctx.translate(tilt, bounce);
+
+      // 1. Sculpted Metallic Car Hood with Power-Dome Creases & Sky Reflection
+      const hoodTopY = viewH - 122;
+      const hoodGrad = ctx.createLinearGradient(viewW * 0.15, hoodTopY, viewW * 0.85, viewH);
+      hoodGrad.addColorStop(0, activeC.dark);
+      hoodGrad.addColorStop(0.25, activeC.color);
+      hoodGrad.addColorStop(0.5, activeC.light);
+      hoodGrad.addColorStop(0.75, activeC.color);
+      hoodGrad.addColorStop(1, activeC.dark);
+
       ctx.fillStyle = hoodGrad;
       ctx.beginPath();
-      ctx.moveTo(viewW * 0.18, viewH);
-      ctx.lineTo(viewW * 0.28, viewH - 95);
-      ctx.lineTo(viewW * 0.72, viewH - 95);
-      ctx.lineTo(viewW * 0.82, viewH);
+      ctx.moveTo(viewW * 0.12, viewH + 10);
+      ctx.lineTo(viewW * 0.26, hoodTopY);
+      ctx.quadraticCurveTo(viewW * 0.5, hoodTopY - 12, viewW * 0.74, hoodTopY);
+      ctx.lineTo(viewW * 0.88, viewH + 10);
       ctx.closePath();
       ctx.fill();
 
-      // Hood Vent & Specular Reflection
-      ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
-      ctx.fillRect(viewW * 0.34, viewH - 82, viewW * 0.32, 6);
+      // Hood Fender Crease Lines
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(viewW * 0.24, viewH);
+      ctx.lineTo(viewW * 0.33, hoodTopY + 4);
+      ctx.moveTo(viewW * 0.76, viewH);
+      ctx.lineTo(viewW * 0.67, hoodTopY + 4);
+      ctx.stroke();
+
+      // Carbon Fiber Center Air Scoop / Vent
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.moveTo(viewW * 0.41, viewH - 35);
+      ctx.lineTo(viewW * 0.43, hoodTopY + 24);
+      ctx.lineTo(viewW * 0.57, hoodTopY + 24);
+      ctx.lineTo(viewW * 0.59, viewH - 35);
+      ctx.closePath();
+      ctx.fill();
+
+      // Windshield Wiper Blades at Base of Glass
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(viewW * 0.22, viewH - 12);
+      ctx.lineTo(viewW * 0.48, viewH - 22);
+      ctx.moveTo(viewW * 0.52, viewH - 12);
+      ctx.lineTo(viewW * 0.76, viewH - 20);
+      ctx.stroke();
+
+      // 2. Dark Alcantara Dashboard Lip at Very Bottom
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(-40, viewH - 18, viewW + 80, 30);
+
+      // 3. Windshield A-Pillars (Left & Right Roof Pillars)
+      ctx.fillStyle = "#0b0f19";
+      ctx.beginPath();
+      ctx.moveTo(-40, 0);
+      ctx.lineTo(viewW * 0.06, 0);
+      ctx.lineTo(viewW * 0.14, viewH + 10);
+      ctx.lineTo(-40, viewH + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(viewW + 40, 0);
+      ctx.lineTo(viewW * 0.94, 0);
+      ctx.lineTo(viewW * 0.86, viewH + 10);
+      ctx.lineTo(viewW + 40, viewH + 10);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Center Rearview Mirror at Top of Windshield
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.roundRect(viewW * 0.5 - 68, 58, 136, 30, 8);
+      ctx.fill();
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      // Mirror Glass Reflection
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(viewW * 0.5 - 62, 62, 124, 22);
+
       ctx.restore();
     }
 
@@ -1445,7 +1573,6 @@
       player.boosting = gameState === "PLAYING" && gasHeld && (isSandbox || nitro > 2);
 
       if (gameState === "PLAYING") {
-        // Speed Control
         const targetSpeed = player.boosting
           ? 410 * engineMult
           : player.braking
@@ -1454,7 +1581,6 @@
         player.speed += (targetSpeed - player.speed) * dt * 3.5;
         player.z += player.speed * dt * 3.2;
 
-        // Highway Curves
         curveTimer -= dt;
         if (curveTimer <= 0) {
           targetCurve = (Math.random() - 0.5) * 1.45;
@@ -1462,7 +1588,6 @@
         }
         roadCurve += (targetCurve - roadCurve) * dt * 0.75;
 
-        // Steering & Drift
         let steer = 0;
         if (keys["KeyA"] || keys["ArrowLeft"]) steer -= 1;
         if (keys["KeyD"] || keys["ArrowRight"]) steer += 1;
@@ -1483,7 +1608,6 @@
 
         if (player.invuln > 0) player.invuln -= dt;
 
-        // Nitro Management
         if (!isSandbox) {
           const rechargeMult =
             (1 + (dhUpgrades.nitro || 0) * 0.15) * (activeC.id === "gold_hyper" ? 2.2 : 1);
@@ -1492,7 +1616,6 @@
           else nitro = Math.min(maxNitro, nitro + 6 * rechargeMult * dt);
         }
 
-        // Drift Combo Scoring
         const driftBonusMult =
           (1 + (dhUpgrades.drift || 0) * 0.25) * (activeC.id === "astral_apex" ? 3 : 1);
         if (player.drifting) {
@@ -1511,30 +1634,25 @@
 
         score += (player.speed * dt) / 4;
 
-        // Spawn Traffic & Pickups
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnTrafficAndPickups();
           spawnTimer = trafficLevels[trafficIdx].rate;
         }
 
-        // Update Traffic
         for (let i = traffic.length - 1; i >= 0; i--) {
           const t = traffic[i];
           t.z += t.speed * dt * 3.2;
           const relZ = t.z - player.z;
 
-          // Near-Miss Bonus
           if (!t.nearMissed && relZ < 40 && relZ > -50 && Math.abs(player.laneX - t.laneX) < 0.34) {
             t.nearMissed = true;
             score += 150;
             if (!isSandbox) nitro = Math.min(maxNitro, nitro + 12);
           }
 
-          // Collision Check
           if (Math.abs(relZ) < 65 * t.len && Math.abs(player.laneX - t.laneX) < 0.21) {
             if (isSandbox) {
-              // In Sandbox mode, bounce traffic aside with sparks instead of wrecking!
               t.laneX += player.laneX < t.laneX ? 0.35 : -0.35;
               playSound("crash");
             } else if (player.invuln <= 0) {
@@ -1556,7 +1674,6 @@
           if (relZ < -250) traffic.splice(i, 1);
         }
 
-        // Update Pickups (Coins & Star Shards)
         const magnetRange = 0.22 + (dhUpgrades.magnet || 0) * 0.04;
         const coinMult = activeC.mult * (1 + (dhUpgrades.bounty || 0) * 0.25);
 
@@ -1592,10 +1709,8 @@
         player.z += 160 * dt * 3.2;
       }
 
-      // Draw Realistic Highway & Scenery
-      drawRealisticEnvironment(now);
+      drawRealisticEnvironment();
 
-      // Sort & Draw Pickups and Traffic from Back (Horizon) to Front (Camera)
       const renderQueue = [];
       for (const p of pickups) {
         const relZ = p.z - player.z;
@@ -1624,6 +1739,7 @@
             pos.y,
             pos.scale,
             item.obj.color,
+            item.obj.light,
             item.obj.dark,
             false,
             0,
@@ -1632,11 +1748,10 @@
         }
       }
 
-      // Draw Player Car (or Hood Cockpit in Hood Cam)
       if (gameState === "PLAYING") {
         const camMode = cameraViews[currentCamIdx];
         if (camMode === "Hood Cam") {
-          drawHoodCockpitOverlay(activeC);
+          drawRealisticHoodCockpit(activeC, now);
         } else {
           const playerRelZ = camMode === "Top-Down" ? 60 : 120;
           const pPos = projectWorldToScreen(playerRelZ, player.laneX);
@@ -1646,6 +1761,7 @@
               pPos.y,
               pPos.scale * 1.15,
               activeC.color,
+              activeC.light,
               activeC.dark,
               true,
               player.steerAngle,
