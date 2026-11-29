@@ -26,7 +26,7 @@
 
     .hub-wrapper {
       width: 100%;
-      max-width: 1040px;
+      max-width: 1080px;
       display: flex;
       flex-direction: column;
       gap: 2rem;
@@ -106,7 +106,7 @@
 
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 1.25rem;
     }
 
@@ -154,6 +154,11 @@
     .dash-icon {
       background: linear-gradient(135deg, #a855f7, #ec4899);
       box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
+    }
+
+    .drift-icon {
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
     }
 
     .status-badge {
@@ -216,6 +221,11 @@
       box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
     }
 
+    .drift-link {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+    }
+
     .play-link:hover {
       filter: brightness(1.1);
     }
@@ -236,7 +246,7 @@
 
     <div class="grid-header">
       <h2>All Popular Games</h2>
-      <span>3 Playable • Shared Wallet Enabled</span>
+      <span>4 Playable • Shared Wallet Enabled</span>
     </div>
 
     <main class="games-grid">
@@ -285,11 +295,11 @@
         <div>
           <div class="card-top">
             <div class="game-icon dash-icon">⚡</div>
-            <span class="status-badge badge-live">● New</span>
+            <span class="status-badge badge-live">● Popular</span>
           </div>
           <div class="card-body" style="margin-top: 1rem;">
             <h3>Neon Dash</h3>
-            <p>High-speed cyber runner! Double-jump over laser spikes, trigger Fever Overdrive, and unlock elite runners.</p>
+            <p>High-speed cyber runner! Multi-jump across hover platforms, bounce off Boost Pads, and trigger Fever Overdrive.</p>
             <div class="card-stats">
               <span>🏆 Best: <strong id="nd-best">0m</strong></span>
               <span>•</span>
@@ -298,6 +308,26 @@
           </div>
         </div>
         <a href="neondash.html" class="play-link dash-link">▶ Play Neon Dash</a>
+      </article>
+
+      <!-- Game 4: Drift Horizon -->
+      <article class="game-card playable">
+        <div>
+          <div class="card-top">
+            <div class="game-icon drift-icon">🏎️</div>
+            <span class="status-badge badge-live">● New</span>
+          </div>
+          <div class="card-body" style="margin-top: 1rem;">
+            <h3>Drift Horizon</h3>
+            <p>Carve around curved neon highways, hold Drift for huge multipliers, fire Nitro Boosts, and tune supercars.</p>
+            <div class="card-stats">
+              <span>🏆 Best: <strong id="dh-best">0</strong></span>
+              <span>•</span>
+              <span>🔥 Nitro Drift</span>
+            </div>
+          </div>
+        </div>
+        <a href="drifthorizon.html" class="play-link drift-link">▶ Play Drift Horizon</a>
       </article>
     </main>
   </div>
@@ -310,6 +340,7 @@
     const kvBest = parseInt(localStorage.getItem("kv_best_score") || "0", 10);
     const kvWave = parseInt(localStorage.getItem("kv_best_wave") || "1", 10);
     const ndBest = parseInt(localStorage.getItem("nd_best_dist") || "0", 10);
+    const dhBest = parseInt(localStorage.getItem("dh_best_score") || "0", 10);
 
     document.getElementById("hub-coins").textContent = coins.toLocaleString();
     document.getElementById("hub-shards").textContent = shards.toLocaleString();
@@ -318,6 +349,7 @@
     document.getElementById("kv-best").textContent = kvBest.toLocaleString();
     document.getElementById("kv-wave").textContent = kvWave;
     document.getElementById("nd-best").textContent = `${ndBest.toLocaleString()}m`;
+    document.getElementById("dh-best").textContent = dhBest.toLocaleString();
   </script>
 </body>
 </html>
