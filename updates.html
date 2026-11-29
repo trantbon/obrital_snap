@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Updates & Patch Notes 📢 | Popular Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #050811;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 4rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 0.85rem 1.2rem;
+      border-radius: 18px;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: #4ade80;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 22px;
+      padding: 1.75rem;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #4ade80, #38bdf8, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .update-card {
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 20px;
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .update-card.latest {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 35px rgba(14, 165, 233, 0.12);
+    }
+
+    .update-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding-bottom: 0.65rem;
+    }
+
+    .version-tag {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .version-tag.new {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: rgba(74, 222, 128, 0.5);
+      color: #86efac;
+    }
+
+    .update-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .update-date {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .change-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .change-list li {
+      padding-left: 1.35rem;
+      position: relative;
+    }
+
+    .change-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: #4ade80;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="nav-links">
+        <a href="index.html" class="nav-btn">🎮 Popular Games Hub</a>
+        <a href="minecraft.html" class="nav-btn">🧱 Voxel Craft</a>
+        <a href="chess.html" class="nav-btn">♟️ Grandmaster Chess</a>
+      </div>
+      <span style="font-size:0.78rem; font-weight:800; color:#fde047;" id="wallet-summary">🪙 0 • 💠 0</span>
+    </div>
+
+    <div class="hero">
+      <h1>📢 Arcade Updates & Patch Notes</h1>
+      <p>Every new game, texture upgrade, and feature added to Popular Games—all tracked in one place.</p>
+    </div>
+
+    <!-- UPDATE 4 -->
+    <div class="update-card latest">
+      <div class="update-header">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <span class="version-tag new">Latest • v1.4</span>
+          <h2 class="update-title">♟️ Grandmaster Chess & Updates Page</h2>
+        </div>
+        <span class="update-date">November 2026</span>
+      </div>
+      <ul class="change-list">
+        <li><strong>New Game — Grandmaster Chess (<code>chess.html</code>):</strong> Play against a 2-ply Smart Chess Bot or a friend in Local 2-Player mode with full check, checkmate, stalemate, castling, and pawn promotion rules.</li>
+        <li><strong>Shared Arcade Rewards:</strong> Winning a Chess match awards <strong>+75 🪙 Coins</strong> and <strong>+2 💠 Star Shards</strong> directly to your shared wallet.</li>
+        <li><strong>Patch Notes Hub (<code>updates.html</code>):</strong> Added this dedicated Updates page so players can see every new release and feature change.</li>
+      </ul>
+    </div>
+
+    <!-- UPDATE 3 -->
+    <div class="update-card">
+      <div class="update-header">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <span class="version-tag">v1.3</span>
+          <h2 class="update-title">⛶ Universal Fullscreen & Voxel Craft World Setup</h2>
+        </div>
+        <span class="update-date">November 2026</span>
+      </div>
+      <ul class="change-list">
+        <li><strong>Universal Fullscreen Mode (<code>fullscreen.js</code>):</strong> Added a floating <strong>⛶ Fullscreen (F)</strong> button across every game in the arcade.</li>
+        <li><strong>Pre-Game World Setup Screen:</strong> Configure <strong>Peaceful, Easy, Normal, or Hard</strong> difficulty, toggle <strong>Cheats ON/OFF</strong>, and copy or paste shareable <strong>Multiplayer World Seed Codes</strong> before launching.</li>
+        <li><strong>Textured Mobs, Steve Skin & Non-Repeating Terrain:</strong> Added pixel-art faces and skins to Zombies, Skeletons, Creepers, Pigs, Sheep, and Cows, plus multi-octave fBm fractal terrain so hills and biomes never repeat.</li>
+      </ul>
+    </div>
+
+    <!-- UPDATE 2 -->
+    <div class="update-card">
+      <div class="update-header">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <span class="version-tag">v1.2</span>
+          <h2 class="update-title">🌙 Voxel Craft: Day/Night Cycle, Biomes & 3×3 Crafting</h2>
+        </div>
+        <span class="update-date">November 2026</span>
+      </div>
+      <ul class="change-list">
+        <li><strong>Live Day & Night Cycle:</strong> Orbiting Sun and Moon with hostile Zombies, Skeletons, and Creepers spawning only after sunset and burning in sunlight at dawn.</li>
+        <li><strong>4 Distinct Biomes:</strong> Explore Oak Forests, Birch Woods, Hot Deserts with Cacti, and Snowy Taiga Peaks rich in Coal, Iron, Gold, and Diamond ores.</li>
+        <li><strong>Expanded Crafting & Beds:</strong> Craft Iron & Diamond tools/armor, Glass, Torch Lamps, and Wool Beds that let you sleep through the night.</li>
+      </ul>
+    </div>
+
+    <!-- UPDATE 1 -->
+    <div class="update-card">
+      <div class="update-header">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <span class="version-tag">v1.0</span>
+          <h2 class="update-title">🚀 Popular Games Hub Launch</h2>
+        </div>
+        <span class="update-date">November 2026</span>
+      </div>
+      <ul class="change-list">
+        <li><strong>Arcade Launch:</strong> Released the main Popular Games portal with a unified 🪙 Coins & 💠 Star Shards save system across games.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const c = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    const s = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    document.getElementById("wallet-summary").textContent = `🪙 ${c.toLocaleString()} • 💠 ${s.toLocaleString()}`;
+  </script>
+  <script src="fullscreen.js"></script>
+</body>
+</html>
