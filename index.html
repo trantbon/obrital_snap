@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Popular Games 🕹️ | Play Free Arcade Games</title>
+  <title>Popular Games | Arcade Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -16,407 +16,393 @@
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at top, #1e1b4b 0%, #070a12 65%, #020308 100%);
+      background: #060913;
       color: #f8fafc;
       min-height: 100vh;
-      padding: 2rem 1.25rem;
+      padding: 1.75rem 1.25rem 4rem;
       display: flex;
       justify-content: center;
     }
 
-    .hub-wrapper {
+    .hub-container {
       width: 100%;
-      max-width: 1080px;
+      max-width: 1180px;
       display: flex;
       flex-direction: column;
-      gap: 2rem;
+      gap: 1.75rem;
     }
 
-    .hub-header {
-      background: rgba(15, 23, 42, 0.8);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 24px;
-      padding: 1.5rem 2rem;
+    /* TOP HEADER BANNER */
+    .hero-header {
+      background: linear-gradient(135deg, #101729, #151e33);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 22px;
+      padding: 1.65rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 1.25rem;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    .brand h1 {
-      font-size: 2.15rem;
+    .brand-title {
+      font-size: 2rem;
       font-weight: 900;
-      background: linear-gradient(to right, #38bdf8, #34d399, #fb923c);
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #38bdf8, #4ade80, #facc15);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
     }
 
-    .brand p {
+    .brand-sub {
       color: #94a3b8;
-      font-size: 0.92rem;
-      margin-top: 0.25rem;
+      font-size: 0.88rem;
+      margin-top: 0.3rem;
+      font-weight: 500;
     }
 
     .wallet-bar {
       display: flex;
+      align-items: center;
       gap: 0.65rem;
       flex-wrap: wrap;
     }
 
-    .currency-chip {
-      padding: 0.55rem 0.95rem;
-      border-radius: 14px;
-      font-size: 0.88rem;
+    .pill-badge {
+      padding: 0.52rem 1rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .chip-coins {
-      background: rgba(234, 179, 8, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      color: #fde047;
+    .pill-updates {
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #86efac;
+      cursor: pointer;
     }
 
-    .chip-shards {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+    .pill-updates:hover {
+      transform: translateY(-2px);
+      border-color: #4ade80;
+      color: #ffffff;
+    }
+
+    .pill-shards {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
       color: #7dd3fc;
     }
 
-    .grid-header {
+    .pill-coins {
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fde047;
+    }
+
+    /* SECTION HEADER */
+    .section-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 0 0.2rem;
     }
 
-    .grid-header h2 {
-      font-size: 1.2rem;
+    .section-row h2 {
+      font-size: 1.15rem;
       font-weight: 800;
-      color: #e2e8f0;
+      color: #f8fafc;
     }
 
-    .grid-header span {
+    .section-row span {
       font-size: 0.8rem;
-      color: #64748b;
       font-weight: 600;
+      color: #64748b;
     }
 
+    /* 3-COLUMN RESPONSIVE GAME GRID */
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.35rem;
+    }
+
+    @media (max-width: 960px) {
+      .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .game-card {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 22px;
-      padding: 1.5rem;
+      background: linear-gradient(160deg, #131b2e, #0c1220);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 1.35rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.25rem;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      gap: 1.15rem;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .game-card.playable:hover {
-      transform: translateY(-5px);
-      border-color: #38bdf8;
-      box-shadow: 0 15px 35px rgba(56, 189, 248, 0.22);
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(148, 163, 184, 0.38);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
     }
 
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      margin-bottom: 0.95rem;
     }
 
-    .game-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.8rem;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+      font-size: 1.35rem;
     }
 
-    .krillion-icon {
-      background: linear-gradient(135deg, #f43f5e, #8b5cf6);
-      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
-    }
-
-    .dash-icon {
-      background: linear-gradient(135deg, #a855f7, #ec4899);
-      box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
-    }
-
-    .drift-icon {
-      background: linear-gradient(135deg, #f97316, #ef4444);
-      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
-    }
-
-    .miner-icon {
-      background: linear-gradient(135deg, #10b981, #059669);
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
-    }
-
-    .voxel-icon {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.35);
-    }
-
-    .status-badge {
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 0.28rem 0.65rem;
+    .tag-pill {
+      padding: 0.24rem 0.62rem;
       border-radius: 999px;
-    }
-
-    .badge-live {
-      background: rgba(34, 197, 94, 0.16);
-      color: #4ade80;
-      border: 1px solid rgba(74, 222, 128, 0.4);
-    }
-
-    .card-body h3 {
-      font-size: 1.3rem;
+      font-size: 0.66rem;
       font-weight: 800;
-      margin-bottom: 0.4rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #86efac;
     }
 
-    .card-body p {
-      font-size: 0.86rem;
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
       color: #94a3b8;
-      line-height: 1.5;
+      line-height: 1.48;
+      margin-bottom: 0.95rem;
     }
 
     .card-stats {
-      display: flex;
-      gap: 0.75rem;
-      margin-top: 0.85rem;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
     }
 
-    .play-link {
+    .play-btn {
       display: block;
+      width: 100%;
       text-align: center;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
+      color: #ffffff;
       text-decoration: none;
-      padding: 0.85rem;
-      border-radius: 14px;
+      padding: 0.74rem 1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
       font-weight: 800;
-      font-size: 0.95rem;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
-      transition: filter 0.15s ease;
+      transition: filter 0.15s ease, transform 0.12s ease;
     }
 
-    .krillion-link {
-      background: linear-gradient(135deg, #f43f5e, #7c3aed);
-      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
-    }
-
-    .dash-link {
-      background: linear-gradient(135deg, #a855f7, #ec4899);
-      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35);
-    }
-
-    .drift-link {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
-    }
-
-    .miner-link {
-      background: linear-gradient(135deg, #10b981, #059669);
-      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
-    }
-
-    .voxel-link {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35);
-    }
-
-    .play-link:hover {
-      filter: brightness(1.1);
+    .play-btn:hover {
+      filter: brightness(1.08);
     }
   </style>
 </head>
 <body>
-  <div class="hub-wrapper">
-    <header class="hub-header">
-      <div class="brand">
-        <h1>POPULAR GAMES 🕹️</h1>
-        <p>Shared Coins & Star Shards across every game you play</p>
+  <div class="hub-container">
+    <!-- TOP HEADER -->
+    <header class="hero-header">
+      <div>
+        <h1 class="brand-title">POPULAR GAMES 🕹️</h1>
+        <p class="brand-sub">Shared Coins & Star Shards across every game you play</p>
       </div>
       <div class="wallet-bar">
-        <div class="currency-chip chip-shards">💠 <span id="hub-shards">0</span> Shards</div>
-        <div class="currency-chip chip-coins">🪙 <span id="hub-coins">0</span> Coins</div>
+        <a href="updates.html" class="pill-badge pill-updates">📢 Updates</a>
+        <div class="pill-badge pill-shards">✦ <span id="shards-val">0</span> Shards</div>
+        <div class="pill-badge pill-coins">🪙 <span id="coins-val">0</span> Coins</div>
       </div>
     </header>
 
-    <div class="grid-header">
+    <!-- SECTION LABEL -->
+    <div class="section-row">
       <h2>All Popular Games</h2>
-      <span>6 Playable • Shared Wallet Enabled</span>
+      <span>7 Playable • Shared Wallet Enabled</span>
     </div>
 
+    <!-- GAME CARDS GRID -->
     <main class="games-grid">
-      <!-- Game 1: Orbit Snap -->
-      <article class="game-card playable">
+      <!-- 1. ORBIT SNAP -->
+      <article class="game-card">
         <div>
           <div class="card-top">
-            <div class="game-icon">🪐</div>
-            <span class="status-badge badge-live">● Popular</span>
+            <div class="icon-box" style="background: linear-gradient(135deg, #38bdf8, #2563eb);">🪐</div>
+            <span class="tag-pill">● POPULAR</span>
           </div>
-          <div class="card-body" style="margin-top: 1rem;">
-            <h3>Orbit Snap</h3>
-            <p>Launch across rotating planets, dodge asteroid blockers, rebirth for huge multipliers, and roll rare trails.</p>
-            <div class="card-stats">
-              <span>🏆 Best: <strong id="orbit-best">0</strong></span>
-              <span>•</span>
-              <span>♻️ Rebirths: <strong id="orbit-rebirths">0</strong></span>
-            </div>
+          <h3 class="card-title">Orbit Snap</h3>
+          <p class="card-desc">Launch across rotating planets, dodge asteroid blockers, rebirth for huge multipliers, and roll rare trails.</p>
+          <div class="card-stats">
+            <span>🏆 Best: <span id="os-best">0</span></span>
+            <span>•</span>
+            <span>♻️ Rebirths: <span id="os-rebirths">0</span></span>
           </div>
         </div>
-        <a href="orbit.html" class="play-link">▶ Play Orbit Snap</a>
+        <a href="orbit.html" class="play-btn" style="background: linear-gradient(90deg, #2563eb, #3b82f6);">▶ Play Orbit Snap</a>
       </article>
 
-      <!-- Game 2: Krillion Void -->
-      <article class="game-card playable">
+      <!-- 2. KRILLION VOID -->
+      <article class="game-card">
         <div>
           <div class="card-top">
-            <div class="game-icon krillion-icon">🛸</div>
-            <span class="status-badge badge-live">● Hot</span>
+            <div class="icon-box" style="background: linear-gradient(135deg, #f43f5e, #db2777);">🛸</div>
+            <span class="tag-pill">● HOT</span>
           </div>
-          <div class="card-body" style="margin-top: 1rem;">
-            <h3>Krillion Void</h3>
-            <p>Twin-stick space arena shooter! Evolve your plasma cannons mid-run, battle Dreadnought Bosses, and upgrade 8 ship systems.</p>
-            <div class="card-stats">
-              <span>🏆 Best: <strong id="kv-best">0</strong></span>
-              <span>•</span>
-              <span>🌊 Wave: <strong id="kv-wave">1</strong></span>
-            </div>
+          <h3 class="card-title">Krillion Void</h3>
+          <p class="card-desc">Twin-stick space arena shooter! Evolve your plasma cannons mid-run, battle Dreadnought Bosses, and upgrade 8 ship systems.</p>
+          <div class="card-stats">
+            <span>🏆 Best: <span id="kv-best">0</span></span>
+            <span>•</span>
+            <span>🌊 Wave: <span id="kv-wave">1</span></span>
           </div>
         </div>
-        <a href="krillion.html" class="play-link krillion-link">▶ Play Krillion Void</a>
+        <a href="void.html" class="play-btn" style="background: linear-gradient(90deg, #e11d48, #ec4899);">▶ Play Krillion Void</a>
       </article>
 
-      <!-- Game 3: Neon Dash -->
-      <article class="game-card playable">
+      <!-- 3. NEON DASH -->
+      <article class="game-card">
         <div>
           <div class="card-top">
-            <div class="game-icon dash-icon">⚡</div>
-            <span class="status-badge badge-live">● Popular</span>
+            <div class="icon-box" style="background: linear-gradient(135deg, #ec4899, #a855f7);">⚡</div>
+            <span class="tag-pill">● POPULAR</span>
           </div>
-          <div class="card-body" style="margin-top: 1rem;">
-            <h3>Neon Dash</h3>
-            <p>High-speed cyber runner! Multi-jump across hover platforms, bounce off Boost Pads, and trigger Fever Overdrive.</p>
-            <div class="card-stats">
-              <span>🏆 Best: <strong id="nd-best">0m</strong></span>
-              <span>•</span>
-              <span>🔥 Fever Mode</span>
-            </div>
+          <h3 class="card-title">Neon Dash</h3>
+          <p class="card-desc">High-speed cyber runner! Multi-jump across hover platforms, bounce off Boost Pads, and trigger Fever Overdrive.</p>
+          <div class="card-stats">
+            <span>🏆 Best: <span id="nd-best">0m</span></span>
+            <span>•</span>
+            <span>🔥 Fever Mode</span>
           </div>
         </div>
-        <a href="neondash.html" class="play-link dash-link">▶ Play Neon Dash</a>
+        <a href="dash.html" class="play-btn" style="background: linear-gradient(90deg, #c026d3, #ec4899);">▶ Play Neon Dash</a>
       </article>
 
-      <!-- Game 4: Drift Horizon -->
-      <article class="game-card playable">
+      <!-- 4. DRIFT HORIZON -->
+      <article class="game-card">
         <div>
           <div class="card-top">
-            <div class="game-icon drift-icon">🏎️</div>
-            <span class="status-badge badge-live">● Sandbox</span>
+            <div class="icon-box" style="background: linear-gradient(135deg, #f97316, #ea580c);">🏎️</div>
+            <span class="tag-pill">● SANDBOX</span>
           </div>
-          <div class="card-body" style="margin-top: 1rem;">
-            <h3>Drift Horizon</h3>
-            <p>Open coastal highway sandbox! Switch between 4 camera views, adjust traffic & weather, and drift supercars.</p>
-            <div class="card-stats">
-              <span>🏆 Best: <strong id="dh-best">0</strong></span>
-              <span>•</span>
-              <span>📷 4 Views</span>
-            </div>
+          <h3 class="card-title">Drift Horizon</h3>
+          <p class="card-desc">Open coastal highway sandbox! Switch between 4 camera views, adjust traffic & weather, and drift supercars.</p>
+          <div class="card-stats">
+            <span>🏆 Best: <span id="dh-best">0</span></span>
+            <span>•</span>
+            <span>🎥 4 Views</span>
           </div>
         </div>
-        <a href="drifthorizon.html" class="play-link drift-link">▶ Play Drift Horizon</a>
+        <a href="drift.html" class="play-btn" style="background: linear-gradient(90deg, #ea580c, #f97316);">▶ Play Drift Horizon</a>
       </article>
 
-      <!-- Game 5: Astro Miner -->
-      <article class="game-card playable">
+      <!-- 5. ASTRO MINER -->
+      <article class="game-card">
         <div>
           <div class="card-top">
-            <div class="game-icon miner-icon">⛏️</div>
-            <span class="status-badge badge-live">● Popular</span>
+            <div class="icon-box" style="background: linear-gradient(135deg, #14b8a6, #059669);">⛏️</div>
+            <span class="tag-pill">● POPULAR</span>
           </div>
-          <div class="card-body" style="margin-top: 1rem;">
-            <h3>Astro Miner</h3>
-            <p>Drill deep into an asteroid core! Mine rare crystals & Star Shards, detonate seismic charges, and upgrade your pod.</p>
-            <div class="card-stats">
-              <span>🏆 Depth: <strong id="am-best">0m</strong></span>
-              <span>•</span>
-              <span>💎 Deep Core</span>
-            </div>
+          <h3 class="card-title">Astro Miner</h3>
+          <p class="card-desc">Drill deep into an asteroid core! Mine rare crystals & Star Shards, detonate seismic charges, and upgrade your pod.</p>
+          <div class="card-stats">
+            <span>🏆 Depth: <span id="am-depth">0m</span></span>
+            <span>•</span>
+            <span>💎 Deep Core</span>
           </div>
         </div>
-        <a href="astrominer.html" class="play-link miner-link">▶ Play Astro Miner</a>
+        <a href="miner.html" class="play-btn" style="background: linear-gradient(90deg, #059669, #10b981);">▶ Play Astro Miner</a>
       </article>
 
-      <!-- Game 6: MineCraft -->
-      <article class="game-card playable">
+      <!-- 6. MINECRAFT (VOXEL CRAFT) -->
+      <article class="game-card">
         <div>
           <div class="card-top">
-            <div class="game-icon voxel-icon">🧱</div>
-            <span class="status-badge badge-live">● 3D Sandbox</span>
+            <div class="icon-box" style="background: linear-gradient(135deg, #22c55e, #15803d);">🧱</div>
+            <span class="tag-pill">● 3D SANDBOX</span>
           </div>
-          <div class="card-body" style="margin-top: 1rem;">
-            <h3>MineCraft</h3>
-            <p>Smooth 60 FPS 3D block sandbox! Mine Gold & Diamonds for Coins, build structures, and soar in Creative Flight.</p>
-            <div class="card-stats">
-              <span>⛏️ Mined: <strong id="vc-mined">0</strong></span>
-              <span>•</span>
-              <span>🪽 Creative Fly</span>
-            </div>
+          <h3 class="card-title">MineCraft</h3>
+          <p class="card-desc">Smooth 60 FPS 3D block sandbox! Mine Gold & Diamonds for Coins, build structures, survive the night, and soar in Creative Fly.</p>
+          <div class="card-stats">
+            <span>⛏️ Mined: <span id="vc-mined">0</span></span>
+            <span>•</span>
+            <span>🪶 Creative Fly</span>
           </div>
         </div>
-        <a href="minecraft.html" class="play-link voxel-link">▶ Play MineCraft</a>
+        <a href="minecraft.html" class="play-btn" style="background: linear-gradient(90deg, #16a34a, #22c55e);">▶ Play MineCraft</a>
+      </article>
+
+      <!-- 7. GRANDMASTER CHESS -->
+      <article class="game-card">
+        <div>
+          <div class="card-top">
+            <div class="icon-box" style="background: linear-gradient(135deg, #38bdf8, #1d4ed8);">♟️</div>
+            <span class="tag-pill">● STRATEGY</span>
+          </div>
+          <h3 class="card-title">Grandmaster Chess</h3>
+          <p class="card-desc">Outsmart a tactical Smart Bot or challenge a friend in Local 2-Player mode. Win matches to earn bonus Coins & Star Shards.</p>
+          <div class="card-stats">
+            <span>🏆 Win: +75 🪙</span>
+            <span>•</span>
+            <span>🤖 Smart Bot & 2P</span>
+          </div>
+        </div>
+        <a href="chess.html" class="play-btn" style="background: linear-gradient(90deg, #0284c7, #3b82f6);">▶ Play Grandmaster Chess</a>
       </article>
     </main>
   </div>
-<a href="chess.html" class="game-card">♟️ Grandmaster Chess</a>
-<a href="updates.html" class="hud-btn">📢 Updates</a>
+
   <script>
     const coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     const shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
-    const orbitBest = parseInt(localStorage.getItem("os_best") || "0", 10);
-    const orbitRebirths = parseInt(localStorage.getItem("os_rebirths") || "0", 10);
-    const kvBest = parseInt(localStorage.getItem("kv_best_score") || "0", 10);
-    const kvWave = parseInt(localStorage.getItem("kv_best_wave") || "1", 10);
-    const ndBest = parseInt(localStorage.getItem("nd_best_dist") || "0", 10);
-    const dhBest = parseInt(localStorage.getItem("dh_best_score") || "0", 10);
-    const amBest = parseInt(localStorage.getItem("am_best_depth") || "0", 10);
-    const vcMined = parseInt(localStorage.getItem("vc_mined") || "0", 10);
+    document.getElementById("coins-val").textContent = coins.toLocaleString();
+    document.getElementById("shards-val").textContent = shards.toLocaleString();
 
-    document.getElementById("hub-coins").textContent = coins.toLocaleString();
-    document.getElementById("hub-shards").textContent = shards.toLocaleString();
-    document.getElementById("orbit-best").textContent = orbitBest;
-    document.getElementById("orbit-rebirths").textContent = orbitRebirths;
-    document.getElementById("kv-best").textContent = kvBest.toLocaleString();
-    document.getElementById("kv-wave").textContent = kvWave;
-    document.getElementById("nd-best").textContent = `${ndBest.toLocaleString()}m`;
-    document.getElementById("dh-best").textContent = dhBest.toLocaleString();
-    document.getElementById("am-best").textContent = `${amBest.toLocaleString()}m`;
-    document.getElementById("vc-mined").textContent = vcMined.toLocaleString();
+    document.getElementById("os-best").textContent = parseInt(localStorage.getItem("os_best") || "0", 10).toLocaleString();
+    document.getElementById("os-rebirths").textContent = parseInt(localStorage.getItem("os_rebirths") || "0", 10).toLocaleString();
+    document.getElementById("kv-best").textContent = parseInt(localStorage.getItem("kv_best") || "0", 10).toLocaleString();
+    document.getElementById("kv-wave").textContent = parseInt(localStorage.getItem("kv_wave") || "1", 10).toLocaleString();
+    document.getElementById("nd-best").textContent = `${parseInt(localStorage.getItem("nd_best") || "0", 10).toLocaleString()}m`;
+    document.getElementById("dh-best").textContent = parseInt(localStorage.getItem("dh_best") || "0", 10).toLocaleString();
+    document.getElementById("am-depth").textContent = `${parseInt(localStorage.getItem("am_depth") || "0", 10).toLocaleString()}m`;
+    document.getElementById("vc-mined").textContent = parseInt(localStorage.getItem("vc_mined") || "0", 10).toLocaleString();
   </script>
   <script src="fullscreen.js"></script>
-</body>
 </body>
 </html>
