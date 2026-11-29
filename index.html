@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Orbit Snap 🪐 | Ultimate Space Arcade</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trantbon Arcade | Game Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -12,2176 +12,307 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
     }
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at center, #17153b 0%, #070a12 70%, #020308 100%);
+      background: radial-gradient(circle at top, #1e1b4b 0%, #070a12 65%, #020308 100%);
       color: #f8fafc;
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
+      padding: 2rem 1.25rem;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 1rem;
-      transition: background 1.2s ease;
     }
 
-    .game-shell {
-      position: relative;
+    .hub-wrapper {
       width: 100%;
-      max-width: 940px;
-      height: 90vh;
-      max-height: 760px;
-      background: rgba(11, 16, 29, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 26px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
-      overflow: hidden;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
+      gap: 2rem;
     }
 
-    /* Top HUD Bar */
-    .top-hud {
-      position: relative;
-      z-index: 20;
+    /* Header Bar */
+    .hub-header {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 24px;
+      padding: 1.5rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.8rem 1.2rem;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      gap: 0.45rem;
       flex-wrap: wrap;
+      gap: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .hud-left, .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
-
-    .hud-btn {
-      background: rgba(30, 41, 59, 0.9);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 0.42rem 0.75rem;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-
-    .hud-btn:hover {
-      border-color: #fb923c;
-      color: #fff;
-      transform: translateY(-1px);
-    }
-
-    .quest-dot {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-      display: none;
-    }
-
-    .shop-trigger {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      border: none;
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
-    }
-
-    .mult-pill {
-      background: rgba(168, 85, 247, 0.18);
-      border: 1px solid rgba(192, 132, 252, 0.45);
-      color: #e9d5ff;
-      padding: 0.4rem 0.68rem;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    .shard-badge {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
-      padding: 0.4rem 0.72rem;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-
-    .coin-badge {
-      background: rgba(234, 179, 8, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      color: #fde047;
-      padding: 0.4rem 0.72rem;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-
-    /* Canvas */
-    canvas {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: pointer;
-    }
-
-    /* In-Game Score & Sector Overlay */
-    .play-overlay {
-      position: absolute;
-      top: 66px;
-      left: 0;
-      right: 0;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 10;
-    }
-
-    .sector-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      background: rgba(2, 6, 23, 0.68);
-      padding: 0.2rem 0.7rem;
-      border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      margin-bottom: 0.15rem;
-    }
-
-    .score-big {
-      font-size: 2.5rem;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
-    }
-
-    .combo-text {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #fbbf24;
-      min-height: 1.1rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .powerup-dock {
-      position: absolute;
-      bottom: 16px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: center;
-      gap: 0.5rem;
-      z-index: 15;
-      padding: 0 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .active-item-btn {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
-      padding: 0.45rem 0.8rem;
-      border-radius: 12px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      transition: transform 0.15s ease;
-    }
-
-    .active-item-btn:hover:not(:disabled) {
-      transform: scale(1.05);
-      border-color: #38bdf8;
-    }
-
-    .active-item-btn:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-
-    /* Screens */
-    .screen-overlay {
-      position: absolute;
-      inset: 0;
-      top: 58px;
-      background: rgba(7, 10, 18, 0.88);
-      backdrop-filter: blur(14px);
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 1.5rem;
-      text-align: center;
-      z-index: 30;
-    }
-
-    .screen-overlay.active {
-      display: flex;
-      animation: fadeIn 0.2s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .game-title {
-      font-size: 2.5rem;
+    .brand h1 {
+      font-size: 2.1rem;
       font-weight: 900;
       background: linear-gradient(to right, #38bdf8, #fb923c, #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 0.4rem;
+      letter-spacing: -0.03em;
     }
 
-    .subtitle {
+    .brand p {
       color: #94a3b8;
-      font-size: 0.9rem;
-      max-width: 460px;
-      line-height: 1.5;
-      margin-bottom: 1.35rem;
+      font-size: 0.92rem;
+      margin-top: 0.25rem;
     }
 
-    .stat-row {
-      display: flex;
-      gap: 0.75rem;
-      margin-bottom: 1.4rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .stat-box {
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      padding: 0.7rem 1.1rem;
-      border-radius: 16px;
-      min-width: 118px;
-    }
-
-    .stat-box span {
-      display: block;
-      font-size: 0.68rem;
-      color: #94a3b8;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .stat-box strong {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: #f8fafc;
-    }
-
-    .big-play-btn {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
-      border: none;
-      padding: 0.92rem 2.4rem;
-      border-radius: 16px;
-      font-size: 1.08rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45);
-      transition: transform 0.15s ease;
-      margin-bottom: 0.8rem;
-    }
-
-    .big-play-btn:hover {
-      transform: translateY(-2px) scale(1.03);
-    }
-
-    .secondary-row {
+    .wallet-bar {
       display: flex;
       gap: 0.65rem;
       flex-wrap: wrap;
-      justify-content: center;
     }
 
-    .secondary-link {
-      background: transparent;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #cbd5e1;
-      padding: 0.58rem 1.15rem;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Scrollable Screens (Shop & Quests) */
-    .scroll-screen {
-      justify-content: flex-start;
-      overflow-y: auto;
-      text-align: left;
-      padding-bottom: 2.5rem;
-    }
-
-    .panel-header {
-      width: 100%;
-      max-width: 750px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-
-    .panel-header h2 {
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-
-    .crate-box {
-      width: 100%;
-      max-width: 750px;
-      background: linear-gradient(135deg, rgba(88, 28, 135, 0.45), rgba(30, 58, 138, 0.45));
-      border: 1px solid rgba(192, 132, 252, 0.45);
-      border-radius: 20px;
-      padding: 1.15rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.75rem;
-    }
-
-    .crate-info h3 {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: #f3e8ff;
-      margin-bottom: 0.25rem;
-    }
-
-    .crate-info p {
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      max-width: 450px;
-      line-height: 1.4;
-    }
-
-    .roll-btn {
-      background: linear-gradient(135deg, #a855f7, #ec4899);
-      color: #fff;
-      border: none;
-      padding: 0.75rem 1.3rem;
+    .currency-chip {
+      padding: 0.55rem 0.95rem;
       border-radius: 14px;
       font-size: 0.88rem;
       font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
-      transition: transform 0.15s ease;
     }
 
-    .roll-btn:hover:not(:disabled) {
-      transform: scale(1.04);
-    }
-
-    .roll-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .roll-result-banner {
-      width: 100%;
-      max-width: 750px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid #fde047;
-      border-radius: 14px;
-      padding: 0.75rem 1rem;
-      margin-bottom: 0.75rem;
-      font-size: 0.86rem;
-      font-weight: 700;
+    .chip-coins {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
       color: #fde047;
-      display: none;
-      text-align: center;
     }
 
-    .section-label {
-      width: 100%;
-      max-width: 750px;
-      font-size: 0.76rem;
+    .chip-shards {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    /* Section Title */
+    .grid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-header h2 {
+      font-size: 1.2rem;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #94a3b8;
-      margin: 0.95rem 0 0.5rem;
+      color: #e2e8f0;
     }
 
-    .shop-grid {
-      width: 100%;
-      max-width: 750px;
+    .grid-header span {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Game Cards Grid */
+    .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
     }
 
-    .item-card {
-      background: rgba(30, 41, 59, 0.82);
+    .game-card {
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 16px;
-      padding: 0.9rem;
+      border-radius: 22px;
+      padding: 1.5rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.65rem;
+      gap: 1.25rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .item-card h3 {
-      font-size: 0.92rem;
-      font-weight: 700;
+    .game-card.playable:hover {
+      transform: translateY(-5px);
+      border-color: #38bdf8;
+      box-shadow: 0 15px 35px rgba(56, 189, 248, 0.22);
     }
 
-    .item-card p {
-      font-size: 0.75rem;
-      color: #94a3b8;
-      line-height: 1.35;
+    .game-card.coming-soon {
+      opacity: 0.65;
+      border-style: dashed;
     }
 
-    .rarity-tag {
-      display: inline-block;
-      font-size: 0.66rem;
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .game-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .coming-soon .game-icon {
+      background: rgba(30, 41, 59, 0.9);
+      box-shadow: none;
+    }
+
+    .status-badge {
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 0.18rem 0.5rem;
-      border-radius: 999px;
-      margin-bottom: 0.35rem;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
     }
 
-    .buy-btn {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #fff;
-      border: none;
-      padding: 0.48rem;
-      border-radius: 10px;
+    .badge-live {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+    }
+
+    .badge-soon {
+      background: rgba(148, 163, 184, 0.14);
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .card-body h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-body p {
+      font-size: 0.86rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    .card-stats {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
       font-size: 0.78rem;
       font-weight: 700;
-      cursor: pointer;
+      color: #cbd5e1;
     }
 
-    .buy-btn.shard-btn {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
+    .play-link {
+      display: block;
+      text-align: center;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      text-decoration: none;
+      padding: 0.85rem;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+      transition: filter 0.15s ease;
     }
 
-    .buy-btn.tech-btn {
-      background: linear-gradient(135deg, #10b981, #059669);
+    .play-link:hover {
+      filter: brightness(1.1);
     }
 
-    .buy-btn.equipped {
-      background: #16a34a;
-      cursor: default;
-    }
-
-    .buy-btn.owned {
-      background: #334155;
-    }
-
-    .buy-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Quests Progress Bar */
-    .quest-bar-bg {
-      width: 100%;
-      height: 7px;
-      background: rgba(15, 23, 42, 0.9);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 0.4rem;
-    }
-
-    .quest-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #22c55e);
-      transition: width 0.25s ease;
-    }
-
-    /* Offline Welcome Back Modal */
-    .offline-card {
-      background: rgba(15, 23, 42, 0.96);
-      border: 2px solid #fde047;
-      border-radius: 22px;
-      padding: 2rem;
-      max-width: 400px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    .locked-btn {
+      display: block;
+      text-align: center;
+      background: rgba(30, 41, 59, 0.8);
+      color: #64748b;
+      padding: 0.85rem;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid rgba(148, 163, 184, 0.15);
     }
   </style>
 </head>
 <body>
-  <div class="game-shell">
-    <!-- Persistent Top Bar -->
-    <div class="top-hud">
-      <div class="hud-left">
-        <button class="hud-btn" id="home-btn">🏠 Home</button>
-        <button class="hud-btn" id="sfx-btn" title="Toggle Sound Effects & Ambient Music">🎵</button>
-        <button class="hud-btn" id="quests-btn">🏆 Quests<span class="quest-dot" id="quest-dot"></span></button>
+  <div class="hub-wrapper">
+    <!-- Top Arcade Header -->
+    <header class="hub-header">
+      <div class="brand">
+        <h1>TRANTBON ARCADE 🕹️</h1>
+        <p>Your personal collection of custom browser games</p>
       </div>
-      <div class="hud-right">
-        <div class="mult-pill" id="mult-display" title="Active Trail Coin & Offline Multiplier">✨ 1x</div>
-        <div class="shard-badge" title="Collect floating stars in space to earn Star Shards!">💠 <span id="shard-display">0</span></div>
-        <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
-        <button class="hud-btn shop-trigger" id="shop-btn">🛒 Shop</button>
+      <div class="wallet-bar">
+        <div class="currency-chip chip-shards">💠 <span id="hub-shards">0</span> Shards</div>
+        <div class="currency-chip chip-coins">🪙 <span id="hub-coins">0</span> Coins</div>
       </div>
+    </header>
+
+    <div class="grid-header">
+      <h2>All Games</h2>
+      <span>1 Playable • More Slots Ready</span>
     </div>
 
-    <!-- In-Game Score & Sector Overlay -->
-    <div class="play-overlay" id="play-hud" style="display:none;">
-      <div class="sector-tag" id="sector-display">🌌 Sector 1: Deep Space</div>
-      <div class="score-big" id="score-display">0</div>
-      <div class="combo-text" id="combo-display">Aim the dotted line at the next ring!</div>
-    </div>
-
-    <!-- Game Canvas -->
-    <canvas id="game-canvas"></canvas>
-
-    <!-- In-Game Power-Up Bar -->
-    <div class="powerup-dock" id="powerup-dock" style="display:none;">
-      <button class="active-item-btn" id="use-slow-btn">⏳ Slow-Mo (<span id="slow-count">0</span>)</button>
-      <div class="active-item-btn" style="cursor:default;">🛡️ Shields: <span id="shield-count">0</span></div>
-      <div class="active-item-btn" style="cursor:default;">🧲 Magnets: <span id="magnet-count">0</span></div>
-      <div class="active-item-btn" style="cursor:default;" id="double-badge">⚡ 2x Coins: Off</div>
-    </div>
-
-    <!-- HOME SCREEN -->
-    <div class="screen-overlay active" id="home-screen">
-      <div class="game-title">ORBIT SNAP 🪐</div>
-      <p class="subtitle">Hop across Gold Bounty planets, Wormholes, and Asteroid Bosses! Collect <strong>💠 Star Shards</strong>, complete <strong>🏆 Quests</strong>, and upgrade your Tech Lab.</p>
-      <div class="stat-row">
-        <div class="stat-box">
-          <span>Best Score</span>
-          <strong id="best-score-display">0</strong>
+    <!-- Games Showcase Grid -->
+    <main class="games-grid">
+      <!-- Game 1: Orbit Snap (Live) -->
+      <article class="game-card playable">
+        <div>
+          <div class="card-top">
+            <div class="game-icon">🪐</div>
+            <span class="status-badge badge-live">● Live</span>
+          </div>
+          <div class="card-body" style="margin-top: 1rem;">
+            <h3>Orbit Snap</h3>
+            <p>Launch across rotating planets, dodge asteroid blockers, hunt rare Star Shards, and roll multiplier trails up to 125x.</p>
+            <div class="card-stats">
+              <span>🏆 Best: <strong id="orbit-best">0</strong></span>
+              <span>•</span>
+              <span>✨ Idle Mining Active</span>
+            </div>
+          </div>
         </div>
-        <div class="stat-box">
-          <span>Coins</span>
-          <strong id="home-coin-display">0 🪙</strong>
+        <a href="orbit.html" class="play-link">▶ Play Orbit Snap</a>
+      </article>
+
+      <!-- Future Game Slot 2 -->
+      <article class="game-card coming-soon">
+        <div>
+          <div class="card-top">
+            <div class="game-icon">⚡</div>
+            <span class="status-badge badge-soon">Coming Soon</span>
+          </div>
+          <div class="card-body" style="margin-top: 1rem;">
+            <h3>Game #2 Slot</h3>
+            <p>Ready for your next arcade idea! Share coins and Star Shards across every game you add here.</p>
+          </div>
         </div>
-        <div class="stat-box">
-          <span>Star Shards</span>
-          <strong id="home-shard-display" style="color:#7dd3fc;">0 💠</strong>
+        <div class="locked-btn">🔒 In Development</div>
+      </article>
+
+      <!-- Future Game Slot 3 -->
+      <article class="game-card coming-soon">
+        <div>
+          <div class="card-top">
+            <div class="game-icon">👾</div>
+            <span class="status-badge badge-soon">Coming Soon</span>
+          </div>
+          <div class="card-body" style="margin-top: 1rem;">
+            <h3>Game #3 Slot</h3>
+            <p>Another empty slot reserved for future mini-games, high-score challenges, and unlockables.</p>
+          </div>
         </div>
-        <div class="stat-box">
-          <span>Offline Rate</span>
-          <strong id="offline-rate-display" style="color:#e9d5ff;">1 🪙/m</strong>
-        </div>
-      </div>
-      <button class="big-play-btn" id="start-btn">▶ Play Orbit Snap</button>
-      <div class="secondary-row">
-        <button class="secondary-link" id="home-shop-btn">🎲 Roll Trails & Tech Lab</button>
-        <button class="secondary-link" id="home-quests-btn">🏆 View Quests</button>
-      </div>
-    </div>
-
-    <!-- OFFLINE EARNINGS MODAL -->
-    <div class="screen-overlay" id="offline-screen" style="z-index: 45;">
-      <div class="offline-card">
-        <div style="font-size:2.5rem; margin-bottom:0.5rem;">💤🪙</div>
-        <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:0.4rem;">Welcome Back!</h2>
-        <p style="font-size:0.86rem; color:#94a3b8; margin-bottom:1.1rem;" id="offline-summary">
-          Your planets mined coins while you were offline!
-        </p>
-        <div style="font-size:2rem; font-weight:900; color:#fde047; margin-bottom:1.25rem;" id="offline-earned-amount">
-          +0 🪙
-        </div>
-        <button class="big-play-btn" id="claim-offline-btn" style="width:100%; margin-bottom:0;">Claim Coins</button>
-      </div>
-    </div>
-
-    <!-- GAME OVER SCREEN -->
-    <div class="screen-overlay" id="gameover-screen">
-      <div class="game-title" style="font-size:2.1rem;">ORBIT LOST 💥</div>
-      <p class="subtitle" id="gameover-reason">You drifted into deep space!</p>
-      <div class="stat-row">
-        <div class="stat-box">
-          <span>Score</span>
-          <strong id="final-score">0</strong>
-        </div>
-        <div class="stat-box">
-          <span>Coins Earned</span>
-          <strong id="earned-coins" style="color:#fde047;">+0 🪙</strong>
-        </div>
-        <div class="stat-box">
-          <span>Shards Found</span>
-          <strong id="earned-shards" style="color:#7dd3fc;">+0 💠</strong>
-        </div>
-      </div>
-      <button class="big-play-btn" id="retry-btn">↻ Play Again</button>
-      <div class="secondary-row">
-        <button class="secondary-link" id="go-shop-btn">🛒 Shop & Tech Lab</button>
-        <button class="secondary-link" id="go-quests-btn">🏆 Quests</button>
-      </div>
-    </div>
-
-    <!-- QUESTS SCREEN -->
-    <div class="screen-overlay scroll-screen" id="quests-screen">
-      <div class="panel-header">
-        <h2>🏆 Space Quests & Achievements</h2>
-        <button class="hud-btn" id="close-quests-btn">✕ Back</button>
-      </div>
-      <p style="width:100%; max-width:750px; font-size:0.84rem; color:#94a3b8; margin-bottom:1rem;">
-        Complete milestones across your runs to earn big <strong>🪙 Coin</strong> and <strong>💠 Star Shard</strong> rewards!
-      </p>
-      <div class="shop-grid" id="quests-grid"></div>
-    </div>
-
-    <!-- SHOP SCREEN -->
-    <div class="screen-overlay scroll-screen" id="shop-screen">
-      <div class="panel-header">
-        <h2>🛒 Trail Crate, Tech Lab & Armory</h2>
-        <button class="hud-btn" id="close-shop-btn">✕ Back</button>
-      </div>
-
-      <!-- Escalating Random Trail Roll Section -->
-      <div class="crate-box">
-        <div class="crate-info">
-          <h3>🎲 Mystery Trail Roll (Price Increases Each Roll!)</h3>
-          <p>Roll for rare trails! Equipping a trail multiplies <strong>both</strong> your in-game coins and offline passive income. Each roll increases the crate cost by <strong>+35 🪙</strong>.</p>
-        </div>
-        <button class="roll-btn" id="roll-trail-btn">🎲 Roll Trail (50 🪙)</button>
-      </div>
-      <div class="roll-result-banner" id="roll-result-banner"></div>
-
-      <div class="section-label">🔬 Permanent Tech Lab Upgrades (Max Level 5)</div>
-      <div class="shop-grid" id="tech-grid"></div>
-
-      <div class="section-label">💠 Star Shard Forge (Exotic Trails — Craft with Star Shards!)</div>
-      <div class="shop-grid" id="exotic-trails-grid"></div>
-
-      <div class="section-label">✨ Crate Trails (Equip for Coin & Offline Multiplier)</div>
-      <div class="shop-grid" id="trails-grid"></div>
-
-      <div class="section-label">⚡ Single-Use Power-Ups (Stackable Inventory)</div>
-      <div class="shop-grid" id="powerups-grid"></div>
-
-      <div class="section-label">🎨 Orb Core Skins (Permanent Unlocks)</div>
-      <div class="shop-grid" id="skins-grid"></div>
-    </div>
+        <div class="locked-btn">🔒 In Development</div>
+      </article>
+    </main>
   </div>
 
   <script>
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d");
-
-    const homeScreen = document.getElementById("home-screen");
-    const offlineScreen = document.getElementById("offline-screen");
-    const gameoverScreen = document.getElementById("gameover-screen");
-    const shopScreen = document.getElementById("shop-screen");
-    const questsScreen = document.getElementById("quests-screen");
-    const playHud = document.getElementById("play-hud");
-    const powerupDock = document.getElementById("powerup-dock");
-
-    const coinDisplay = document.getElementById("coin-display");
-    const shardDisplay = document.getElementById("shard-display");
-    const multDisplay = document.getElementById("mult-display");
-    const homeCoinDisplay = document.getElementById("home-coin-display");
-    const homeShardDisplay = document.getElementById("home-shard-display");
-    const bestScoreDisplay = document.getElementById("best-score-display");
-    const offlineRateDisplay = document.getElementById("offline-rate-display");
-    const sectorDisplay = document.getElementById("sector-display");
-    const scoreDisplay = document.getElementById("score-display");
-    const comboDisplay = document.getElementById("combo-display");
-    const finalScoreEl = document.getElementById("final-score");
-    const earnedCoinsEl = document.getElementById("earned-coins");
-    const earnedShardsEl = document.getElementById("earned-shards");
-    const gameoverReasonEl = document.getElementById("gameover-reason");
-    const questDot = document.getElementById("quest-dot");
-
-    const slowCountEl = document.getElementById("slow-count");
-    const shieldCountEl = document.getElementById("shield-count");
-    const magnetCountEl = document.getElementById("magnet-count");
-    const doubleBadgeEl = document.getElementById("double-badge");
-    const useSlowBtn = document.getElementById("use-slow-btn");
-    const rollTrailBtn = document.getElementById("roll-trail-btn");
-    const rollResultBanner = document.getElementById("roll-result-banner");
-
-    // Persistent Save State
-    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
-    let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
-    let rollCount = parseInt(localStorage.getItem("os_roll_count") || "0", 10);
-    let bestScore = parseInt(localStorage.getItem("os_best") || "0", 10);
-    let unlockedSkins = JSON.parse(localStorage.getItem("os_skins") || '["ember"]');
-    let equippedSkin = localStorage.getItem("os_equipped") || "ember";
-    let unlockedTrails = JSON.parse(localStorage.getItem("os_trails") || '["starter"]');
-    let equippedTrail = localStorage.getItem("os_equipped_trail") || "starter";
-    let inventory = JSON.parse(
-      localStorage.getItem("os_inv") || '{"shield":1,"slow":1,"magnet":1,"double":0,"stardouble":0}'
-    );
-    let techLevels = JSON.parse(
-      localStorage.getItem("os_tech") || '{"offline":0,"bullseye":0,"starradar":0,"startcombo":0}'
-    );
-    let questStats = JSON.parse(
-      localStorage.getItem("os_qstats") || '{"hops":0,"bullseyes":0,"shards":0,"gold":0,"bosses":0,"rolls":0}'
-    );
-    let claimedQuests = JSON.parse(localStorage.getItem("os_qclaimed") || "[]");
-
-    let audioEnabled = true;
-
-    // Space Checkpoints (Changes background & star colors every 15 points!)
-    const spaceCheckpoints = [
-      {
-        minScore: 0,
-        name: "🌌 Sector 1: Deep Space",
-        bodyBg: "radial-gradient(circle at center, #17153b 0%, #070a12 70%, #020308 100%)",
-        starColor: "226, 232, 240"
-      },
-      {
-        minScore: 15,
-        name: "🔥 Sector 2: Crimson Nebula",
-        bodyBg: "radial-gradient(circle at center, #450a0a 0%, #140508 70%, #050203 100%)",
-        starColor: "254, 202, 202"
-      },
-      {
-        minScore: 30,
-        name: "🌿 Sector 3: Emerald Supercluster",
-        bodyBg: "radial-gradient(circle at center, #064e3b 0%, #04130f 70%, #020605 100%)",
-        starColor: "167, 243, 208"
-      },
-      {
-        minScore: 45,
-        name: "👑 Sector 4: Golden Event Horizon",
-        bodyBg: "radial-gradient(circle at center, #451a03 0%, #140a02 70%, #050301 100%)",
-        starColor: "253, 230, 138"
-      },
-      {
-        minScore: 60,
-        name: "🌈 Sector 5: Astral Singularity",
-        bodyBg: "radial-gradient(circle at center, #3b0764 0%, #110524 70%, #04010a 100%)",
-        starColor: "233, 213, 255"
-      }
-    ];
-
-    let currentSectorIndex = 0;
-    function updateSpaceCheckpoint(currentScore, announce = false) {
-      let newIdx = 0;
-      for (let i = spaceCheckpoints.length - 1; i >= 0; i--) {
-        if (currentScore >= spaceCheckpoints[i].minScore) {
-          newIdx = i;
-          break;
-        }
-      }
-      const sector = spaceCheckpoints[newIdx];
-      document.body.style.background = sector.bodyBg;
-      sectorDisplay.textContent = sector.name;
-
-      if (announce && newIdx > currentSectorIndex) {
-        comboDisplay.textContent = `🚀 CHECKPOINT! ENTERED ${sector.name.toUpperCase()}!`;
-        playSound("perfect");
-      }
-      currentSectorIndex = newIdx;
-    }
-
-    // Quests Catalog
-    const questsCatalog = [
-      { id: "q_hops_25", title: "🚀 Orbit Explorer", desc: "Land 25 successful planet hops.", stat: "hops", target: 25, rewardCoins: 120, rewardShards: 2 },
-      { id: "q_bull_10", title: "🎯 Precision Pilot", desc: "Hit 10 Bullseye center landings.", stat: "bullseyes", target: 10, rewardCoins: 180, rewardShards: 3 },
-      { id: "q_shards_8", title: "💠 Star Collector", desc: "Collect 8 floating Star Shards.", stat: "shards", target: 8, rewardCoins: 250, rewardShards: 4 },
-      { id: "q_gold_5", title: "💰 Gold Rush", desc: "Land on 5 Gold Bounty Planets.", stat: "gold", target: 5, rewardCoins: 300, rewardShards: 3 },
-      { id: "q_roll_3", title: "🎲 Trail Gambler", desc: "Open 3 Mystery Trail Crates.", stat: "rolls", target: 3, rewardCoins: 220, rewardShards: 5 },
-      { id: "q_boss_2", title: "👑 Boss Conqueror", desc: "Defeat 2 Mega Boss Planets (every 15 pts).", stat: "bosses", target: 2, rewardCoins: 500, rewardShards: 8 }
-    ];
-
-    // Permanent Tech Lab Catalog
-    const techCatalog = [
-      {
-        id: "offline",
-        name: "💤 Quantum Miner",
-        desc: "+25% Offline Coin Rate per level.",
-        baseCost: 80,
-        maxLvl: 5
-      },
-      {
-        id: "bullseye",
-        name: "🎯 Bullseye Lens",
-        desc: "+6% larger Bullseye center zone per level.",
-        baseCost: 100,
-        maxLvl: 5
-      },
-      {
-        id: "starradar",
-        name: "⭐ Star Radar",
-        desc: "+7% higher Star Shard spawn chance per level.",
-        baseCost: 120,
-        maxLvl: 5
-      },
-      {
-        id: "startcombo",
-        name: "🔥 Hyper Ignition",
-        desc: "Start every run with +1 bonus combo streak per level.",
-        baseCost: 150,
-        maxLvl: 5
-      }
-    ];
-
-    // Crate Trails Catalog
-    const trailsCatalog = [
-      {
-        id: "starter",
-        name: "⚪ Stardust Tail",
-        rarity: "Starter",
-        rarityColor: "#94a3b8",
-        mult: 1,
-        weight: 0,
-        color: "rgba(148, 163, 184, 0.45)",
-        length: 14,
-        desc: "Standard orbit trail (1x Coins & Offline)."
-      },
-      {
-        id: "emerald",
-        name: "🟢 Emerald Breeze",
-        rarity: "Common (45%)",
-        rarityColor: "#4ade80",
-        mult: 1.5,
-        weight: 45,
-        color: "rgba(74, 222, 128, 0.55)",
-        length: 18,
-        desc: "1.5x Coins & 1.5x Offline Mining!"
-      },
-      {
-        id: "frost",
-        name: "🔵 Frost Nova",
-        rarity: "Rare (28%)",
-        rarityColor: "#38bdf8",
-        mult: 3,
-        weight: 28,
-        color: "rgba(56, 189, 248, 0.6)",
-        length: 22,
-        desc: "3x Coins & 3x Offline Mining!"
-      },
-      {
-        id: "void",
-        name: "🟣 Void Lightning",
-        rarity: "Epic (16%)",
-        rarityColor: "#c084fc",
-        mult: 8,
-        weight: 16,
-        color: "rgba(192, 132, 252, 0.65)",
-        length: 26,
-        desc: "8x Coins & 8x Offline Mining!"
-      },
-      {
-        id: "solar",
-        name: "🟡 Solar Flare",
-        rarity: "Legendary (8%)",
-        rarityColor: "#facc15",
-        mult: 20,
-        weight: 8,
-        color: "rgba(250, 204, 21, 0.75)",
-        length: 30,
-        desc: "20x Coins & 20x Offline Mining!"
-      },
-      {
-        id: "mythic",
-        name: "🌈 Cosmic Infinity",
-        rarity: "MYTHIC (3%)",
-        rarityColor: "#f472b6",
-        mult: 50,
-        weight: 3,
-        color: "rainbow",
-        length: 36,
-        desc: "50x Coins & 50x Offline Mining!"
-      }
-    ];
-
-    // Exotic Star Shard Trails
-    const exoticTrailsCatalog = [
-      {
-        id: "celestial_comet",
-        name: "☄️ Celestial Comet",
-        rarity: "EXOTIC • 75x",
-        rarityColor: "#38bdf8",
-        mult: 75,
-        shardCost: 12,
-        color: "rgba(56, 189, 248, 0.85)",
-        length: 40,
-        desc: "Blazing sapphire comet tail. 75x Coins & 75x Offline Mining!"
-      },
-      {
-        id: "astral_god",
-        name: "🌌 Astral Galaxy Weaver",
-        rarity: "GODLY • 125x",
-        rarityColor: "#e879f9",
-        mult: 125,
-        shardCost: 30,
-        color: "rainbow",
-        length: 48,
-        desc: "Supreme cosmic rainbow ribbon. 125x Coins & 125x Offline Mining!"
-      }
-    ];
-
-    const allTrails = [...trailsCatalog, ...exoticTrailsCatalog];
-
-    const skinsCatalog = [
-      { id: "ember", name: "🔥 Solar Ember", desc: "Classic blazing orange orb core.", price: 0, color: "#fb923c" },
-      { id: "neon", name: "👾 Cyber Neon", desc: "Electric cyan plasma core.", price: 30, color: "#22d3ee" },
-      { id: "gold", name: "👑 24K Supernova", desc: "Pure gold orb for high-score flexers.", price: 60, color: "#fde047" },
-      { id: "prism", name: "🌈 Void Prism", desc: "Shifts through every color of the spectrum.", price: 100, color: "rainbow" },
-      { id: "crimson", name: "🩸 Crimson Eclipse", desc: "Deep ruby core forged in Sector 2.", price: 150, color: "#f43f5e" },
-      { id: "diamond", name: "❄️ Glacial Diamond", desc: "Pure ice-white brilliance.", price: 250, color: "#e0f2fe" },
-      { id: "singularity", name: "🌌 Singularity Core", desc: "Ultraviolet cosmic energy sphere.", price: 500, color: "#d946ef" }
-    ];
-
-    const powerupsCatalog = [
-      { id: "shield", name: "🛡️ Orbit Shield", desc: "Protects from 1 asteroid hit or off-screen drift.", price: 20 },
-      { id: "slow", name: "⏳ Chrono Slow", desc: "Slows orbit & asteroid speed by 45% for 10 seconds.", price: 25 },
-      { id: "magnet", name: "🧲 Gravity Magnet", desc: "Auto-pulls your orb in if you graze near a ring!", price: 35 },
-      { id: "double", name: "⚡ 2x Coin Magnet", desc: "Doubles your total coin multiplier on your next run.", price: 40 },
-      { id: "stardouble", name: "🌟 2x Star Harvester", desc: "Collectible stars give +2 Star Shards on your next run.", price: 55 }
-    ];
-
-    function getActiveTrail() {
-      return allTrails.find((t) => t.id === equippedTrail) || trailsCatalog[0];
-    }
-
-    function getCurrentRollCost() {
-      return 50 + rollCount * 35;
-    }
-
-    function getOfflineMultiplier() {
-      const trailMult = getActiveTrail().mult;
-      const techBonus = 1 + (techLevels.offline || 0) * 0.25;
-      return +(trailMult * techBonus).toFixed(2);
-    }
-
-    function hasClaimableQuest() {
-      return questsCatalog.some((q) => !claimedQuests.includes(q.id) && (questStats[q.stat] || 0) >= q.target);
-    }
-
-    function saveData() {
-      localStorage.setItem("rb_coins", coins.toString());
-      localStorage.setItem("os_shards", starShards.toString());
-      localStorage.setItem("os_roll_count", rollCount.toString());
-      localStorage.setItem("os_best", bestScore.toString());
-      localStorage.setItem("os_skins", JSON.stringify(unlockedSkins));
-      localStorage.setItem("os_equipped", equippedSkin);
-      localStorage.setItem("os_trails", JSON.stringify(unlockedTrails));
-      localStorage.setItem("os_equipped_trail", equippedTrail);
-      localStorage.setItem("os_inv", JSON.stringify(inventory));
-      localStorage.setItem("os_tech", JSON.stringify(techLevels));
-      localStorage.setItem("os_qstats", JSON.stringify(questStats));
-      localStorage.setItem("os_qclaimed", JSON.stringify(claimedQuests));
-      localStorage.setItem("os_last_seen", Date.now().toString());
-
-      const activeTrail = getActiveTrail();
-      const offMult = getOfflineMultiplier();
-      coinDisplay.textContent = coins.toLocaleString();
-      shardDisplay.textContent = starShards.toLocaleString();
-      homeCoinDisplay.textContent = `${coins.toLocaleString()} 🪙`;
-      homeShardDisplay.textContent = `${starShards.toLocaleString()} 💠`;
-      bestScoreDisplay.textContent = bestScore;
-      multDisplay.textContent = `✨ ${activeTrail.mult}x`;
-      offlineRateDisplay.textContent = `${offMult} 🪙/m`;
-      slowCountEl.textContent = inventory.slow || 0;
-      shieldCountEl.textContent = inventory.shield || 0;
-      magnetCountEl.textContent = inventory.magnet || 0;
-      questDot.style.display = hasClaimableQuest() ? "block" : "none";
-    }
-
-    // Check Offline Earnings on Page Load
-    let pendingOfflineCoins = 0;
-    function checkOfflineEarnings() {
-      const lastSeen = parseInt(localStorage.getItem("os_last_seen") || "0", 10);
-      if (lastSeen > 0) {
-        const elapsedMs = Date.now() - lastSeen;
-        const elapsedMinutes = Math.min(480, elapsedMs / 60000);
-        if (elapsedMinutes >= 1) {
-          const offMult = getOfflineMultiplier();
-          pendingOfflineCoins = Math.max(1, Math.floor(elapsedMinutes * 1 * offMult));
-          const minsDisplay = Math.floor(elapsedMinutes);
-          document.getElementById("offline-summary").textContent =
-            `You were away for ${minsDisplay} min${minsDisplay === 1 ? "" : "s"} mining at ${offMult} 🪙/min!`;
-          document.getElementById("offline-earned-amount").textContent = `+${pendingOfflineCoins.toLocaleString()} 🪙`;
-          offlineScreen.classList.add("active");
-        }
-      }
-      localStorage.setItem("os_last_seen", Date.now().toString());
-    }
-
-    document.getElementById("claim-offline-btn").addEventListener("click", () => {
-      if (pendingOfflineCoins > 0) {
-        coins += pendingOfflineCoins;
-        pendingOfflineCoins = 0;
-        playSound("perfect");
-        saveData();
-      }
-      offlineScreen.classList.remove("active");
-    });
-
-    setInterval(() => {
-      localStorage.setItem("os_last_seen", Date.now().toString());
-    }, 15000);
-
-    // Web Audio Sound Effects + Faint Ambient Space Synth Music
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    let bgmStarted = false;
-    let bgmStep = 0;
-    const spaceChords = [
-      [130.81, 196.0, 246.94, 293.66], // Cmaj9
-      [110.0, 164.81, 196.0, 246.94],  // Am9
-      [87.31, 130.81, 174.61, 220.0],  // Fmaj7
-      [98.0, 146.83, 196.0, 246.94]    // G6
-    ];
-
-    function startAmbientMusic() {
-      if (bgmStarted) return;
-      bgmStarted = true;
-
-      setInterval(() => {
-        if (!audioEnabled) return;
-        if (audioCtx.state === "suspended") audioCtx.resume();
-
-        const chord = spaceChords[bgmStep % spaceChords.length];
-        bgmStep++;
-        const now = audioCtx.currentTime;
-
-        chord.forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = idx === 0 ? "sine" : "triangle";
-          osc.frequency.setValueAtTime(freq, now);
-
-          // Very faint, relaxing ambient pad volume
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(idx === 0 ? 0.018 : 0.011, now + 1.2);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 3.9);
-        });
-      }, 3600);
-    }
-
-    window.addEventListener("pointerdown", () => {
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      startAmbientMusic();
-    }, { once: true });
-
-    function playSound(type, pitchCombo = 0) {
-      if (!audioEnabled) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
-      const pitchBoost = Math.min(360, pitchCombo * 22);
-
-      if (type === "launch") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(640, now + 0.1);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      } else if (type === "snap") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(480 + pitchBoost, now);
-        osc.frequency.exponentialRampToValueAtTime(780 + pitchBoost, now + 0.09);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        osc.start(now);
-        osc.stop(now + 0.09);
-      } else if (type === "star") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.setValueAtTime(1320, now + 0.06);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.start(now);
-        osc.stop(now + 0.16);
-      } else if (type === "perfect") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(620 + pitchBoost, now);
-        osc.frequency.setValueAtTime(940 + pitchBoost, now + 0.07);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.start(now);
-        osc.stop(now + 0.18);
-      } else if (type === "wormhole") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(280, now);
-        osc.frequency.exponentialRampToValueAtTime(1150, now + 0.25);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.25);
-      } else if (type === "shield") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(300, now);
-        osc.frequency.exponentialRampToValueAtTime(600, now + 0.2);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.start(now);
-        osc.stop(now + 0.2);
-      } else if (type === "gameover") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(75, now + 0.35);
-        gain.gain.setValueAtTime(0.13, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.start(now);
-        osc.stop(now + 0.35);
-      }
-    }
-
-    document.getElementById("sfx-btn").addEventListener("click", (e) => {
-      audioEnabled = !audioEnabled;
-      e.target.textContent = audioEnabled ? "🎵" : "🔇";
-      if (audioEnabled) startAmbientMusic();
-    });
-
-    // Multi-Ring Orbit Hopping Physics, Special Planets & Hazards
-    let gameState = "HOME";
-    let orbMode = "ORBITING";
-    let score = 0;
-    let runCoins = 0;
-    let runShards = 0;
-    let combo = 0;
-    let slowTimer = 0;
-    let doubleActiveThisRun = false;
-    let starDoubleThisRun = false;
-
-    let rings = [];
-    let collectibleStars = [];
-    let currentRingIndex = 0;
-    let angle = 0;
-    let orbitDir = 1;
-    let orbitSpeed = 2.6;
-
-    let orbX = 0;
-    let orbY = 0;
-    let orbVx = 0;
-    let orbVy = 0;
-
-    let camX = 0;
-    let camY = 0;
-
-    let trail = [];
-    let particles = [];
-    let stars = [];
-
-    let viewW = 0;
-    let viewH = 0;
-
-    const planetColors = ["#38bdf8", "#a855f7", "#f43f5e", "#10b981", "#6366f1"];
-
-    function initStars() {
-      stars = [];
-      for (let i = 0; i < 80; i++) {
-        stars.push({
-          x: Math.random() * viewW,
-          y: Math.random() * viewH,
-          r: 0.6 + Math.random() * 1.4,
-          alpha: 0.25 + Math.random() * 0.65,
-          parallax: 0.15 + Math.random() * 0.35
-        });
-      }
-    }
-
-    function resizeCanvas() {
-      const dpr = window.devicePixelRatio || 1;
-      viewW = canvas.clientWidth;
-      viewH = canvas.clientHeight;
-      canvas.width = viewW * dpr;
-      canvas.height = viewH * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      initStars();
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    function spawnNextRing() {
-      const prev = rings[rings.length - 1];
-      const stepDist = 225 + Math.random() * 75;
-      const dirAngle = -Math.PI * 0.22 + (Math.random() - 0.5) * 0.75;
-      const difficultyShrink = Math.min(20, score * 0.55);
-      const baseRadius = Math.max(48, 68 - difficultyShrink);
-
-      const nextIndex = rings.length;
-      const isBoss = nextIndex > 0 && nextIndex % 15 === 0;
-
-      // Choose special planet type
-      let type = "normal";
-      if (isBoss) {
-        type = "boss";
-      } else if (nextIndex >= 3) {
-        const roll = Math.random();
-        if (roll < 0.16) type = "gold";
-        else if (roll < 0.30) type = "moving";
-        else if (roll < 0.42) type = "shrinking";
-        else if (roll < 0.50) type = "wormhole";
-      }
-
-      const baseX = prev.baseX + Math.cos(dirAngle) * stepDist;
-      const baseY = prev.baseY + Math.sin(dirAngle) * stepDist;
-
-      // Add orbiting asteroid hazard on Boss planets or occasionally after Sector 2
-      const hasAsteroid = isBoss || (score >= 12 && type === "normal" && Math.random() < 0.32);
-
-      const newRing = {
-        baseX,
-        baseY,
-        x: baseX,
-        y: baseY,
-        type,
-        coreRadius: isBoss ? 21 : 15,
-        orbitRadius: isBoss ? 78 : baseRadius,
-        minRadius: 34,
-        color:
-          type === "gold"
-            ? "#facc15"
-            : type === "wormhole"
-            ? "#d946ef"
-            : type === "boss"
-            ? "#ef4444"
-            : type === "shrinking"
-            ? "#fb923c"
-            : planetColors[nextIndex % planetColors.length],
-        pulse: 0,
-        phase: Math.random() * Math.PI * 2,
-        perpAngle: dirAngle + Math.PI / 2,
-        hasAsteroid,
-        asteroidAngle: Math.random() * Math.PI * 2
-      };
-      rings.push(newRing);
-
-      // Star Shard spawn chance boosted by Star Radar Tech Lab!
-      const starChance = 0.58 + (techLevels.starradar || 0) * 0.07;
-      if (Math.random() < starChance) {
-        const t = 0.42 + Math.random() * 0.18;
-        const offset = (Math.random() - 0.5) * 44;
-        collectibleStars.push({
-          x: prev.baseX + (newRing.baseX - prev.baseX) * t + Math.cos(newRing.perpAngle) * offset,
-          y: prev.baseY + (newRing.baseY - prev.baseY) * t + Math.sin(newRing.perpAngle) * offset,
-          collected: false,
-          spin: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    function resetWorld() {
-      rings = [
-        {
-          baseX: 0,
-          baseY: 0,
-          x: 0,
-          y: 0,
-          type: "normal",
-          coreRadius: 15,
-          orbitRadius: 68,
-          minRadius: 34,
-          color: "#38bdf8",
-          pulse: 0,
-          phase: 0,
-          perpAngle: 0,
-          hasAsteroid: false,
-          asteroidAngle: 0
-        }
-      ];
-      collectibleStars = [];
-      for (let i = 0; i < 5; i++) {
-        spawnNextRing();
-      }
-      currentRingIndex = 0;
-      orbMode = "ORBITING";
-      angle = -Math.PI / 2;
-      orbitDir = 1;
-      orbitSpeed = 2.6;
-      orbX = rings[0].x + Math.cos(angle) * rings[0].orbitRadius;
-      orbY = rings[0].y + Math.sin(angle) * rings[0].orbitRadius;
-      camX = (rings[0].x + rings[1].x) / 2;
-      camY = (rings[0].y + rings[1].y) / 2;
-      trail = [];
-      particles = [];
-    }
-
-    function showScreen(screenName) {
-      homeScreen.classList.remove("active");
-      gameoverScreen.classList.remove("active");
-      shopScreen.classList.remove("active");
-      questsScreen.classList.remove("active");
-      playHud.style.display = "none";
-      powerupDock.style.display = "none";
-
-      if (screenName === "HOME") {
-        gameState = "HOME";
-        homeScreen.classList.add("active");
-      } else if (screenName === "PLAYING") {
-        gameState = "PLAYING";
-        playHud.style.display = "flex";
-        powerupDock.style.display = "flex";
-      } else if (screenName === "GAMEOVER") {
-        gameState = "GAMEOVER";
-        gameoverScreen.classList.add("active");
-      } else if (screenName === "SHOP") {
-        gameState = "SHOP";
-        renderShop();
-        shopScreen.classList.add("active");
-      } else if (screenName === "QUESTS") {
-        gameState = "QUESTS";
-        renderQuests();
-        questsScreen.classList.add("active");
-      }
-    }
-
-    function startNewRun() {
-      score = 0;
-      runCoins = 0;
-      runShards = 0;
-      combo = techLevels.startcombo || 0; // Hyper Ignition starting combo!
-      slowTimer = 0;
-      currentSectorIndex = 0;
-      updateSpaceCheckpoint(0, false);
-
-      if ((inventory.double || 0) > 0) {
-        inventory.double--;
-        doubleActiveThisRun = true;
-        doubleBadgeEl.textContent = "⚡ 2x Coins: ON!";
-        doubleBadgeEl.style.color = "#fde047";
-      } else {
-        doubleActiveThisRun = false;
-        doubleBadgeEl.textContent = "⚡ 2x Coins: Off";
-        doubleBadgeEl.style.color = "#7dd3fc";
-      }
-
-      if ((inventory.stardouble || 0) > 0) {
-        inventory.stardouble--;
-        starDoubleThisRun = true;
-      } else {
-        starDoubleThisRun = false;
-      }
-
-      resetWorld();
-      saveData();
-      updateInGameHUD();
-      comboDisplay.textContent =
-        combo > 0
-          ? `🔥 Hyper Ignition Active! Starting at ${combo}x Streak!`
-          : "Aim the dotted line at the next ring!";
-      showScreen("PLAYING");
-    }
-
-    function updateInGameHUD() {
-      scoreDisplay.textContent = score;
-      useSlowBtn.disabled = (inventory.slow || 0) <= 0 || slowTimer > 0;
-      slowCountEl.textContent = inventory.slow || 0;
-      shieldCountEl.textContent = inventory.shield || 0;
-      magnetCountEl.textContent = inventory.magnet || 0;
-    }
-
-    function spawnParticles(x, y, color, count = 14) {
-      for (let i = 0; i < count; i++) {
-        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const v = 1.5 + Math.random() * 3.2;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(a) * v,
-          vy: Math.sin(a) * v,
-          life: 1,
-          color
-        });
-      }
-    }
-
-    function triggerGameOver(reasonText) {
-      playSound("gameover");
-      if (score > bestScore) bestScore = score;
-      saveData();
-      gameoverReasonEl.textContent = reasonText;
-      finalScoreEl.textContent = score;
-      earnedCoinsEl.textContent = `+${runCoins.toLocaleString()} 🪙`;
-      earnedShardsEl.textContent = `+${runShards} 💠`;
-      showScreen("GAMEOVER");
-    }
-
-    function launchOrb() {
-      if (gameState !== "PLAYING" || orbMode !== "ORBITING") return;
-      const tangentAngle = angle + (orbitDir * Math.PI) / 2;
-      const launchSpeed = 570;
-      orbVx = Math.cos(tangentAngle) * launchSpeed;
-      orbVy = Math.sin(tangentAngle) * launchSpeed;
-      orbMode = "FLYING";
-      playSound("launch");
-    }
-
-    canvas.addEventListener("pointerdown", launchOrb);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && gameState === "PLAYING") {
-        e.preventDefault();
-        launchOrb();
-      } else if (e.code === "KeyE" && gameState === "PLAYING") {
-        activateSlowMo();
-      }
-    });
-
-    function activateSlowMo() {
-      if ((inventory.slow || 0) > 0 && slowTimer <= 0 && gameState === "PLAYING") {
-        inventory.slow--;
-        slowTimer = 10;
-        playSound("shield");
-        saveData();
-        updateInGameHUD();
-      }
-    }
-    useSlowBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      activateSlowMo();
-    });
-
-    document.getElementById("start-btn").addEventListener("click", startNewRun);
-    document.getElementById("retry-btn").addEventListener("click", startNewRun);
-    document.getElementById("home-btn").addEventListener("click", () => showScreen("HOME"));
-    document.getElementById("shop-btn").addEventListener("click", () => showScreen("SHOP"));
-    document.getElementById("home-shop-btn").addEventListener("click", () => showScreen("SHOP"));
-    document.getElementById("go-shop-btn").addEventListener("click", () => showScreen("SHOP"));
-    document.getElementById("close-shop-btn").addEventListener("click", () => showScreen("HOME"));
-
-    document.getElementById("quests-btn").addEventListener("click", () => showScreen("QUESTS"));
-    document.getElementById("home-quests-btn").addEventListener("click", () => showScreen("QUESTS"));
-    document.getElementById("go-quests-btn").addEventListener("click", () => showScreen("QUESTS"));
-    document.getElementById("close-quests-btn").addEventListener("click", () => showScreen("HOME"));
-
-    // Render Quests Screen
-    function renderQuests() {
-      const qGrid = document.getElementById("quests-grid");
-      qGrid.innerHTML = "";
-      questsCatalog.forEach((q) => {
-        const currentVal = questStats[q.stat] || 0;
-        const completed = currentVal >= q.target;
-        const claimed = claimedQuests.includes(q.id);
-        const pct = Math.min(100, Math.round((currentVal / q.target) * 100));
-
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.style.borderColor = completed && !claimed ? "#22c55e" : "rgba(148, 163, 184, 0.2)";
-        card.innerHTML = `
-          <div>
-            <h3>${q.title}</h3>
-            <p>${q.desc}</p>
-            <div style="font-size:0.74rem; color:#cbd5e1; margin-top:0.45rem; font-weight:700;">
-              Progress: ${Math.min(currentVal, q.target)} / ${q.target} • Reward: <span style="color:#fde047;">+${q.rewardCoins} 🪙</span> & <span style="color:#7dd3fc;">+${q.rewardShards} 💠</span>
-            </div>
-            <div class="quest-bar-bg">
-              <div class="quest-bar-fill" style="width:${pct}%"></div>
-            </div>
-          </div>
-        `;
-        const btn = document.createElement("button");
-        btn.className = "buy-btn";
-        if (claimed) {
-          btn.textContent = "✓ Reward Claimed";
-          btn.classList.add("equipped");
-        } else if (completed) {
-          btn.textContent = `🎁 Claim +${q.rewardCoins} 🪙 & +${q.rewardShards} 💠`;
-          btn.classList.add("tech-btn");
-          btn.addEventListener("click", () => {
-            claimedQuests.push(q.id);
-            coins += q.rewardCoins;
-            starShards += q.rewardShards;
-            playSound("perfect");
-            saveData();
-            renderQuests();
-          });
-        } else {
-          btn.textContent = `In Progress (${pct}%)`;
-          btn.disabled = true;
-        }
-        card.appendChild(btn);
-        qGrid.appendChild(card);
-      });
-    }
-
-    // Escalating Random Trail Roll (Gacha Crate)
-    rollTrailBtn.addEventListener("click", () => {
-      const cost = getCurrentRollCost();
-      if (coins < cost) return;
-      coins -= cost;
-      rollCount++;
-      questStats.rolls = (questStats.rolls || 0) + 1;
-
-      const rollableTrails = trailsCatalog.filter((t) => t.weight > 0);
-      const totalWeight = rollableTrails.reduce((sum, t) => sum + t.weight, 0);
-      let rand = Math.random() * totalWeight;
-      let wonTrail = rollableTrails[0];
-
-      for (const t of rollableTrails) {
-        if (rand < t.weight) {
-          wonTrail = t;
-          break;
-        }
-        rand -= t.weight;
-      }
-
-      const isNew = !unlockedTrails.includes(wonTrail.id);
-      if (isNew) {
-        unlockedTrails.push(wonTrail.id);
-        equippedTrail = wonTrail.id;
-        rollResultBanner.textContent = `🎉 NEW TRAIL UNLOCKED & EQUIPPED: ${wonTrail.name} (${wonTrail.mult}x Multiplier)!`;
-      } else {
-        const refund = Math.floor(cost * 0.4);
-        coins += refund;
-        rollResultBanner.textContent = `✨ Rolled duplicate ${wonTrail.name} (${wonTrail.mult}x) — refunded +${refund} 🪙!`;
-      }
-
-      rollResultBanner.style.display = "block";
-      playSound("perfect");
-      saveData();
-      renderShop();
-    });
-
-    function renderShop() {
-      const currentCost = getCurrentRollCost();
-      rollTrailBtn.textContent = `🎲 Roll Trail (${currentCost.toLocaleString()} 🪙)`;
-      rollTrailBtn.disabled = coins < currentCost;
-
-      // Render Tech Lab Upgrades
-      const techGrid = document.getElementById("tech-grid");
-      techGrid.innerHTML = "";
-      techCatalog.forEach((tech) => {
-        const lvl = techLevels[tech.id] || 0;
-        const isMax = lvl >= tech.maxLvl;
-        const cost = tech.baseCost * (lvl + 1);
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.innerHTML = `
-          <div>
-            <span class="rarity-tag" style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(52,211,153,0.4);">LVL ${lvl} / ${tech.maxLvl}</span>
-            <h3>${tech.name}</h3>
-            <p>${tech.desc}</p>
-          </div>
-        `;
-        const btn = document.createElement("button");
-        btn.className = "buy-btn tech-btn";
-        if (isMax) {
-          btn.textContent = "✓ MAX LEVEL";
-          btn.classList.add("equipped");
-        } else {
-          btn.textContent = `Upgrade (${cost.toLocaleString()} 🪙)`;
-          btn.disabled = coins < cost;
-          btn.addEventListener("click", () => {
-            if (coins >= cost && lvl < tech.maxLvl) {
-              coins -= cost;
-              techLevels[tech.id] = lvl + 1;
-              playSound("perfect");
-              saveData();
-              renderShop();
-            }
-          });
-        }
-        card.appendChild(btn);
-        techGrid.appendChild(card);
-      });
-
-      // Render Exotic Star Shard Trails
-      const eGrid = document.getElementById("exotic-trails-grid");
-      eGrid.innerHTML = "";
-      exoticTrailsCatalog.forEach((t) => {
-        const owned = unlockedTrails.includes(t.id);
-        const equipped = equippedTrail === t.id;
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.style.borderColor = equipped ? t.rarityColor : "rgba(56, 189, 248, 0.35)";
-        card.innerHTML = `
-          <div>
-            <span class="rarity-tag" style="background:${t.rarityColor}22; color:${t.rarityColor}; border:1px solid ${t.rarityColor}55;">${t.rarity}</span>
-            <h3>${t.name}</h3>
-            <p>${t.desc}</p>
-          </div>
-        `;
-        const btn = document.createElement("button");
-        btn.className = "buy-btn shard-btn";
-        if (equipped) {
-          btn.textContent = `✓ Equipped (${t.mult}x)`;
-          btn.className = "buy-btn equipped";
-        } else if (owned) {
-          btn.textContent = `Equip (${t.mult}x)`;
-          btn.className = "buy-btn owned";
-          btn.addEventListener("click", () => {
-            equippedTrail = t.id;
-            playSound("snap");
-            saveData();
-            renderShop();
-          });
-        } else {
-          btn.textContent = `Forge (${t.shardCost} 💠)`;
-          btn.disabled = starShards < t.shardCost;
-          btn.addEventListener("click", () => {
-            if (starShards >= t.shardCost) {
-              starShards -= t.shardCost;
-              unlockedTrails.push(t.id);
-              equippedTrail = t.id;
-              playSound("perfect");
-              saveData();
-              renderShop();
-            }
-          });
-        }
-        card.appendChild(btn);
-        eGrid.appendChild(card);
-      });
-
-      // Render Crate Trails
-      const tGrid = document.getElementById("trails-grid");
-      tGrid.innerHTML = "";
-      trailsCatalog.forEach((t) => {
-        const owned = unlockedTrails.includes(t.id);
-        const equipped = equippedTrail === t.id;
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.style.borderColor = equipped ? t.rarityColor : "rgba(148, 163, 184, 0.2)";
-        card.innerHTML = `
-          <div>
-            <span class="rarity-tag" style="background:${t.rarityColor}22; color:${t.rarityColor}; border:1px solid ${t.rarityColor}55;">${t.rarity} • ${t.mult}x</span>
-            <h3>${t.name}</h3>
-            <p>${t.desc}</p>
-          </div>
-        `;
-        const btn = document.createElement("button");
-        btn.className = "buy-btn";
-        if (equipped) {
-          btn.textContent = `✓ Equipped (${t.mult}x)`;
-          btn.classList.add("equipped");
-        } else if (owned) {
-          btn.textContent = `Equip (${t.mult}x)`;
-          btn.classList.add("owned");
-          btn.addEventListener("click", () => {
-            equippedTrail = t.id;
-            playSound("snap");
-            saveData();
-            renderShop();
-          });
-        } else {
-          btn.textContent = "🔒 Win in Trail Roll";
-          btn.disabled = true;
-        }
-        card.appendChild(btn);
-        tGrid.appendChild(card);
-      });
-
-      // Render Power-Ups
-      const pGrid = document.getElementById("powerups-grid");
-      pGrid.innerHTML = "";
-      powerupsCatalog.forEach((item) => {
-        const ownedCount = inventory[item.id] || 0;
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.innerHTML = `
-          <div>
-            <h3>${item.name} (${ownedCount})</h3>
-            <p>${item.desc}</p>
-          </div>
-        `;
-        const btn = document.createElement("button");
-        btn.className = "buy-btn";
-        btn.textContent = `Buy (${item.price} 🪙)`;
-        btn.disabled = coins < item.price;
-        btn.addEventListener("click", () => {
-          if (coins >= item.price) {
-            coins -= item.price;
-            inventory[item.id] = (inventory[item.id] || 0) + 1;
-            playSound("perfect");
-            saveData();
-            renderShop();
-          }
-        });
-        card.appendChild(btn);
-        pGrid.appendChild(card);
-      });
-
-      // Render Orb Core Skins
-      const sGrid = document.getElementById("skins-grid");
-      sGrid.innerHTML = "";
-      skinsCatalog.forEach((skin) => {
-        const owned = unlockedSkins.includes(skin.id);
-        const equipped = equippedSkin === skin.id;
-        const card = document.createElement("div");
-        card.className = "item-card";
-        card.innerHTML = `
-          <div>
-            <h3>${skin.name}</h3>
-            <p>${skin.desc}</p>
-          </div>
-        `;
-        const btn = document.createElement("button");
-        btn.className = "buy-btn";
-        if (equipped) {
-          btn.textContent = "✓ Equipped";
-          btn.classList.add("equipped");
-        } else if (owned) {
-          btn.textContent = "Equip";
-          btn.classList.add("owned");
-          btn.addEventListener("click", () => {
-            equippedSkin = skin.id;
-            playSound("snap");
-            saveData();
-            renderShop();
-          });
-        } else {
-          btn.textContent = `Unlock (${skin.price} 🪙)`;
-          btn.disabled = coins < skin.price;
-          btn.addEventListener("click", () => {
-            if (coins >= skin.price) {
-              coins -= skin.price;
-              unlockedSkins.push(skin.id);
-              equippedSkin = skin.id;
-              playSound("perfect");
-              saveData();
-              renderShop();
-            }
-          });
-        }
-        card.appendChild(btn);
-        sGrid.appendChild(card);
-      });
-    }
-
-    function drawStarShape(x, y, radius, rotation) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rotation);
-      ctx.beginPath();
-      for (let i = 0; i < 5; i++) {
-        const outerA = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-        const innerA = outerA + Math.PI / 5;
-        ctx.lineTo(Math.cos(outerA) * radius, Math.sin(outerA) * radius);
-        ctx.lineTo(Math.cos(innerA) * (radius * 0.45), Math.sin(innerA) * (radius * 0.45));
-      }
-      ctx.closePath();
-      ctx.fillStyle = "#38bdf8";
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = "#7dd3fc";
-      ctx.fill();
-      ctx.strokeStyle = "#e0f2fe";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    resetWorld();
-
-    let lastTime = performance.now();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      ctx.clearRect(0, 0, viewW, viewH);
-
-      const sector = spaceCheckpoints[currentSectorIndex] || spaceCheckpoints[0];
-
-      // Draw Parallax Starfield
-      for (const s of stars) {
-        const sx = ((s.x - camX * s.parallax) % viewW + viewW) % viewW;
-        const sy = ((s.y - camY * s.parallax) % viewH + viewH) % viewH;
-        ctx.fillStyle = `rgba(${sector.starColor}, ${s.alpha})`;
-        ctx.beginPath();
-        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const slowFactor = slowTimer > 0 ? 0.55 : 1;
-
-      // Update Dynamic Planets (Moving, Shrinking, Orbiting Asteroids)
-      for (let i = Math.max(0, currentRingIndex - 1); i < rings.length; i++) {
-        const r = rings[i];
-        if (r.type === "moving") {
-          r.phase += dt * 1.9 * slowFactor;
-          const sway = Math.sin(r.phase) * 44;
-          r.x = r.baseX + Math.cos(r.perpAngle) * sway;
-          r.y = r.baseY + Math.sin(r.perpAngle) * sway;
-        }
-        if (r.hasAsteroid) {
-          r.asteroidAngle -= 1.85 * slowFactor * dt;
-        }
-      }
-
-      const currentRing = rings[currentRingIndex];
-      const nextRing = rings[currentRingIndex + 1];
-
-      if (gameState === "PLAYING") {
-        if (slowTimer > 0) {
-          slowTimer -= dt;
-          if (slowTimer <= 0) {
-            slowTimer = 0;
-            updateInGameHUD();
-          }
-        }
-
-        // Shrinking Ring logic while orbiting on it!
-        if (orbMode === "ORBITING" && currentRing.type === "shrinking") {
-          currentRing.orbitRadius -= 6.5 * slowFactor * dt;
-          if (currentRing.orbitRadius <= currentRing.minRadius) {
-            if ((inventory.shield || 0) > 0) {
-              inventory.shield--;
-              currentRing.orbitRadius = 64;
-              playSound("shield");
-              saveData();
-              updateInGameHUD();
-              comboDisplay.textContent = "🛡️ SHIELD RESTORED COLLAPSING RING!";
-            } else {
-              triggerGameOver("The unstable orange ring collapsed before you launched!");
-            }
-          }
-        }
-
-        if (orbMode === "ORBITING") {
-          angle += orbitSpeed * slowFactor * orbitDir * dt;
-          orbX = currentRing.x + Math.cos(angle) * currentRing.orbitRadius;
-          orbY = currentRing.y + Math.sin(angle) * currentRing.orbitRadius;
-        } else if (orbMode === "FLYING") {
-          orbX += orbVx * dt;
-          orbY += orbVy * dt;
-
-          // Check Collectible Stars along flight path
-          for (const st of collectibleStars) {
-            if (!st.collected && Math.hypot(orbX - st.x, orbY - st.y) <= 26) {
-              st.collected = true;
-              const shardGain = starDoubleThisRun ? 2 : 1;
-              starShards += shardGain;
-              runShards += shardGain;
-              questStats.shards = (questStats.shards || 0) + shardGain;
-              playSound("star");
-              spawnParticles(st.x, st.y, "#38bdf8", 16);
-              saveData();
-              comboDisplay.textContent = `💠 +${shardGain} STAR SHARD COLLECTED!`;
-            }
-          }
-
-          // Check Asteroid Hazard Collision on Next Ring
-          if (nextRing.hasAsteroid) {
-            const astX = nextRing.x + Math.cos(nextRing.asteroidAngle) * (nextRing.orbitRadius + 4);
-            const astY = nextRing.y + Math.sin(nextRing.asteroidAngle) * (nextRing.orbitRadius + 4);
-            if (Math.hypot(orbX - astX, orbY - astY) <= 17) {
-              if ((inventory.shield || 0) > 0) {
-                inventory.shield--;
-                nextRing.hasAsteroid = false; // Shatter the asteroid!
-                playSound("shield");
-                spawnParticles(astX, astY, "#ef4444", 24);
-                saveData();
-                updateInGameHUD();
-                comboDisplay.textContent = "🛡️ SHIELD SHATTERED ASTEROID!";
-              } else {
-                spawnParticles(orbX, orbY, "#ef4444", 28);
-                triggerGameOver("You crashed into an orbiting asteroid blocker!");
-              }
-            }
-          }
-
-          if (gameState === "PLAYING") {
-            const dx = orbX - nextRing.x;
-            const dy = orbY - nextRing.y;
-            const dist = Math.hypot(dx, dy);
-
-            let captureLimit = nextRing.orbitRadius + 10;
-            let usedMagnet = false;
-            if (dist > captureLimit && dist <= captureLimit + 40 && (inventory.magnet || 0) > 0) {
-              inventory.magnet--;
-              usedMagnet = true;
-              captureLimit += 40;
-            }
-
-            if (dist <= captureLimit) {
-              // Bullseye zone boosted by Tech Lab Bullseye Lens!
-              const bullseyeRatio = 0.52 + (techLevels.bullseye || 0) * 0.06;
-              const isPerfect = !usedMagnet && dist <= nextRing.orbitRadius * bullseyeRatio;
-
-              currentRingIndex++;
-              orbMode = "ORBITING";
-              angle = Math.atan2(orbY - nextRing.y, orbX - nextRing.x);
-              orbitDir *= -1;
-              orbitSpeed = Math.min(4.8, 2.6 + score * 0.065);
-              nextRing.pulse = 1;
-
-              combo++;
-              questStats.hops = (questStats.hops || 0) + 1;
-              if (isPerfect) questStats.bullseyes = (questStats.bullseyes || 0) + 1;
-
-              let pointsGain = isPerfect ? 2 : 1;
-              let planetBonusMult = 1;
-              let bannerMsg = "";
-
-              if (nextRing.type === "gold") {
-                planetBonusMult = 3;
-                questStats.gold = (questStats.gold || 0) + 1;
-                bannerMsg = "💰 GOLD BOUNTY PLANET (3x COINS)!";
-              } else if (nextRing.type === "boss") {
-                starShards += 3;
-                runShards += 3;
-                questStats.bosses = (questStats.bosses || 0) + 1;
-                questStats.shards = (questStats.shards || 0) + 3;
-                bannerMsg = "👑 BOSS VAULT CRACKED! +3 💠 STAR SHARDS!";
-              } else if (nextRing.type === "wormhole") {
-                pointsGain += 3;
-                bannerMsg = "🌀 WORMHOLE WARP! +3 BONUS SCORE!";
-                playSound("wormhole");
-              }
-
-              score += pointsGain;
-
-              const activeTrail = getActiveTrail();
-              const baseCoins = isPerfect ? 2 : 1;
-              const magnetMult = doubleActiveThisRun ? 2 : 1;
-              const coinGain = Math.max(
-                1,
-                Math.round(baseCoins * activeTrail.mult * magnetMult * planetBonusMult)
-              );
-
-              runCoins += coinGain;
-              coins += coinGain;
-
-              if (nextRing.type !== "wormhole") {
-                playSound(usedMagnet ? "shield" : isPerfect ? "perfect" : "snap", combo);
-              }
-              spawnParticles(orbX, orbY, isPerfect ? "#fde047" : nextRing.color, isPerfect ? 22 : 12);
-
-              spawnNextRing();
-              saveData();
-              updateInGameHUD();
-              updateSpaceCheckpoint(score, true);
-
-              if (bannerMsg) {
-                comboDisplay.textContent = `${bannerMsg} (+${coinGain.toLocaleString()} 🪙)`;
-              } else if (usedMagnet) {
-                comboDisplay.textContent = `🧲 GRAVITY MAGNET PULL! +${coinGain.toLocaleString()} 🪙`;
-              } else if (!comboDisplay.textContent.includes("CHECKPOINT")) {
-                comboDisplay.textContent = isPerfect
-                  ? `✨ BULLSEYE! +${coinGain.toLocaleString()} 🪙 (${activeTrail.mult}x)`
-                  : `+${coinGain.toLocaleString()} 🪙 (${activeTrail.mult}x Trail)`;
-              }
-            } else {
-              const distFromNext = Math.hypot(orbX - nextRing.x, orbY - nextRing.y);
-              if (distFromNext > 560) {
-                if ((inventory.shield || 0) > 0) {
-                  inventory.shield--;
-                  currentRingIndex++;
-                  orbMode = "ORBITING";
-                  angle = -Math.PI / 2;
-                  orbX = nextRing.x + Math.cos(angle) * nextRing.orbitRadius;
-                  orbY = nextRing.y + Math.sin(angle) * nextRing.orbitRadius;
-                  nextRing.pulse = 1;
-                  playSound("shield");
-                  spawnParticles(orbX, orbY, "#38bdf8", 22);
-                  spawnNextRing();
-                  saveData();
-                  updateInGameHUD();
-                  comboDisplay.textContent = "🛡️ SHIELD WARPED YOU IN!";
-                } else {
-                  triggerGameOver("You missed the next planet's gravity ring!");
-                }
-              }
-            }
-          }
-        }
-      } else {
-        angle += 1.4 * dt;
-        orbX = currentRing.x + Math.cos(angle) * currentRing.orbitRadius;
-        orbY = currentRing.y + Math.sin(angle) * currentRing.orbitRadius;
-      }
-
-      const focusX = (rings[currentRingIndex].x + rings[currentRingIndex + 1].x) / 2;
-      const focusY = (rings[currentRingIndex].y + rings[currentRingIndex + 1].y) / 2;
-      camX += (focusX - camX) * Math.min(1, dt * 5);
-      camY += (focusY - camY) * Math.min(1, dt * 5);
-
-      ctx.save();
-      ctx.translate(viewW / 2 - camX, viewH / 2 - camY);
-
-      if (rings[currentRingIndex + 1]) {
-        ctx.beginPath();
-        ctx.setLineDash([6, 8]);
-        ctx.moveTo(rings[currentRingIndex].x, rings[currentRingIndex].y);
-        ctx.lineTo(rings[currentRingIndex + 1].x, rings[currentRingIndex + 1].y);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Draw Collectible Stars
-      for (const st of collectibleStars) {
-        if (st.collected) continue;
-        st.spin += dt * 2.5;
-        drawStarShape(st.x, st.y + Math.sin(now * 0.005 + st.spin) * 4, 11, st.spin);
-      }
-
-      // Draw Planet Rings & Special Visuals
-      for (let i = Math.max(0, currentRingIndex - 1); i < rings.length; i++) {
-        const r = rings[i];
-        if (r.pulse > 0) r.pulse = Math.max(0, r.pulse - dt * 3);
-
-        const isNextTarget = i === currentRingIndex + 1;
-        const isCurrent = i === currentRingIndex;
-
-        // Outer gravity ring
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.orbitRadius, 0, Math.PI * 2);
-        if (r.type === "gold") {
-          ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
-        } else if (r.type === "wormhole") {
-          ctx.strokeStyle = "rgba(217, 70, 239, 0.85)";
-        } else if (r.type === "boss") {
-          ctx.strokeStyle = "rgba(239, 68, 68, 0.85)";
-        } else if (r.type === "shrinking") {
-          ctx.strokeStyle = "rgba(251, 146, 60, 0.8)";
-        } else {
-          ctx.strokeStyle = isNextTarget
-            ? "rgba(253, 224, 71, 0.65)"
-            : isCurrent
-            ? "rgba(56, 189, 248, 0.45)"
-            : "rgba(148, 163, 184, 0.2)";
-        }
-        ctx.lineWidth = isNextTarget || r.type !== "normal" ? 3 : 2;
-        ctx.stroke();
-
-        // Special Planet Inner Fill & Label Badge
-        if (isNextTarget || r.type !== "normal") {
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, r.orbitRadius, 0, Math.PI * 2);
-          ctx.fillStyle =
-            r.type === "gold"
-              ? "rgba(250, 204, 21, 0.1)"
-              : r.type === "wormhole"
-              ? "rgba(217, 70, 239, 0.12)"
-              : r.type === "boss"
-              ? "rgba(239, 68, 68, 0.1)"
-              : "rgba(253, 224, 71, 0.05)";
-          ctx.fill();
-        }
-
-        // Planet core
-        const grad = ctx.createRadialGradient(r.x - 4, r.y - 4, 2, r.x, r.y, r.coreRadius);
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(0.35, r.color);
-        grad.addColorStop(1, "#0f172a");
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.coreRadius + r.pulse * 5, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Small tag text above special planets
-        if (r.type !== "normal") {
-          ctx.font = "800 10px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillStyle = r.color;
-          const label =
-            r.type === "gold"
-              ? "3x GOLD"
-              : r.type === "wormhole"
-              ? "WORMHOLE +3"
-              : r.type === "boss"
-              ? "👑 BOSS (+3 💠)"
-              : r.type === "shrinking"
-              ? "SHRINKING"
-              : "DRIFTING";
-          ctx.fillText(label, r.x, r.y - r.orbitRadius - 8);
-        }
-
-        // Draw Orbiting Asteroid Blocker
-        if (r.hasAsteroid) {
-          const astX = r.x + Math.cos(r.asteroidAngle) * (r.orbitRadius + 4);
-          const astY = r.y + Math.sin(r.asteroidAngle) * (r.orbitRadius + 4);
-          ctx.beginPath();
-          ctx.arc(astX, astY, 10, 0, Math.PI * 2);
-          ctx.fillStyle = "#ef4444";
-          ctx.shadowBlur = 12;
-          ctx.shadowColor = "#ef4444";
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = "#fca5a5";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-      }
-
-      if (gameState === "PLAYING" && orbMode === "ORBITING") {
-        const tangentAngle = angle + (orbitDir * Math.PI) / 2;
-        ctx.beginPath();
-        ctx.setLineDash([5, 6]);
-        ctx.moveTo(orbX, orbY);
-        ctx.lineTo(orbX + Math.cos(tangentAngle) * 145, orbY + Math.sin(tangentAngle) * 145);
-        ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Equipped Skin & Equipped Trail Visuals
-      const activeSkin = skinsCatalog.find((s) => s.id === equippedSkin) || skinsCatalog[0];
-      const activeTrail = getActiveTrail();
-      const hue = (now * 0.18) % 360;
-      const orbColor = activeSkin.color === "rainbow" ? `hsl(${hue}, 90%, 60%)` : activeSkin.color;
-
-      trail.push({ x: orbX, y: orbY, hue });
-      while (trail.length > activeTrail.length) trail.shift();
-
-      for (let i = 0; i < trail.length; i++) {
-        const ratio = i / trail.length;
-        ctx.beginPath();
-        ctx.arc(trail[i].x, trail[i].y, 7.5 * ratio, 0, Math.PI * 2);
-        ctx.fillStyle =
-          activeTrail.color === "rainbow"
-            ? `hsla(${(trail[i].hue + i * 10) % 360}, 95%, 62%, ${0.65 * ratio})`
-            : activeTrail.color;
-        ctx.fill();
-      }
-
-      // Player Orb Core
-      ctx.beginPath();
-      ctx.arc(orbX, orbY, 8, 0, Math.PI * 2);
-      ctx.fillStyle = orbColor;
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = orbColor;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // Particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= dt * 2;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        ctx.globalAlpha = p.life;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
-      ctx.restore();
-      requestAnimationFrame(loop);
-    }
-
-    saveData();
-    checkOfflineEarnings();
-    requestAnimationFrame(loop);
+    const coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    const shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    const best = parseInt(localStorage.getItem("os_best") || "0", 10);
+
+    document.getElementById("hub-coins").textContent = coins.toLocaleString();
+    document.getElementById("hub-shards").textContent = shards.toLocaleString();
+    document.getElementById("orbit-best").textContent = best;
   </script>
 </body>
 </html>
