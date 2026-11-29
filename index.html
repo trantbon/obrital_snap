@@ -32,7 +32,6 @@
       gap: 1.75rem;
     }
 
-    /* TOP HEADER BANNER */
     .hero-header {
       background: linear-gradient(135deg, #101729, #151e33);
       border: 1px solid rgba(148, 163, 184, 0.16);
@@ -109,7 +108,6 @@
       color: #fde047;
     }
 
-    /* SECTION HEADER */
     .section-row {
       display: flex;
       justify-content: space-between;
@@ -129,7 +127,6 @@
       color: #64748b;
     }
 
-    /* 3-COLUMN RESPONSIVE GAME GRID */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -276,10 +273,7 @@
             <span>♻️ Rebirths: <span id="os-rebirths">0</span></span>
           </div>
         </div>
-        <a href="orbit.html"
-           data-candidates="orbit.html,orbitsnap.html,orbit_snap.html,orbit-snap.html,orbital_snap.html,orbital.html,game.html"
-           class="play-btn smart-game-link"
-           style="background: linear-gradient(90deg, #2563eb, #3b82f6);">▶ Play Orbit Snap</a>
+        <a href="orbit.html" class="play-btn" style="background: linear-gradient(90deg, #2563eb, #3b82f6);">▶ Play Orbit Snap</a>
       </article>
 
       <!-- 2. KRILLION VOID -->
@@ -297,10 +291,7 @@
             <span>🌊 Wave: <span id="kv-wave">1</span></span>
           </div>
         </div>
-        <a href="krillion.html"
-           data-candidates="krillion.html,krillion_void.html,krillion-void.html,krillionvoid.html,void.html,space.html,shooter.html"
-           class="play-btn smart-game-link"
-           style="background: linear-gradient(90deg, #e11d48, #ec4899);">▶ Play Krillion Void</a>
+        <a href="krillion.html" class="play-btn" style="background: linear-gradient(90deg, #e11d48, #ec4899);">▶ Play Krillion Void</a>
       </article>
 
       <!-- 3. NEON DASH -->
@@ -318,10 +309,7 @@
             <span>🔥 Fever Mode</span>
           </div>
         </div>
-        <a href="neon.html"
-           data-candidates="neon.html,neon_dash.html,neon-dash.html,neondash.html,dash.html,geometry.html,runner.html"
-           class="play-btn smart-game-link"
-           style="background: linear-gradient(90deg, #c026d3, #ec4899);">▶ Play Neon Dash</a>
+        <a href="neondash.html" class="play-btn" style="background: linear-gradient(90deg, #c026d3, #ec4899);">▶ Play Neon Dash</a>
       </article>
 
       <!-- 4. DRIFT HORIZON -->
@@ -339,10 +327,7 @@
             <span>🎥 4 Views</span>
           </div>
         </div>
-        <a href="drift.html"
-           data-candidates="drift.html,drift_horizon.html,drift-horizon.html,drifthorizon.html,horizon.html,car.html,racing.html"
-           class="play-btn smart-game-link"
-           style="background: linear-gradient(90deg, #ea580c, #f97316);">▶ Play Drift Horizon</a>
+        <a href="drifthorizon.html" class="play-btn" style="background: linear-gradient(90deg, #ea580c, #f97316);">▶ Play Drift Horizon</a>
       </article>
 
       <!-- 5. ASTRO MINER -->
@@ -360,10 +345,7 @@
             <span>💎 Deep Core</span>
           </div>
         </div>
-        <a href="astro.html"
-           data-candidates="astro.html,astro_miner.html,astro-miner.html,astrominer.html,miner.html,mining.html,drill.html"
-           class="play-btn smart-game-link"
-           style="background: linear-gradient(90deg, #059669, #10b981);">▶ Play Astro Miner</a>
+        <a href="astrominer.html" class="play-btn" style="background: linear-gradient(90deg, #059669, #10b981);">▶ Play Astro Miner</a>
       </article>
 
       <!-- 6. MINECRAFT (VOXEL CRAFT) -->
@@ -381,10 +363,7 @@
             <span>🪶 Creative Fly</span>
           </div>
         </div>
-        <a href="minecraft.html"
-           data-candidates="minecraft.html,voxel.html,voxelcraft.html,voxel_craft.html"
-           class="play-btn smart-game-link"
-           style="background: linear-gradient(90deg, #16a34a, #22c55e);">▶ Play MineCraft</a>
+        <a href="minecraft.html" class="play-btn" style="background: linear-gradient(90deg, #16a34a, #22c55e);">▶ Play MineCraft</a>
       </article>
 
       <!-- 7. GRANDMASTER CHESS -->
@@ -402,16 +381,12 @@
             <span>🤖 7 Animated Bots</span>
           </div>
         </div>
-        <a href="chess.html"
-           data-candidates="chess.html"
-           class="play-btn smart-game-link"
-           style="background: linear-gradient(90deg, #0284c7, #3b82f6);">▶ Play Grandmaster Chess</a>
+        <a href="chess.html" class="play-btn" style="background: linear-gradient(90deg, #0284c7, #3b82f6);">▶ Play Grandmaster Chess</a>
       </article>
     </main>
   </div>
 
   <script>
-    // 1. Load Shared Wallet & High Scores
     const coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     const shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
     document.getElementById("coins-val").textContent = coins.toLocaleString();
@@ -425,26 +400,6 @@
     document.getElementById("dh-best").textContent = parseInt(localStorage.getItem("dh_best") || "0", 10).toLocaleString();
     document.getElementById("am-depth").textContent = `${parseInt(localStorage.getItem("am_depth") || "0", 10).toLocaleString()}m`;
     document.getElementById("vc-mined").textContent = parseInt(localStorage.getItem("vc_mined") || "0", 10).toLocaleString();
-
-    // 2. Smart Link Resolver (automatically finds the exact HTML file in your repo so no button ever 404s!)
-    async function resolveSmartLinks() {
-      const links = document.querySelectorAll(".smart-game-link");
-      for (const link of links) {
-        const candidates = (link.dataset.candidates || "").split(",").map((s) => s.trim()).filter(Boolean);
-        for (const file of candidates) {
-          try {
-            const res = await fetch(file, { method: "HEAD" });
-            if (res.ok) {
-              link.href = file;
-              break;
-            }
-          } catch (e) {
-            // Try next candidate filename
-          }
-        }
-      }
-    }
-    resolveSmartLinks();
   </script>
   <script src="fullscreen.js"></script>
 </body>
