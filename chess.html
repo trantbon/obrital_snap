@@ -34,7 +34,7 @@
     .game-shell {
       position: relative;
       width: 100%;
-      max-width: 1120px;
+      max-width: 960px;
       background: #0b1120;
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 24px;
@@ -48,7 +48,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.7rem 1.1rem;
+      padding: 0.65rem 1.1rem;
       background: #090d18;
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       flex-wrap: wrap;
@@ -107,28 +107,166 @@
       font-weight: 800;
     }
 
-    .arena {
-      display: grid;
-      grid-template-columns: 1fr 370px;
-      gap: 1.25rem;
-      padding: 1.2rem;
-      align-items: start;
+    /* SETUP VIEW (CHOOSE BOT + BOARD COLOR, THEN PRESS GO!) */
+    .setup-view {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
     }
 
-    @media (max-width: 880px) {
-      .arena {
+    .setup-view.hidden {
+      display: none;
+    }
+
+    .setup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 0.9rem 1.1rem;
+    }
+
+    .bot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 820px) {
+      .bot-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .bot-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .board-column {
+    .bot-card {
+      background: #1e293b;
+      border: 2px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .bot-card:hover {
+      border-color: rgba(56, 189, 248, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .bot-card.active {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .bot-mini-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 11px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .bot-mini-avatar svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .elo-pill {
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fde047;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 800;
+    }
+
+    .theme-strip {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-chip {
+      background: #1e293b;
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 0.45rem 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .theme-chip.active {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .swatch-checker {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .go-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      border: none;
+      padding: 0.85rem 1.5rem;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      box-shadow: 0 10px 28px rgba(34, 197, 94, 0.35);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .go-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* ACTIVE MATCH VIEW (NO SIDEBAR — FULL FOCUS BOARD + BOTTOM ACTION BAR) */
+    .play-view {
+      padding: 1rem 1.25rem 1.25rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 0.75rem;
     }
 
-    /* ACTIVE OPPONENT BAR ABOVE BOARD */
+    .play-view.hidden {
+      display: none;
+    }
+
     .opponent-bar {
       width: 100%;
       max-width: 520px;
@@ -161,7 +299,7 @@
     }
 
     .avatar-box.thinking svg {
-      animation: botThink 0.45s ease-in-out infinite alternate;
+      animation: botThink 0.42s ease-in-out infinite alternate;
     }
 
     .avatar-box.happy svg {
@@ -195,13 +333,27 @@
 
     .speech-bubble {
       background: #1e293b;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 12px;
-      padding: 0.45rem 0.7rem;
-      font-size: 0.76rem;
-      color: #e2e8f0;
+      padding: 0.45rem 0.72rem;
+      font-size: 0.77rem;
+      color: #f8fafc;
       line-height: 1.35;
-      margin-top: 0.32rem;
+      margin-top: 0.3rem;
+    }
+
+    .status-strip {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 800;
     }
 
     .chess-board {
@@ -214,7 +366,7 @@
       border-radius: 16px;
       overflow: hidden;
       border: 4px solid #1e293b;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
     }
 
     .sq {
@@ -278,215 +430,44 @@
       transform: scale(1.06);
     }
 
-    /* RIGHT SIDEBAR: BOT SELECTOR + MATCH LOG */
-    .side-panel {
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 18px;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      max-height: 670px;
-    }
-
-    .status-banner {
-      background: #1e293b;
-      border-left: 4px solid #38bdf8;
-      padding: 0.62rem 0.85rem;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 800;
-    }
-
-    .bot-roster {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      max-height: 275px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .bot-card {
-      background: #1e293b;
-      border: 2px solid rgba(148, 163, 184, 0.16);
-      border-radius: 13px;
-      padding: 0.55rem 0.7rem;
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease;
-    }
-
-    .bot-card:hover {
-      border-color: rgba(56, 189, 248, 0.55);
-      transform: translateX(2px);
-    }
-
-    .bot-card.active {
-      border-color: #4ade80;
-      background: rgba(34, 197, 94, 0.14);
-    }
-
-    .bot-mini-avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 10px;
-      background: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .bot-mini-avatar svg {
-      width: 38px;
-      height: 38px;
-    }
-
-    .bot-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .bot-name-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.35rem;
-    }
-
-    .bot-name-row strong {
-      font-size: 0.84rem;
-      color: #f8fafc;
-    }
-
-    .elo-pill {
-      background: rgba(250, 204, 21, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      color: #fde047;
-      padding: 0.12rem 0.45rem;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 800;
-    }
-
-    .bot-desc-text {
-      font-size: 0.7rem;
-      color: #cbd5e1;
-      line-height: 1.3;
-      margin-top: 2px;
-    }
-
-    .bot-flag-row {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #94a3b8;
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .captured-box {
-      background: #1e293b;
-      padding: 0.5rem 0.75rem;
-      border-radius: 11px;
-      font-size: 0.72rem;
-      color: #94a3b8;
-      display: flex;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .move-log {
-      background: #090d18;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 11px;
-      padding: 0.55rem 0.7rem;
-      height: 92px;
-      overflow-y: auto;
-      font-family: monospace;
-      font-size: 0.74rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-    }
-
-    .primary-btn {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #fff;
-      border: none;
-      padding: 0.68rem 1rem;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* BOARD THEME SETTINGS MODAL */
-    .modal-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(5, 8, 17, 0.9);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 1.25rem;
-      z-index: 40;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .settings-card {
+    /* BOTTOM 4-BUTTON CONTROL DOCK */
+    .bottom-dock {
       width: 100%;
-      max-width: 500px;
-      background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 20px;
-      padding: 1.35rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .theme-grid {
+      max-width: 520px;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.65rem;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
     }
 
-    .theme-option {
+    .dock-btn {
       background: #1e293b;
-      border: 2px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px;
-      padding: 0.65rem 0.8rem;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 0.68rem 0.5rem;
+      border-radius: 13px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.7rem;
-      cursor: pointer;
-      color: #f8fafc;
-      font-size: 0.82rem;
-      font-weight: 800;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
     }
 
-    .theme-option.active {
-      border-color: #4ade80;
-      background: rgba(34, 197, 94, 0.16);
+    .dock-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
     }
 
-    .swatch-checker {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      flex-shrink: 0;
+    .dock-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .dock-btn.rematch-btn {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: #7dd3fc;
     }
   </style>
 </head>
@@ -496,9 +477,7 @@
       <div class="hud-group">
         <a href="index.html" class="hud-btn">🎮 Popular Games</a>
         <a href="updates.html" class="hud-btn">📢 Updates</a>
-        <button class="hud-btn active" id="mode-ai-btn">🤖 vs Bots</button>
-        <button class="hud-btn" id="mode-2p-btn">👥 2 Players</button>
-        <button class="hud-btn" id="settings-btn">⚙️ Settings</button>
+        <button class="hud-btn" id="open-setup-btn">⚙️ Bots & Board Settings</button>
       </div>
       <div class="hud-group">
         <div class="shard-badge">💠 <span id="shard-display">0</span></div>
@@ -506,64 +485,67 @@
       </div>
     </div>
 
-    <div class="arena">
-      <!-- LEFT: OPPONENT AVATAR + SOLID PIECE CHESS BOARD -->
-      <div class="board-column">
-        <div class="opponent-bar" id="opponent-bar">
-          <div class="avatar-box" id="active-bot-avatar"></div>
-          <div style="flex:1; min-width:0;">
-            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-              <strong id="active-bot-name" style="font-size:0.95rem;">Martin</strong>
-              <span class="elo-pill" id="active-bot-elo">250 Elo</span>
-              <span id="active-bot-flag" style="font-size:0.8rem; font-weight:700; color:#94a3b8;">🇧🇬 Bulgaria</span>
-            </div>
-            <div class="speech-bubble" id="bot-chat">"Hi! I'm Martin. Let's have a fun game of chess!"</div>
-          </div>
-        </div>
-
-        <div class="chess-board" id="board"></div>
-      </div>
-
-      <!-- RIGHT: BOT PERSONALITY PICKER & MATCH CONTROLS -->
-      <div class="side-panel">
-        <div class="status-banner" id="status-banner">White's Turn</div>
-
-        <div id="bot-picker-section">
-          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; margin-bottom:0.4rem;">
-            🎭 Choose Your Bot Opponent (Chess.com Style):
-          </div>
-          <div class="bot-roster" id="bot-roster"></div>
-        </div>
-
-        <div class="captured-box">
-          <div>
-            <span>White Captures:</span>
-            <div id="cap-by-w" style="font-weight:800; color:#f8fafc; margin-top:2px;">None</div>
-          </div>
-          <div>
-            <span>Black Captures:</span>
-            <div id="cap-by-b" style="font-weight:800; color:#f8fafc; margin-top:2px;">None</div>
-          </div>
-        </div>
-
+    <!-- =================================================================== -->
+    <!-- 1. PRE-GAME SETUP SCREEN (CHOOSE BOT/2P + BOARD COLOR, THEN PRESS GO) -->
+    <!-- =================================================================== -->
+    <div class="setup-view" id="setup-view">
+      <div class="setup-header">
         <div>
-          <div style="font-size:0.72rem; font-weight:700; color:#94a3b8; margin-bottom:3px;">Move History</div>
-          <div class="move-log" id="move-log">Game started. White to move.</div>
+          <h1 style="font-size:1.35rem; font-weight:900;">♟️ Grandmaster Chess Setup</h1>
+          <p style="font-size:0.8rem; color:#94a3b8; margin-top:2px;">Pick your opponent & board color, then press <strong>GO!</strong> for a clean full-board match.</p>
         </div>
-
-        <button class="primary-btn" id="reset-btn">↻ Start / Rematch</button>
+        <div class="hud-group">
+          <button class="hud-btn active" id="mode-ai-btn">🤖 vs Bots (12)</button>
+          <button class="hud-btn" id="mode-2p-btn">👥 2 Players</button>
+        </div>
       </div>
+
+      <div id="bot-picker-box">
+        <div style="font-size:0.75rem; font-weight:800; color:#94a3b8; margin-bottom:0.45rem;">
+          🎭 Choose Your Bot Opponent (200 to 2700 Elo):
+        </div>
+        <div class="bot-grid" id="bot-grid"></div>
+      </div>
+
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; color:#94a3b8; margin-bottom:0.45rem;">
+          🎨 Choose Board Color Theme:
+        </div>
+        <div class="theme-strip" id="theme-strip"></div>
+      </div>
+
+      <button class="go-btn" id="go-play-btn">▶ GO! START MATCH</button>
     </div>
 
-    <!-- BOARD COLOR SETTINGS MODAL -->
-    <div class="modal-overlay" id="settings-modal">
-      <div class="settings-card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 style="font-size:1.15rem; font-weight:900;">⚙️ Board Color Settings</h2>
-          <button class="hud-btn" id="close-settings-btn">✕ Done</button>
+    <!-- =================================================================== -->
+    <!-- 2. ACTIVE MATCH VIEW (NO SIDEBAR — BOARD + 4 BOTTOM BUTTONS)        -->
+    <!-- =================================================================== -->
+    <div class="play-view hidden" id="play-view">
+      <div class="opponent-bar">
+        <div class="avatar-box" id="active-bot-avatar"></div>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <strong id="active-bot-name" style="font-size:0.95rem;">Martin</strong>
+            <span class="elo-pill" id="active-bot-elo">250 Elo</span>
+            <span id="active-bot-flag" style="font-size:0.8rem; font-weight:700; color:#94a3b8;">🇧🇬 Bulgaria</span>
+          </div>
+          <div class="speech-bubble" id="bot-chat">"Hi! Make your first move and let's see what you've got!"</div>
         </div>
-        <p style="font-size:0.8rem; color:#94a3b8;">Choose a high-contrast board palette so every solid chess piece stands out clearly:</p>
-        <div class="theme-grid" id="theme-grid"></div>
+      </div>
+
+      <div class="status-strip">
+        <span id="status-banner">White's Turn</span>
+        <span id="move-counter" style="color:#94a3b8; font-size:0.74rem;">Move 0</span>
+      </div>
+
+      <div class="chess-board" id="board"></div>
+
+      <!-- BOTTOM 4-BUTTON BAR: HOME, GO BACK, GO FORWARD, REMATCH -->
+      <div class="bottom-dock">
+        <button class="dock-btn" id="btn-home">🏠 Home</button>
+        <button class="dock-btn" id="btn-back" disabled>◀ Go Back</button>
+        <button class="dock-btn" id="btn-forward" disabled>▶ Go Forward</button>
+        <button class="dock-btn rematch-btn" id="btn-rematch">↻ Rematch</button>
       </div>
     </div>
   </div>
@@ -571,9 +553,7 @@
   <script>
     const boardEl = document.getElementById("board");
     const statusBanner = document.getElementById("status-banner");
-    const moveLogEl = document.getElementById("move-log");
-    const capByWEl = document.getElementById("cap-by-w");
-    const capByBEl = document.getElementById("cap-by-b");
+    const moveCounterEl = document.getElementById("move-counter");
     const botChatEl = document.getElementById("bot-chat");
     const activeBotAvatarEl = document.getElementById("active-bot-avatar");
 
@@ -589,7 +569,7 @@
     syncWallet();
 
     // =========================================================================
-    // 1. BOARD COLOR THEMES (SAVED IN LOCALSTORAGE)
+    // 1. BOARD COLOR THEMES
     // =========================================================================
     const BOARD_THEMES = [
       { id: "green", name: "Tournament Green", light: "#eeeed2", dark: "#769656" },
@@ -608,15 +588,15 @@
       localStorage.setItem("chess_board_theme", activeThemeId);
       document.documentElement.style.setProperty("--sq-light", theme.light);
       document.documentElement.style.setProperty("--sq-dark", theme.dark);
-      renderThemeModal();
+      renderThemeStrip();
     }
 
-    function renderThemeModal() {
-      const grid = document.getElementById("theme-grid");
-      grid.innerHTML = "";
+    function renderThemeStrip() {
+      const strip = document.getElementById("theme-strip");
+      strip.innerHTML = "";
       BOARD_THEMES.forEach((t) => {
         const btn = document.createElement("button");
-        btn.className = `theme-option${t.id === activeThemeId ? " active" : ""}`;
+        btn.className = `theme-chip${t.id === activeThemeId ? " active" : ""}`;
         btn.innerHTML = `
           <div class="swatch-checker">
             <div style="background:${t.light};"></div>
@@ -627,20 +607,12 @@
           <span>${t.name}</span>
         `;
         btn.addEventListener("click", () => applyBoardTheme(t.id));
-        grid.appendChild(btn);
+        strip.appendChild(btn);
       });
     }
 
-    document.getElementById("settings-btn").addEventListener("click", () => {
-      renderThemeModal();
-      document.getElementById("settings-modal").classList.add("active");
-    });
-    document.getElementById("close-settings-btn").addEventListener("click", () => {
-      document.getElementById("settings-modal").classList.remove("active");
-    });
-
     // =========================================================================
-    // 2. SOLID HIGH-CONTRAST SVG CHESS PIECES (ZERO SEE-THROUGH HOLES!)
+    // 2. SOLID HIGH-CONTRAST SVG CHESS PIECES
     // =========================================================================
     function getSolidPieceSVG(code) {
       const isWhite = code[0] === "w";
@@ -671,208 +643,108 @@
     }
 
     // =========================================================================
-    // 3. ANIMATED CHESS.COM-STYLE BOT PERSONALITIES (ELO, FLAGS & QUOTES)
+    // 3. 12 ANIMATED CHESS.COM-STYLE BOTS + MOVE-BY-MOVE COMMENTARY
     // =========================================================================
     const BOTS = [
       {
-        id: "martin",
-        name: "Martin",
-        elo: 250,
-        flag: "🇧🇬",
-        country: "Bulgaria",
-        desc: "Friendly beginner who loves pushing random pawns and blundering pieces.",
-        rewardCoins: 30,
-        rewardShards: 1,
-        blunderChance: 0.65,
-        aggression: 0.1,
-        quotes: {
-          intro: "Hi! I'm Martin. My kids taught me how the horsey moves!",
-          capture: "Ooh! Look, I took one of your pieces!",
-          blunder: "Wait... was my piece undefended there?",
-          check: "Whoa! My King is scared!"
-        },
-        avatar: `<svg viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="14" fill="#1e3a8a"/>
-          <circle cx="32" cy="36" r="18" fill="#fdba74"/>
-          <path d="M15 28 C16 14 48 14 49 28 C44 21 20 21 15 28 Z" fill="#78350f"/>
-          <g class="bot-blink">
-            <circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/>
-          </g>
-          <path d="M24 44 Q32 51 40 44" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </svg>`
+        id: "jimmy", name: "Jimmy", elo: 200, flag: "🇺🇸", country: "USA",
+        desc: "Just learned the rules yesterday and loves moving random pieces.",
+        rewardCoins: 25, rewardShards: 1, blunderChance: 0.78, aggression: 0.1,
+        voice: "casual",
+        intro: "Yo! Which one is the castle again? Let's play!",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0284c7"/><circle cx="32" cy="36" r="18" fill="#fed7aa"/><path d="M15 24 L49 24 L44 13 L20 13 Z" fill="#ef4444"/><g class="bot-blink"><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></g><path d="M24 44 Q32 52 40 44" stroke="#0f172a" stroke-width="3" fill="none"/></svg>`
       },
       {
-        id: "bella",
-        name: "Bella",
-        elo: 600,
-        flag: "🇦🇺",
-        country: "Australia",
-        desc: "Energetic club player who attacks early with her knights and bishops.",
-        rewardCoins: 45,
-        rewardShards: 1,
-        blunderChance: 0.35,
-        aggression: 0.5,
-        quotes: {
-          intro: "G'day! Ready for an exciting attack on the center?",
-          capture: "Boom! Right into my trap!",
-          blunder: "No worries, I'll bounce right back!",
-          check: "Crikey, nice check!"
-        },
-        avatar: `<svg viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="14" fill="#065f46"/>
-          <path d="M12 46 C12 20 52 20 52 46" fill="#facc15"/>
-          <circle cx="32" cy="35" r="17" fill="#fed7aa"/>
-          <g class="bot-blink">
-            <circle cx="25" cy="33" r="3" fill="#0f172a"/><circle cx="39" cy="33" r="3" fill="#0f172a"/>
-          </g>
-          <path d="M25 43 Q32 49 39 43" stroke="#be123c" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </svg>`
+        id: "martin", name: "Martin", elo: 250, flag: "🇧🇬", country: "Bulgaria",
+        desc: "Friendly dad who plays with his kids and leaves pieces undefended.",
+        rewardCoins: 30, rewardShards: 1, blunderChance: 0.65, aggression: 0.15,
+        voice: "friendly",
+        intro: "Hello friend! Ready for a relaxing game of chess?",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1e3a8a"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M15 28 C16 14 48 14 49 28 C44 21 20 21 15 28 Z" fill="#78350f"/><g class="bot-blink"><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></g><path d="M24 44 Q32 51 40 44" stroke="#78350f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
       },
       {
-        id: "sven",
-        name: "Sven",
-        elo: 1000,
-        flag: "🇸🇪",
-        country: "Sweden",
+        id: "emir", name: "Emir", elo: 450, flag: "🇹🇷", country: "Turkey",
+        desc: "Street-cafe blitz fan who pushes flank pawns every chance he gets.",
+        rewardCoins: 40, rewardShards: 1, blunderChance: 0.48, aggression: 0.4,
+        voice: "casual",
+        intro: "Merhaba! Drink some tea and watch out for my pawns!",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#b91c1c"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M16 25 C20 15 44 15 48 25 Z" fill="#0f172a"/><g class="bot-blink"><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></g><path d="M23 43 Q32 47 41 43" stroke="#0f172a" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: "bella", name: "Bella", elo: 600, flag: "🇦🇺", country: "Australia",
+        desc: "Energetic club player who attacks early with knights and bishops.",
+        rewardCoins: 50, rewardShards: 1, blunderChance: 0.35, aggression: 0.55,
+        voice: "friendly",
+        intro: "G'day! Let's see how fast you develop your pieces!",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#065f46"/><path d="M12 46 C12 20 52 20 52 46" fill="#facc15"/><circle cx="32" cy="35" r="17" fill="#fed7aa"/><g class="bot-blink"><circle cx="25" cy="33" r="3" fill="#0f172a"/><circle cx="39" cy="33" r="3" fill="#0f172a"/></g><path d="M25 43 Q32 49 39 43" stroke="#be123c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "wally", name: "Wally", elo: 800, flag: "🇬🇧", country: "United Kingdom",
+        desc: "Bookworm who loves classic openings and trading off Queens early.",
+        rewardCoins: 60, rewardShards: 1, blunderChance: 0.25, aggression: 0.2,
+        voice: "analyst",
+        intro: "Cheerio! Let us play a proper classical opening, shall we?",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3730a3"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><path d="M16 25 Q32 14 48 25" fill="#92400e"/><g class="bot-blink"><circle cx="25" cy="34" r="4.5" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="39" cy="34" r="4.5" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="25" cy="34" r="1.8" fill="#0f172a"/><circle cx="39" cy="34" r="1.8" fill="#0f172a"/></g><path d="M26 45 Q32 48 38 45" stroke="#0f172a" stroke-width="2.5" fill="none"/></svg>`
+      },
+      {
+        id: "sven", name: "Sven", elo: 1000, flag: "🇸🇪", country: "Sweden",
         desc: "Solid positional player who castles fast and builds strong pawn chains.",
-        rewardCoins: 60,
-        rewardShards: 2,
-        blunderChance: 0.16,
-        aggression: 0.25,
-        quotes: {
-          intro: "Hej! Good structure and patience win chess games.",
-          capture: "A clean material advantage for me.",
-          blunder: "Hmm, I miscalculated that exchange.",
-          check: "A sharp check. Let me find safety."
-        },
-        avatar: `<svg viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="14" fill="#0369a1"/>
-          <circle cx="32" cy="36" r="18" fill="#fde68a"/>
-          <path d="M14 27 L22 15 L32 21 L42 15 L50 27 Z" fill="#fef08a"/>
-          <g class="bot-blink">
-            <rect x="20" y="31" width="9" height="6" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/>
-            <rect x="35" y="31" width="9" height="6" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/>
-            <circle cx="24.5" cy="34" r="2" fill="#0f172a"/><circle cx="39.5" cy="34" r="2" fill="#0f172a"/>
-          </g>
-          <path d="M26 45 L38 45" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-        </svg>`
+        rewardCoins: 75, rewardShards: 2, blunderChance: 0.16, aggression: 0.3,
+        voice: "analyst",
+        intro: "Hej! Good pawn structure wins games. Show me your plan.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0369a1"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><path d="M14 27 L22 15 L32 21 L42 15 L50 27 Z" fill="#fef08a"/><g class="bot-blink"><rect x="20" y="31" width="9" height="6" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="35" y="31" width="9" height="6" rx="2" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="24.5" cy="34" r="2" fill="#0f172a"/><circle cx="39.5" cy="34" r="2" fill="#0f172a"/></g><path d="M26 45 L38 45" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/></svg>`
       },
       {
-        id: "nelson",
-        name: "Nelson",
-        elo: 1300,
-        flag: "🇺🇸",
-        country: "USA",
+        id: "nelson", name: "Nelson", elo: 1300, flag: "🇺🇸", country: "USA",
         desc: "Aggressive Queen-rusher who tries to checkmate your King early!",
-        rewardCoins: 80,
-        rewardShards: 2,
-        blunderChance: 0.08,
-        aggression: 1.4,
-        quotes: {
-          intro: "Watch your f7 pawn—my Queen is coming out early!",
-          capture: "Too slow! My attack is unstoppable!",
-          blunder: "Hey! Stop chasing my Queen around!",
-          check: "Check! Feel the pressure!"
-        },
-        avatar: `<svg viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="14" fill="#991b1b"/>
-          <circle cx="32" cy="36" r="18" fill="#fdba74"/>
-          <path d="M14 26 L48 22 L45 14 L18 18 Z" fill="#1e293b"/>
-          <path d="M20 29 L28 32 M44 29 L36 32" stroke="#0f172a" stroke-width="2.5"/>
-          <g class="bot-blink">
-            <circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/>
-          </g>
-          <path d="M24 46 Q32 41 40 46" stroke="#0f172a" stroke-width="3" fill="none"/>
-        </svg>`
+        rewardCoins: 95, rewardShards: 2, blunderChance: 0.08, aggression: 1.45,
+        voice: "cocky",
+        intro: "Protect your f7 pawn—my Queen is coming out to play!",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#991b1b"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M14 26 L48 22 L45 14 L18 18 Z" fill="#1e293b"/><path d="M20 29 L28 32 M44 29 L36 32" stroke="#0f172a" stroke-width="2.5"/><g class="bot-blink"><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></g><path d="M24 46 Q32 41 40 46" stroke="#0f172a" stroke-width="3" fill="none"/></svg>`
       },
       {
-        id: "elena",
-        name: "Elena",
-        elo: 1700,
-        flag: "🇪🇸",
-        country: "Spain",
+        id: "nadia", name: "Nadia", elo: 1500, flag: "🇮🇳", country: "India",
+        desc: "Calculating prodigy who loves bishop pairs and central control.",
+        rewardCoins: 115, rewardShards: 3, blunderChance: 0.04, aggression: 0.75,
+        voice: "analyst",
+        intro: "Namaste! Control the center and every diagonal opens up.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#c2410c"/><circle cx="32" cy="36" r="18" fill="#f59e0b"/><path d="M14 34 C14 14 50 14 50 34 Z" fill="#0f172a"/><circle cx="32" cy="28" r="1.8" fill="#ef4444"/><g class="bot-blink"><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></g><path d="M25 44 Q32 49 39 44" stroke="#0f172a" stroke-width="2.5" fill="none"/></svg>`
+      },
+      {
+        id: "elena", name: "Elena", elo: 1700, flag: "🇪🇸", country: "Spain",
         desc: "Sharp tactician who hunts for forks, pins, and discovered attacks.",
-        rewardCoins: 110,
-        rewardShards: 3,
-        blunderChance: 0.02,
-        aggression: 0.9,
-        quotes: {
-          intro: "¡Hola! Look closely at every diagonal—tactics are everywhere.",
-          capture: "Did you miss that tactical fork?",
-          blunder: "¡Ay! Well played, I didn't see that reply.",
-          check: "Check! Every tempo counts."
-        },
-        avatar: `<svg viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="14" fill="#6d28d9"/>
-          <circle cx="32" cy="36" r="18" fill="#fed7aa"/>
-          <path d="M14 34 C14 14 50 14 50 34 C46 22 18 22 14 34 Z" fill="#1e1b4b"/>
-          <g class="bot-blink">
-            <circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/>
-          </g>
-          <path d="M25 44 Q32 49 39 44" stroke="#9f1239" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </svg>`
+        rewardCoins: 140, rewardShards: 3, blunderChance: 0.02, aggression: 0.95,
+        voice: "cocky",
+        intro: "¡Hola! Watch your back rank—tactics hide in every move.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#6d28d9"/><circle cx="32" cy="36" r="18" fill="#fed7aa"/><path d="M14 34 C14 14 50 14 50 34 C46 22 18 22 14 34 Z" fill="#1e1b4b"/><g class="bot-blink"><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></g><path d="M25 44 Q32 49 39 44" stroke="#9f1239" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
       },
       {
-        id: "magnusx",
-        name: "Magnus-X",
-        elo: 2200,
-        flag: "🇳🇴",
-        country: "Norway",
-        desc: "Cold-blooded endgame master who squeezes tiny advantages until you crack.",
-        rewardCoins: 160,
-        rewardShards: 4,
-        blunderChance: 0.0,
-        aggression: 0.7,
-        quotes: {
-          intro: "I don't need tricks. I will outplay you move by move.",
-          capture: "Precision. You gave me an inch and I took the board.",
-          blunder: "Interesting move. Let's see if it holds.",
-          check: "Check. Your King has nowhere to hide."
-        },
-        avatar: `<svg viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="14" fill="#0f172a"/>
-          <circle cx="32" cy="36" r="18" fill="#fde68a"/>
-          <path d="M15 26 C18 15 46 15 49 26 L45 22 L19 22 Z" fill="#92400e"/>
-          <g class="bot-blink">
-            <rect x="21" y="32" width="8" height="4" rx="1" fill="#38bdf8"/>
-            <rect x="35" y="32" width="8" height="4" rx="1" fill="#38bdf8"/>
-          </g>
-          <path d="M26 45 L38 45" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-        </svg>`
+        id: "li", name: "Li", elo: 1950, flag: "🇨🇳", country: "China",
+        desc: "Ice-calm defensive wall who punishes overextended attacks.",
+        rewardCoins: 175, rewardShards: 4, blunderChance: 0.0, aggression: 0.5,
+        voice: "analyst",
+        intro: "Nǐ hǎo. Attack if you dare, but make sure your King is safe.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f766e"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><path d="M15 28 C18 15 46 15 49 28 Z" fill="#0f172a"/><g class="bot-blink"><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></g><path d="M26 45 L38 45" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/></svg>`
       },
       {
-        id: "mittens",
-        name: "Mittens",
-        elo: 2500,
-        flag: "🐱",
-        country: "Cat Realm",
-        desc: "An adorable tiny kitten hiding a ruthless 2500-Elo grandmaster brain.",
-        rewardCoins: 250,
-        rewardShards: 6,
-        blunderChance: 0.0,
-        aggression: 1.2,
-        quotes: {
-          intro: "Meow! *purrs ominously while calculating 14 moves ahead*",
-          capture: "Mew! That piece belongs to Mittens now. 🐾",
-          blunder: "Hiss... you are stronger than you look, human.",
-          check: "Meow! Check! Nowhere to run!"
-        },
-        avatar: `<svg viewBox="0 0 64 64">
-          <rect width="64" height="64" rx="14" fill="#312e81"/>
-          <polygon points="15,28 19,10 30,22" fill="#f8fafc"/>
-          <polygon points="49,28 45,10 34,22" fill="#f8fafc"/>
-          <circle cx="32" cy="37" r="17" fill="#f8fafc"/>
-          <g class="bot-blink">
-            <circle cx="25" cy="35" r="4" fill="#10b981"/><circle cx="39" cy="35" r="4" fill="#10b981"/>
-            <circle cx="25" cy="35" r="2" fill="#0f172a"/><circle cx="39" cy="35" r="2" fill="#0f172a"/>
-          </g>
-          <polygon points="30,41 34,41 32,43.5" fill="#fb7185"/>
-          <path d="M27 45 Q32 48 37 45" stroke="#0f172a" stroke-width="2" fill="none"/>
-        </svg>`
+        id: "magnusx", name: "Magnus-X", elo: 2250, flag: "🇳🇴", country: "Norway",
+        desc: "Cold-blooded endgame master who squeezes tiny edges until you crack.",
+        rewardCoins: 215, rewardShards: 5, blunderChance: 0.0, aggression: 0.75,
+        voice: "cocky",
+        intro: "No tricks needed. I will grind you down move by move.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><path d="M15 26 C18 15 46 15 49 26 L45 22 L19 22 Z" fill="#92400e"/><g class="bot-blink"><rect x="21" y="32" width="8" height="4" rx="1" fill="#38bdf8"/><rect x="35" y="32" width="8" height="4" rx="1" fill="#38bdf8"/></g><path d="M26 45 L38 45" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "mittens", name: "Mittens", elo: 2700, flag: "🐱", country: "Cat Realm",
+        desc: "An adorable tiny kitten hiding a ruthless 2700-Elo grandmaster brain.",
+        rewardCoins: 300, rewardShards: 7, blunderChance: 0.0, aggression: 1.25,
+        voice: "mittens",
+        intro: "Meow! *purrs darkly while calculating 16 moves ahead*",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#312e81"/><polygon points="15,28 19,10 30,22" fill="#f8fafc"/><polygon points="49,28 45,10 34,22" fill="#f8fafc"/><circle cx="32" cy="37" r="17" fill="#f8fafc"/><g class="bot-blink"><circle cx="25" cy="35" r="4" fill="#10b981"/><circle cx="39" cy="35" r="4" fill="#10b981"/><circle cx="25" cy="35" r="2" fill="#0f172a"/><circle cx="39" cy="35" r="2" fill="#0f172a"/></g><polygon points="30,41 34,41 32,43.5" fill="#fb7185"/><path d="M27 45 Q32 48 37 45" stroke="#0f172a" stroke-width="2" fill="none"/></svg>`
       }
     ];
 
-    let activeBot = BOTS[0];
+    let activeBot = BOTS[1]; // Default: Martin
 
     function setBotSpeech(text, animClass = "") {
       botChatEl.textContent = `"${text}"`;
@@ -883,40 +755,102 @@
       }
     }
 
-    function updateOpponentHeader() {
+    // Generates contextual Chess.com-style commentary specifically reacting to YOUR move!
+    function reactToPlayerMove(pieceCode, fromR, fromC, move, capturedPiece, gaveCheck, moveNum) {
       if (!vsBot) {
-        activeBotAvatarEl.innerHTML = `<span style="font-size:1.8rem;">👥</span>`;
-        document.getElementById("active-bot-name").textContent = "Local Player 2";
-        document.getElementById("active-bot-elo").textContent = "2P Mode";
-        document.getElementById("active-bot-flag").textContent = "🌍 Pass & Play";
-        botChatEl.textContent = "Pass the mouse or screen between White and Black!";
+        botChatEl.textContent = `Black's turn — White just played ${PIECE_NAMES[pieceCode[1]]} to ${coordName(move.r, move.c)}.`;
         return;
       }
-      activeBotAvatarEl.innerHTML = activeBot.avatar;
-      document.getElementById("active-bot-name").textContent = activeBot.name;
-      document.getElementById("active-bot-elo").textContent = `${activeBot.elo} Elo`;
-      document.getElementById("active-bot-flag").textContent = `${activeBot.flag} ${activeBot.country}`;
-      setBotSpeech(activeBot.quotes.intro);
+
+      const type = pieceCode[1];
+      const dest = coordName(move.r, move.c);
+      const isMittens = activeBot.voice === "mittens";
+      const isCocky = activeBot.voice === "cocky";
+
+      if (gaveCheck) {
+        setBotSpeech(
+          isMittens ? `Hiss! Checking Mittens on ${dest}? You'll regret that!` :
+          isCocky ? `A check on ${dest}? Cute, but my King is totally fine.` :
+          `Whoa, check from ${dest}! Let me get my King out of danger!`,
+          "thinking"
+        );
+        return;
+      }
+
+      if (capturedPiece) {
+        const capName = PIECE_NAMES[capturedPiece[1]];
+        setBotSpeech(
+          isMittens ? `Mew! You took my ${capName} on ${dest}... Mittens remembers everything.` :
+          isCocky ? `Enjoy that ${capName} on ${dest}—you walked right into my counterattack!` :
+          `Ooh, nice capture! You took my ${capName} on ${dest}!`,
+          "thinking"
+        );
+        return;
+      }
+
+      if (move.castle) {
+        setBotSpeech(
+          isMittens ? "Meow! Hiding your King in a castle won't save you!" :
+          "Smart move castling early—getting your King safe is huge!",
+          "thinking"
+        );
+        return;
+      }
+
+      if (moveNum <= 2 && type === "P" && (dest === "e4" || dest === "d4")) {
+        setBotSpeech(
+          isMittens ? `Meow! ${dest}? Classic human opening. Let's see how long you last.` :
+          isCocky ? `${dest} right out of the gate? Bold! Let's test your prep.` :
+          `Ooh, ${dest}! Grabbing the center right away—I like it!`,
+          "thinking"
+        );
+        return;
+      }
+
+      if (type === "Q" && moveNum <= 6) {
+        setBotSpeech(
+          activeBot.id === "nelson" ? "Hey! Bringing your Queen out early is MY move!" :
+          isCocky ? `Bringing your Queen out to ${dest} this early? Watch out, she might get chased!` :
+          `Careful bringing your Queen to ${dest} so soon—my pieces might attack her!`,
+          "thinking"
+        );
+        return;
+      }
+
+      if (type === "N" || type === "B") {
+        const lines = isMittens
+          ? [`Purr... ${PIECE_NAMES[type]} to ${dest}. I already calculated 12 replies.`, `Meow! Developing your ${PIECE_NAMES[type]} to ${dest}? Interesting...`]
+          : isCocky
+          ? [`${PIECE_NAMES[type]} to ${dest}? Predictable. Watch this reply.`, `Putting your ${PIECE_NAMES[type]} on ${dest} won't stop my plan.`]
+          : [`Nice! Developing your ${PIECE_NAMES[type]} to ${dest} activates your army.`, `Solid move—${PIECE_NAMES[type]} to ${dest} controls good squares!`];
+        setBotSpeech(lines[Math.floor(Math.random() * lines.length)], "thinking");
+        return;
+      }
+
+      const generalLines = isMittens
+        ? [`Meow! ${PIECE_NAMES[type]} to ${dest}... your position is slowly crumbling.`, `*tilts head* ${dest}? Mittens sees a weakness.`]
+        : isCocky
+        ? [`${PIECE_NAMES[type]} to ${dest}? You're giving me way too much time.`, `Hmm, ${dest}... let's see if you calculated my response.`]
+        : [`${PIECE_NAMES[type]} to ${dest}! Let me think about my reply...`, `Interesting choice moving your ${PIECE_NAMES[type]} to ${dest}!`];
+      setBotSpeech(generalLines[Math.floor(Math.random() * generalLines.length)], "thinking");
     }
 
-    function renderBotRoster() {
-      const rosterEl = document.getElementById("bot-roster");
-      rosterEl.innerHTML = "";
+    function renderBotGrid() {
+      const grid = document.getElementById("bot-grid");
+      grid.innerHTML = "";
       BOTS.forEach((bot) => {
         const card = document.createElement("div");
         card.className = `bot-card${bot.id === activeBot.id ? " active" : ""}`;
         card.innerHTML = `
           <div class="bot-mini-avatar">${bot.avatar}</div>
-          <div class="bot-meta">
-            <div class="bot-name-row">
-              <strong>${bot.name}</strong>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <strong style="font-size:0.84rem;">${bot.name}</strong>
               <span class="elo-pill">${bot.elo} Elo</span>
             </div>
-            <div class="bot-desc-text">${bot.desc}</div>
-            <div class="bot-flag-row">
-              <span>${bot.flag} ${bot.country}</span>
-              <span>•</span>
-              <span style="color:#fde047;">Win: +${bot.rewardCoins} 🪙</span>
+            <div style="font-size:0.69rem; color:#cbd5e1; line-height:1.3; margin-top:2px;">${bot.desc}</div>
+            <div style="font-size:0.67rem; font-weight:700; color:#94a3b8; margin-top:3px;">
+              ${bot.flag} ${bot.country} • <span style="color:#fde047;">Win: +${bot.rewardCoins} 🪙</span>
             </div>
           </div>
         `;
@@ -925,15 +859,14 @@
           vsBot = true;
           document.getElementById("mode-ai-btn").classList.add("active");
           document.getElementById("mode-2p-btn").classList.remove("active");
-          renderBotRoster();
-          initGame();
+          renderBotGrid();
         });
-        rosterEl.appendChild(card);
+        grid.appendChild(card);
       });
     }
 
     // =========================================================================
-    // 4. FULL CHESS RULES & PERSONALITY-DRIVEN BOT ENGINE
+    // 4. FULL CHESS ENGINE + TIMELINE HISTORY (GO BACK / GO FORWARD)
     // =========================================================================
     const PIECE_VALUES = { P: 10, N: 32, B: 33, R: 50, Q: 90, K: 900 };
     const PIECE_NAMES = { P: "Pawn", N: "Knight", B: "Bishop", R: "Rook", Q: "Queen", K: "King" };
@@ -945,12 +878,56 @@
     let legalMoves = [];
     let lastMove = null;
     let gameOver = false;
-    let capByW = [];
-    let capByB = [];
-    let historyLines = [];
     let castling = { wK: true, wQ: true, bK: true, bQ: true };
 
-    function initGame() {
+    // Timeline snapshots for Go Back / Go Forward
+    let snapshots = [];
+    let snapshotIndex = 0;
+
+    function cloneBoard(b) {
+      return b.map((row) => row.slice());
+    }
+
+    function recordSnapshot(speechText) {
+      // If user went back and made a new move, trim future redo states
+      snapshots = snapshots.slice(0, snapshotIndex + 1);
+      snapshots.push({
+        board: cloneBoard(board),
+        turn,
+        lastMove: lastMove ? { ...lastMove } : null,
+        castling: { ...castling },
+        gameOver,
+        status: statusBanner.textContent,
+        speech: speechText
+      });
+      snapshotIndex = snapshots.length - 1;
+      updateDockButtons();
+    }
+
+    function restoreSnapshot(idx) {
+      if (idx < 0 || idx >= snapshots.length) return;
+      snapshotIndex = idx;
+      const snap = snapshots[snapshotIndex];
+      board = cloneBoard(snap.board);
+      turn = snap.turn;
+      lastMove = snap.lastMove ? { ...snap.lastMove } : null;
+      castling = { ...snap.castling };
+      gameOver = snap.gameOver;
+      selected = null;
+      legalMoves = [];
+      statusBanner.textContent = snap.status;
+      botChatEl.textContent = `"${snap.speech}"`;
+      updateDockButtons();
+      updateUI();
+    }
+
+    function updateDockButtons() {
+      document.getElementById("btn-back").disabled = snapshotIndex <= 0;
+      document.getElementById("btn-forward").disabled = snapshotIndex >= snapshots.length - 1;
+      moveCounterEl.textContent = `Move ${snapshotIndex}`;
+    }
+
+    function startNewMatch() {
       board = [
         ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
         ["bP", "bP", "bP", "bP", "bP", "bP", "bP", "bP"],
@@ -966,18 +943,30 @@
       legalMoves = [];
       lastMove = null;
       gameOver = false;
-      capByW = [];
-      capByB = [];
-      historyLines = [];
       castling = { wK: true, wQ: true, bK: true, bQ: true };
-      moveLogEl.textContent = "Game started. White to move.";
-      statusBanner.textContent = "White's Turn";
-      updateOpponentHeader();
-      updateUI();
-    }
+      snapshots = [];
+      snapshotIndex = -1;
 
-    function cloneBoard(b) {
-      return b.map((row) => row.slice());
+      if (!vsBot) {
+        activeBotAvatarEl.innerHTML = `<span style="font-size:1.8rem;">👥</span>`;
+        document.getElementById("active-bot-name").textContent = "Local Player 2";
+        document.getElementById("active-bot-elo").textContent = "2P Mode";
+        document.getElementById("active-bot-flag").textContent = "🌍 Pass & Play";
+        const intro = "Pass & Play ready! White makes the first move.";
+        setBotSpeech(intro);
+        statusBanner.textContent = "White's Turn";
+        recordSnapshot(intro);
+      } else {
+        activeBotAvatarEl.innerHTML = activeBot.avatar;
+        document.getElementById("active-bot-name").textContent = activeBot.name;
+        document.getElementById("active-bot-elo").textContent = `${activeBot.elo} Elo`;
+        document.getElementById("active-bot-flag").textContent = `${activeBot.flag} ${activeBot.country}`;
+        setBotSpeech(activeBot.intro);
+        statusBanner.textContent = "White's Turn";
+        recordSnapshot(activeBot.intro);
+      }
+
+      updateUI();
     }
 
     function inBounds(r, c) {
@@ -999,9 +988,7 @@
           moves.push({ r: nr, c: nc });
           return true;
         }
-        if (target[0] === enemy) {
-          moves.push({ r: nr, c: nc });
-        }
+        if (target[0] === enemy) moves.push({ r: nr, c: nc });
         return false;
       };
 
@@ -1010,15 +997,11 @@
         const startRow = color === "w" ? 6 : 1;
         if (inBounds(r + dir, c) && !b[r + dir][c]) {
           moves.push({ r: r + dir, c });
-          if (r === startRow && !b[r + dir * 2][c]) {
-            moves.push({ r: r + dir * 2, c });
-          }
+          if (r === startRow && !b[r + dir * 2][c]) moves.push({ r: r + dir * 2, c });
         }
         for (const dc of [-1, 1]) {
           const nr = r + dir, nc = c + dc;
-          if (inBounds(nr, nc) && b[nr][nc] && b[nr][nc][0] === enemy) {
-            moves.push({ r: nr, c: nc });
-          }
+          if (inBounds(nr, nc) && b[nr][nc] && b[nr][nc][0] === enemy) moves.push({ r: nr, c: nc });
         }
       } else if (type === "N") {
         const jumps = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
@@ -1084,9 +1067,7 @@
       next[move.r][move.c] = piece;
       next[fromR][fromC] = null;
 
-      if (piece[1] === "P" && (move.r === 0 || move.r === 7)) {
-        next[move.r][move.c] = color + "Q";
-      }
+      if (piece[1] === "P" && (move.r === 0 || move.r === 7)) next[move.r][move.c] = color + "Q";
       if (move.castle === "K") {
         next[fromR][5] = color + "R";
         next[fromR][7] = null;
@@ -1134,10 +1115,6 @@
     function executeMove(fromR, fromC, move) {
       const piece = board[fromR][fromC];
       const captured = board[move.r][move.c];
-      if (captured) {
-        if (turn === "w") capByW.push(PIECE_NAMES[captured[1]]);
-        else capByB.push(PIECE_NAMES[captured[1]]);
-      }
 
       if (piece === "wK") { castling.wK = false; castling.wQ = false; }
       if (piece === "bK") { castling.bK = false; castling.bQ = false; }
@@ -1149,12 +1126,7 @@
       board = applyMoveToBoard(board, fromR, fromC, move);
       lastMove = { fromR, fromC, toR: move.r, toC: move.c };
 
-      const note = `${turn === "w" ? "White" : activeBot.name}: ${PIECE_NAMES[piece[1]]} ${coordName(fromR, fromC)} → ${coordName(move.r, move.c)}${captured ? " ×" + PIECE_NAMES[captured[1]] : ""}`;
-      historyLines.push(note);
-      moveLogEl.innerHTML = historyLines.join("<br>");
-      moveLogEl.scrollTop = moveLogEl.scrollHeight;
-
-      const moverWasBlack = turn === "b";
+      const moverWasWhite = turn === "w";
       turn = turn === "w" ? "b" : "w";
       selected = null;
       legalMoves = [];
@@ -1162,13 +1134,16 @@
       const nextMoves = getAllLegalMoves(board, turn, castling);
       const inCheck = isKingInCheck(board, turn);
 
-      if (vsBot) {
-        if (moverWasBlack && captured) {
-          setBotSpeech(activeBot.quotes.capture, "happy");
-        } else if (!moverWasBlack && inCheck) {
-          setBotSpeech(activeBot.quotes.check, "thinking");
-        } else if (!moverWasBlack && captured) {
-          setBotSpeech(activeBot.quotes.blunder);
+      // Bot talks about YOUR move right when you move!
+      if (moverWasWhite) {
+        reactToPlayerMove(piece, fromR, fromC, move, captured, inCheck, Math.floor((snapshotIndex + 2) / 2));
+      } else if (vsBot) {
+        if (captured) {
+          setBotSpeech(`Got your ${PIECE_NAMES[captured[1]]} on ${coordName(move.r, move.c)}!`, "happy");
+        } else if (inCheck) {
+          setBotSpeech(`Check on ${coordName(move.r, move.c)}! Where is your King going?`, "happy");
+        } else {
+          setBotSpeech(`I played ${PIECE_NAMES[piece[1]]} to ${coordName(move.r, move.c)}. Your turn!`);
         }
       }
 
@@ -1183,7 +1158,9 @@
             coins += rewardC;
             starShards += rewardS;
             syncWallet();
-            if (vsBot) setBotSpeech(`GG! You defeated me and earned +${rewardC} Coins!`);
+            if (vsBot) setBotSpeech(`Checkmate! GG—you earned +${rewardC} Coins!`);
+          } else if (vsBot) {
+            setBotSpeech(`Checkmate! Good game—press Rematch whenever you're ready!`, "happy");
           }
         } else {
           statusBanner.textContent = "🤝 Stalemate! Draw Game.";
@@ -1193,11 +1170,11 @@
         statusBanner.textContent = `${turnName}'s Turn${inCheck ? " (CHECK!)" : ""}`;
       }
 
+      recordSnapshot(botChatEl.textContent.replace(/^"|"$/g, ""));
       updateUI();
 
       if (!gameOver && vsBot && turn === "b") {
-        activeBotAvatarEl.classList.add("thinking");
-        setTimeout(makeBotMove, 380);
+        setTimeout(makeBotMove, 520);
       }
     }
 
@@ -1221,7 +1198,6 @@
       const allBlack = getAllLegalMoves(board, "b", castling);
       if (allBlack.length === 0) return;
 
-      // Low-Elo bots occasionally pick a random playful move based on blunderChance
       if (Math.random() < activeBot.blunderChance) {
         const randMove = allBlack[Math.floor(Math.random() * allBlack.length)];
         executeMove(randMove.fromR, randMove.fromC, randMove.move);
@@ -1248,12 +1224,11 @@
           }
         }
 
-        // Personality weighting (e.g., Nelson loves early Queen moves, aggressive bots love captures)
         let styleBonus = 0;
         if (targetPiece) styleBonus += activeBot.aggression * 2.2;
         if (activeBot.id === "nelson" && movingPiece === "bQ") styleBonus += 3.5;
 
-        const noiseScale = Math.max(0.2, (2500 - activeBot.elo) / 550);
+        const noiseScale = Math.max(0.15, (2700 - activeBot.elo) / 600);
         const jitter = (Math.random() - 0.5) * noiseScale;
 
         if (worstReplyScore + styleBonus + jitter > bestScore) {
@@ -1287,9 +1262,6 @@
     }
 
     function updateUI() {
-      capByWEl.textContent = capByW.length ? capByW.join(", ") : "None";
-      capByBEl.textContent = capByB.length ? capByB.join(", ") : "None";
-
       const wCheck = isKingInCheck(board, "w");
       const bCheck = isKingInCheck(board, "b");
 
@@ -1306,18 +1278,12 @@
           }
 
           const piece = board[r][c];
-          if ((piece === "wK" && wCheck) || (piece === "bK" && bCheck)) {
-            sq.classList.add("in-check");
-          }
+          if ((piece === "wK" && wCheck) || (piece === "bK" && bCheck)) sq.classList.add("in-check");
 
           const isTarget = legalMoves.some((m) => m.r === r && m.c === c);
-          if (isTarget) {
-            sq.classList.add(piece ? "valid-capture" : "valid-dot");
-          }
+          if (isTarget) sq.classList.add(piece ? "valid-capture" : "valid-dot");
 
-          if (piece) {
-            sq.innerHTML = getSolidPieceSVG(piece);
-          }
+          if (piece) sq.innerHTML = getSolidPieceSVG(piece);
 
           sq.addEventListener("click", () => handleSquareClick(r, c));
           boardEl.appendChild(sq);
@@ -1325,27 +1291,59 @@
       }
     }
 
+    // =========================================================================
+    // 5. SETUP VIEW <-> FULL-BOARD PLAY VIEW NAVIGATION + BOTTOM DOCK
+    // =========================================================================
+    function showSetupScreen() {
+      document.getElementById("play-view").classList.add("hidden");
+      document.getElementById("setup-view").classList.remove("hidden");
+    }
+
+    function launchMatchFromSetup() {
+      document.getElementById("setup-view").classList.add("hidden");
+      document.getElementById("play-view").classList.remove("hidden");
+      startNewMatch();
+    }
+
     document.getElementById("mode-ai-btn").addEventListener("click", () => {
       vsBot = true;
       document.getElementById("mode-ai-btn").classList.add("active");
       document.getElementById("mode-2p-btn").classList.remove("active");
-      document.getElementById("bot-picker-section").style.display = "block";
-      initGame();
+      document.getElementById("bot-picker-box").style.display = "block";
     });
 
     document.getElementById("mode-2p-btn").addEventListener("click", () => {
       vsBot = false;
       document.getElementById("mode-2p-btn").classList.add("active");
       document.getElementById("mode-ai-btn").classList.remove("active");
-      document.getElementById("bot-picker-section").style.display = "none";
-      initGame();
+      document.getElementById("bot-picker-box").style.display = "none";
     });
 
-    document.getElementById("reset-btn").addEventListener("click", initGame);
+    document.getElementById("go-play-btn").addEventListener("click", launchMatchFromSetup);
+    document.getElementById("open-setup-btn").addEventListener("click", showSetupScreen);
+
+    // Bottom 4-Button Bar Actions
+    document.getElementById("btn-home").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    document.getElementById("btn-back").addEventListener("click", () => {
+      if (snapshotIndex <= 0) return;
+      // In vsBot mode, step back 2 plies so it returns to White's turn (or 1 if bot hasn't moved yet)
+      const step = (vsBot && turn === "w" && snapshotIndex >= 2) ? 2 : 1;
+      restoreSnapshot(Math.max(0, snapshotIndex - step));
+    });
+
+    document.getElementById("btn-forward").addEventListener("click", () => {
+      if (snapshotIndex >= snapshots.length - 1) return;
+      const step = (vsBot && turn === "w" && snapshotIndex + 2 < snapshots.length) ? 2 : 1;
+      restoreSnapshot(Math.min(snapshots.length - 1, snapshotIndex + step));
+    });
+
+    document.getElementById("btn-rematch").addEventListener("click", startNewMatch);
 
     applyBoardTheme(activeThemeId);
-    renderBotRoster();
-    initGame();
+    renderBotGrid();
   </script>
   <script src="fullscreen.js"></script>
 </body>
