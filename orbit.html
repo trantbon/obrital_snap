@@ -32,7 +32,7 @@
     .game-shell {
       position: relative;
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       height: 90vh;
       max-height: 760px;
       background: rgba(11, 16, 29, 0.82);
@@ -69,9 +69,9 @@
       background: rgba(30, 41, 59, 0.9);
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 0.42rem 0.75rem;
+      padding: 0.42rem 0.72rem;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -104,13 +104,23 @@
       box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
     }
 
+    .rebirth-pill {
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+      padding: 0.4rem 0.65rem;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
     .mult-pill {
       background: rgba(168, 85, 247, 0.18);
       border: 1px solid rgba(192, 132, 252, 0.45);
       color: #e9d5ff;
-      padding: 0.4rem 0.68rem;
+      padding: 0.4rem 0.65rem;
       border-radius: 12px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
     }
 
@@ -118,9 +128,9 @@
       background: rgba(56, 189, 248, 0.16);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
-      padding: 0.4rem 0.72rem;
+      padding: 0.4rem 0.7rem;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
     }
 
@@ -128,9 +138,9 @@
       background: rgba(234, 179, 8, 0.16);
       border: 1px solid rgba(250, 204, 21, 0.45);
       color: #fde047;
-      padding: 0.4rem 0.72rem;
+      padding: 0.4rem 0.7rem;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
     }
 
@@ -256,7 +266,7 @@
     .subtitle {
       color: #94a3b8;
       font-size: 0.9rem;
-      max-width: 460px;
+      max-width: 470px;
       line-height: 1.5;
       margin-bottom: 1.35rem;
     }
@@ -272,21 +282,21 @@
     .stat-box {
       background: rgba(30, 41, 59, 0.75);
       border: 1px solid rgba(148, 163, 184, 0.2);
-      padding: 0.7rem 1.1rem;
+      padding: 0.7rem 1.05rem;
       border-radius: 16px;
-      min-width: 118px;
+      min-width: 112px;
     }
 
     .stat-box span {
       display: block;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: #94a3b8;
       text-transform: uppercase;
       font-weight: 700;
     }
 
     .stat-box strong {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: #f8fafc;
     }
@@ -337,7 +347,7 @@
 
     .panel-header {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -349,9 +359,61 @@
       font-weight: 800;
     }
 
+    /* Rebirth Banner Box */
+    .rebirth-box {
+      width: 100%;
+      max-width: 760px;
+      background: linear-gradient(135deg, rgba(159, 18, 57, 0.5), rgba(88, 28, 135, 0.5));
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      border-radius: 20px;
+      padding: 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .rebirth-info h3 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #ffe4e6;
+      margin-bottom: 0.25rem;
+    }
+
+    .rebirth-info p {
+      font-size: 0.78rem;
+      color: #fecdd3;
+      max-width: 460px;
+      line-height: 1.42;
+    }
+
+    .rebirth-btn {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      border: none;
+      padding: 0.78rem 1.3rem;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .rebirth-btn:hover:not(:disabled) {
+      transform: scale(1.04);
+    }
+
+    .rebirth-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .crate-box {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       background: linear-gradient(135deg, rgba(88, 28, 135, 0.45), rgba(30, 58, 138, 0.45));
       border: 1px solid rgba(192, 132, 252, 0.45);
       border-radius: 20px;
@@ -402,7 +464,7 @@
 
     .roll-result-banner {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid #fde047;
       border-radius: 14px;
@@ -417,7 +479,7 @@
 
     .section-label {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       font-size: 0.76rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -428,9 +490,9 @@
 
     .shop-grid {
       width: 100%;
-      max-width: 750px;
+      max-width: 760px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 0.75rem;
     }
 
@@ -529,14 +591,15 @@
     <!-- Persistent Top Bar -->
     <div class="top-hud">
       <div class="hud-left">
-        <a href="index.html" class="hud-btn">🎮 Arcade Hub</a>
+        <a href="index.html" class="hud-btn">🎮 Hub</a>
         <button class="hud-btn" id="home-btn">🏠 Lobby</button>
         <button class="hud-btn" id="sfx-btn" title="Toggle Sound Effects & Ambient Music">🎵</button>
         <button class="hud-btn" id="quests-btn">🏆 Quests<span class="quest-dot" id="quest-dot"></span></button>
       </div>
       <div class="hud-right">
-        <div class="mult-pill" id="mult-display" title="Active Trail Coin & Offline Multiplier">✨ 1x</div>
-        <div class="shard-badge" title="Rare Star Shards found in deep space!">💠 <span id="shard-display">0</span></div>
+        <div class="rebirth-pill" id="rebirth-display" title="Rebirths & Permanent Rebirth Multiplier">♻️ R0 (1x)</div>
+        <div class="mult-pill" id="mult-display" title="Total Combined Multiplier (Trail × Rebirth)">✨ 1x</div>
+        <div class="shard-badge" title="Rare Star Shards kept forever even after Rebirth!">💠 <span id="shard-display">0</span></div>
         <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
         <button class="hud-btn shop-trigger" id="shop-btn">🛒 Shop</button>
       </div>
@@ -563,7 +626,7 @@
     <!-- GAME LOBBY SCREEN -->
     <div class="screen-overlay active" id="home-screen">
       <div class="game-title">ORBIT SNAP 🪐</div>
-      <p class="subtitle">Hop across Gold Bounty planets, Wormholes, and Asteroid Bosses! Hunt rare <strong>💠 Star Shards</strong> to forge godly trails and upgrade your Tech Lab.</p>
+      <p class="subtitle">Hop across planets, forge OP Relics with rare <strong>💠 Star Shards</strong>, upgrade Tech to <strong>Level 10</strong>, and <strong>♻️ Rebirth</strong> for huge permanent multipliers!</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Best Score</span>
@@ -578,13 +641,17 @@
           <strong id="home-shard-display" style="color:#7dd3fc;">0 💠</strong>
         </div>
         <div class="stat-box">
+          <span>Total Mult</span>
+          <strong id="total-mult-display" style="color:#fda4af;">1x</strong>
+        </div>
+        <div class="stat-box">
           <span>Offline Rate</span>
           <strong id="offline-rate-display" style="color:#e9d5ff;">1 🪙/m</strong>
         </div>
       </div>
       <button class="big-play-btn" id="start-btn">▶ Play Orbit Snap</button>
       <div class="secondary-row">
-        <button class="secondary-link" id="home-shop-btn">🎲 Roll Trails & Tech Lab</button>
+        <button class="secondary-link" id="home-shop-btn">♻️ Rebirth, Tech Lab & Forge</button>
         <button class="secondary-link" id="home-quests-btn">🏆 View Quests</button>
       </div>
     </div>
@@ -624,7 +691,7 @@
       </div>
       <button class="big-play-btn" id="retry-btn">↻ Play Again</button>
       <div class="secondary-row">
-        <button class="secondary-link" id="go-shop-btn">🛒 Shop & Tech Lab</button>
+        <button class="secondary-link" id="go-shop-btn">🛒 Shop & Rebirth</button>
         <button class="secondary-link" id="go-quests-btn">🏆 Quests</button>
       </div>
     </div>
@@ -635,7 +702,7 @@
         <h2>🏆 Space Quests & Achievements</h2>
         <button class="hud-btn" id="close-quests-btn">✕ Back</button>
       </div>
-      <p style="width:100%; max-width:750px; font-size:0.84rem; color:#94a3b8; margin-bottom:1rem;">
+      <p style="width:100%; max-width:760px; font-size:0.84rem; color:#94a3b8; margin-bottom:1rem;">
         Complete milestones across your runs to earn big <strong>🪙 Coin</strong> and <strong>💠 Star Shard</strong> rewards!
       </p>
       <div class="shop-grid" id="quests-grid"></div>
@@ -644,24 +711,36 @@
     <!-- SHOP SCREEN -->
     <div class="screen-overlay scroll-screen" id="shop-screen">
       <div class="panel-header">
-        <h2>🛒 Trail Crate, Tech Lab & Armory</h2>
+        <h2>🛒 Rebirth Altar, Tech Lab & Star Forge</h2>
         <button class="hud-btn" id="close-shop-btn">✕ Back</button>
       </div>
 
+      <!-- Cosmic Rebirth Altar -->
+      <div class="rebirth-box">
+        <div class="rebirth-info">
+          <h3 id="rebirth-title">♻️ Cosmic Rebirth (Rebirth 0 → 1)</h3>
+          <p id="rebirth-desc">
+            Resets your <strong>Coins</strong>, <strong>Tech Lab</strong>, <strong>Power-Ups</strong>, and <strong>Crate Price</strong> back to 50 🪙 — while keeping all <strong>Trails, Skins & Star Shards</strong>! Grants a permanent <strong>+2.5x Multiplier</strong> and <strong>+3 💠 Star Shards</strong>.
+          </p>
+        </div>
+        <button class="rebirth-btn" id="rebirth-btn">♻️ Rebirth (2,500 🪙)</button>
+      </div>
+
+      <!-- Escalating Random Trail Roll Section -->
       <div class="crate-box">
         <div class="crate-info">
           <h3>🎲 Mystery Trail Roll (Price Increases Each Roll!)</h3>
-          <p>Roll for rare trails! Equipping a trail multiplies <strong>both</strong> your in-game coins and offline passive income. Each roll increases the crate cost by <strong>+35 🪙</strong>.</p>
+          <p>Roll for rare trails! Equipping a trail multiplies <strong>both</strong> your in-game coins and offline passive income (and stacks with Rebirth!). Resets to 50 🪙 on Rebirth.</p>
         </div>
         <button class="roll-btn" id="roll-trail-btn">🎲 Roll Trail (50 🪙)</button>
       </div>
       <div class="roll-result-banner" id="roll-result-banner"></div>
 
-      <div class="section-label">🔬 Permanent Tech Lab Upgrades (Max Level 5)</div>
-      <div class="shop-grid" id="tech-grid"></div>
+      <div class="section-label">💠 Star Shard Forge — OP Permanent Relics & Exotic Trails (Kept on Rebirth!)</div>
+      <div class="shop-grid" id="shard-forge-grid"></div>
 
-      <div class="section-label">💠 Star Shard Forge (Exotic Trails — Craft with Rare Star Shards!)</div>
-      <div class="shop-grid" id="exotic-trails-grid"></div>
+      <div class="section-label">🔬 Permanent Tech Lab Upgrades (Up to Level 10!)</div>
+      <div class="shop-grid" id="tech-grid"></div>
 
       <div class="section-label">✨ Crate Trails (Equip for Coin & Offline Multiplier)</div>
       <div class="shop-grid" id="trails-grid"></div>
@@ -688,10 +767,12 @@
 
     const coinDisplay = document.getElementById("coin-display");
     const shardDisplay = document.getElementById("shard-display");
+    const rebirthDisplay = document.getElementById("rebirth-display");
     const multDisplay = document.getElementById("mult-display");
     const homeCoinDisplay = document.getElementById("home-coin-display");
     const homeShardDisplay = document.getElementById("home-shard-display");
     const bestScoreDisplay = document.getElementById("best-score-display");
+    const totalMultDisplay = document.getElementById("total-mult-display");
     const offlineRateDisplay = document.getElementById("offline-rate-display");
     const sectorDisplay = document.getElementById("sector-display");
     const scoreDisplay = document.getElementById("score-display");
@@ -709,16 +790,19 @@
     const useSlowBtn = document.getElementById("use-slow-btn");
     const rollTrailBtn = document.getElementById("roll-trail-btn");
     const rollResultBanner = document.getElementById("roll-result-banner");
+    const rebirthBtn = document.getElementById("rebirth-btn");
 
     // Persistent Save State
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    let rebirths = parseInt(localStorage.getItem("os_rebirths") || "0", 10);
     let rollCount = parseInt(localStorage.getItem("os_roll_count") || "0", 10);
     let bestScore = parseInt(localStorage.getItem("os_best") || "0", 10);
     let unlockedSkins = JSON.parse(localStorage.getItem("os_skins") || '["ember"]');
     let equippedSkin = localStorage.getItem("os_equipped") || "ember";
     let unlockedTrails = JSON.parse(localStorage.getItem("os_trails") || '["starter"]');
     let equippedTrail = localStorage.getItem("os_equipped_trail") || "starter";
+    let unlockedRelics = JSON.parse(localStorage.getItem("os_relics") || "[]");
     let inventory = JSON.parse(
       localStorage.getItem("os_inv") || '{"shield":1,"slow":1,"magnet":1,"double":0,"stardouble":0}'
     );
@@ -794,34 +878,63 @@
       { id: "q_boss_2", title: "👑 Boss Conqueror", desc: "Defeat 2 Mega Boss Planets (every 15 pts).", stat: "bosses", target: 2, rewardCoins: 500, rewardShards: 3 }
     ];
 
+    // Tech Lab Upgrades — Now up to Level 10!
     const techCatalog = [
       {
         id: "offline",
         name: "💤 Quantum Miner",
-        desc: "+25% Offline Coin Rate per level.",
+        desc: "+25% Offline Coin Rate per level (up to +250%!).",
         baseCost: 80,
-        maxLvl: 5
+        maxLvl: 10
       },
       {
         id: "bullseye",
         name: "🎯 Bullseye Lens",
-        desc: "+6% larger Bullseye center zone per level.",
+        desc: "+4% larger Bullseye center zone per level.",
         baseCost: 100,
-        maxLvl: 5
+        maxLvl: 10
       },
       {
         id: "starradar",
         name: "⭐ Star Radar",
-        desc: "+3% higher rare Star Shard spawn chance per level.",
+        desc: "+2.5% higher rare Star Shard spawn chance per level.",
         baseCost: 150,
-        maxLvl: 5
+        maxLvl: 10
       },
       {
         id: "startcombo",
         name: "🔥 Hyper Ignition",
         desc: "Start every run with +1 bonus combo streak per level.",
         baseCost: 150,
-        maxLvl: 5
+        maxLvl: 10
+      }
+    ];
+
+    // Permanent OP Star Shard Relics (Never lost on Rebirth!)
+    const shardRelicsCatalog = [
+      {
+        id: "auto_magnet",
+        name: "🧲 Eternal Auto-Magnet",
+        tag: "PERMANENT RELIC",
+        tagColor: "#38bdf8",
+        shardCost: 8,
+        desc: "Start EVERY run with +1 free Gravity Magnet automatically!"
+      },
+      {
+        id: "aegis_core",
+        name: "🛡️ Aegis Shield Core",
+        tag: "PERMANENT RELIC",
+        tagColor: "#38bdf8",
+        shardCost: 14,
+        desc: "Start EVERY run with +1 free Orbit Shield automatically!"
+      },
+      {
+        id: "midas_touch",
+        name: "👑 Midas Touch",
+        tag: "PERMANENT RELIC",
+        tagColor: "#facc15",
+        shardCost: 22,
+        desc: "Doubles Gold Bounty Planets from 3x coins to 6x COINS!"
       }
     ];
 
@@ -894,12 +1007,12 @@
       }
     ];
 
-    // Exotic Star Shard Trails
+    // Exotic Star Shard Trails (Crafted with Star Shards & Kept Forever!)
     const exoticTrailsCatalog = [
       {
         id: "celestial_comet",
         name: "☄️ Celestial Comet",
-        rarity: "EXOTIC • 75x",
+        rarity: "EXOTIC TRAIL • 75x",
         rarityColor: "#38bdf8",
         mult: 75,
         shardCost: 15,
@@ -910,13 +1023,24 @@
       {
         id: "astral_god",
         name: "🌌 Astral Galaxy Weaver",
-        rarity: "GODLY • 125x",
+        rarity: "GODLY TRAIL • 125x",
         rarityColor: "#e879f9",
         mult: 125,
         shardCost: 35,
         color: "rainbow",
         length: 48,
         desc: "Supreme cosmic rainbow ribbon. 125x Coins & 125x Offline Mining!"
+      },
+      {
+        id: "omniverse_god",
+        name: "👁️ Omniverse Singularity",
+        rarity: "TRANSCENDENT • 300x",
+        rarityColor: "#f43f5e",
+        mult: 300,
+        shardCost: 75,
+        color: "rainbow",
+        length: 60,
+        desc: "Ultimate 300x Multiplier trail! Stacks with Rebirth for insane gains!"
       }
     ];
 
@@ -944,14 +1068,26 @@
       return allTrails.find((t) => t.id === equippedTrail) || trailsCatalog[0];
     }
 
+    function getRebirthMultiplier() {
+      return +(1 + rebirths * 2.5).toFixed(2);
+    }
+
+    function getRebirthCost() {
+      return Math.round(2500 * Math.pow(3.5, rebirths));
+    }
+
+    function getTotalCoinMultiplier() {
+      return +(getActiveTrail().mult * getRebirthMultiplier()).toFixed(2);
+    }
+
     function getCurrentRollCost() {
       return 50 + rollCount * 35;
     }
 
     function getOfflineMultiplier() {
-      const trailMult = getActiveTrail().mult;
+      const combinedMult = getTotalCoinMultiplier();
       const techBonus = 1 + (techLevels.offline || 0) * 0.25;
-      return +(trailMult * techBonus).toFixed(2);
+      return +(combinedMult * techBonus).toFixed(2);
     }
 
     function hasClaimableQuest() {
@@ -961,27 +1097,35 @@
     function saveData() {
       localStorage.setItem("rb_coins", coins.toString());
       localStorage.setItem("os_shards", starShards.toString());
+      localStorage.setItem("os_rebirths", rebirths.toString());
       localStorage.setItem("os_roll_count", rollCount.toString());
       localStorage.setItem("os_best", bestScore.toString());
       localStorage.setItem("os_skins", JSON.stringify(unlockedSkins));
       localStorage.setItem("os_equipped", equippedSkin);
       localStorage.setItem("os_trails", JSON.stringify(unlockedTrails));
       localStorage.setItem("os_equipped_trail", equippedTrail);
+      localStorage.setItem("os_relics", JSON.stringify(unlockedRelics));
       localStorage.setItem("os_inv", JSON.stringify(inventory));
       localStorage.setItem("os_tech", JSON.stringify(techLevels));
       localStorage.setItem("os_qstats", JSON.stringify(questStats));
       localStorage.setItem("os_qclaimed", JSON.stringify(claimedQuests));
       localStorage.setItem("os_last_seen", Date.now().toString());
 
-      const activeTrail = getActiveTrail();
+      const rMult = getRebirthMultiplier();
+      const totalMult = getTotalCoinMultiplier();
       const offMult = getOfflineMultiplier();
+
       coinDisplay.textContent = coins.toLocaleString();
       shardDisplay.textContent = starShards.toLocaleString();
+      rebirthDisplay.textContent = `♻️ R${rebirths} (${rMult}x)`;
+      multDisplay.textContent = `✨ ${totalMult.toLocaleString()}x`;
+
       homeCoinDisplay.textContent = `${coins.toLocaleString()} 🪙`;
       homeShardDisplay.textContent = `${starShards.toLocaleString()} 💠`;
       bestScoreDisplay.textContent = bestScore;
-      multDisplay.textContent = `✨ ${activeTrail.mult}x`;
-      offlineRateDisplay.textContent = `${offMult} 🪙/m`;
+      totalMultDisplay.textContent = `${totalMult.toLocaleString()}x`;
+      offlineRateDisplay.textContent = `${offMult.toLocaleString()} 🪙/m`;
+
       slowCountEl.textContent = inventory.slow || 0;
       shieldCountEl.textContent = inventory.shield || 0;
       magnetCountEl.textContent = inventory.magnet || 0;
@@ -999,7 +1143,7 @@
           pendingOfflineCoins = Math.max(1, Math.floor(elapsedMinutes * 1 * offMult));
           const minsDisplay = Math.floor(elapsedMinutes);
           document.getElementById("offline-summary").textContent =
-            `You were away for ${minsDisplay} min${minsDisplay === 1 ? "" : "s"} mining at ${offMult} 🪙/min!`;
+            `You were away for ${minsDisplay} min${minsDisplay === 1 ? "" : "s"} mining at ${offMult.toLocaleString()} 🪙/min!`;
           document.getElementById("offline-earned-amount").textContent = `+${pendingOfflineCoins.toLocaleString()} 🪙`;
           offlineScreen.classList.add("active");
         }
@@ -1152,6 +1296,8 @@
     let slowTimer = 0;
     let doubleActiveThisRun = false;
     let starDoubleThisRun = false;
+    let runShields = 0;
+    let runMagnets = 0;
 
     let rings = [];
     let collectibleStars = [];
@@ -1255,11 +1401,10 @@
       };
       rings.push(newRing);
 
-      // RARE Star Shards: 14% base spawn chance (up to 29% with max Star Radar Tech), only after hop #3!
-      const starChance = 0.14 + (techLevels.starradar || 0) * 0.03;
+      // Rare Star Shards: 14% base + 2.5% per Star Radar Tech level (up to 39% at Lvl 10)
+      const starChance = 0.14 + (techLevels.starradar || 0) * 0.025;
       if (nextIndex >= 3 && Math.random() < starChance) {
         const t = 0.42 + Math.random() * 0.18;
-        // Offset slightly off-center so you have to time your angle to grab it!
         const offset = (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 22);
         collectibleStars.push({
           x: prev.baseX + (newRing.baseX - prev.baseX) * t + Math.cos(newRing.perpAngle) * offset,
@@ -1344,6 +1489,10 @@
       currentSectorIndex = 0;
       updateSpaceCheckpoint(0, false);
 
+      // Permanent Star Shard Relics grant free Shields & Magnets every run!
+      runShields = (inventory.shield || 0) + (unlockedRelics.includes("aegis_core") ? 1 : 0);
+      runMagnets = (inventory.magnet || 0) + (unlockedRelics.includes("auto_magnet") ? 1 : 0);
+
       if ((inventory.double || 0) > 0) {
         inventory.double--;
         doubleActiveThisRun = true;
@@ -1376,8 +1525,30 @@
       scoreDisplay.textContent = score;
       useSlowBtn.disabled = (inventory.slow || 0) <= 0 || slowTimer > 0;
       slowCountEl.textContent = inventory.slow || 0;
-      shieldCountEl.textContent = inventory.shield || 0;
-      magnetCountEl.textContent = inventory.magnet || 0;
+      shieldCountEl.textContent = runShields;
+      magnetCountEl.textContent = runMagnets;
+    }
+
+    function consumeRunShield() {
+      if (runShields > 0) {
+        runShields--;
+        if ((inventory.shield || 0) > 0 && runShields < (inventory.shield || 0)) {
+          inventory.shield--;
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function consumeRunMagnet() {
+      if (runMagnets > 0) {
+        runMagnets--;
+        if ((inventory.magnet || 0) > 0 && runMagnets < (inventory.magnet || 0)) {
+          inventory.magnet--;
+        }
+        return true;
+      }
+      return false;
     }
 
     function spawnParticles(x, y, color, count = 14) {
@@ -1453,6 +1624,25 @@
     document.getElementById("go-quests-btn").addEventListener("click", () => showScreen("QUESTS"));
     document.getElementById("close-quests-btn").addEventListener("click", () => showScreen("HOME"));
 
+    // Cosmic Rebirth Action
+    rebirthBtn.addEventListener("click", () => {
+      const cost = getRebirthCost();
+      if (coins < cost) return;
+
+      rebirths++;
+      coins = 50; // Fresh starter coins
+      rollCount = 0; // Reset crate price back to 50!
+      techLevels = { offline: 0, bullseye: 0, starradar: 0, startcombo: 0 };
+      inventory = { shield: 1, slow: 1, magnet: 1, double: 0, stardouble: 0 };
+      starShards += 3; // Bonus Star Shards on Rebirth!
+
+      rollResultBanner.textContent = `♻️ COSMIC REBIRTH #${rebirths} COMPLETE! Permanent ${getRebirthMultiplier()}x Rebirth Multiplier & +3 💠 Star Shards unlocked!`;
+      rollResultBanner.style.display = "block";
+      playSound("wormhole");
+      saveData();
+      renderShop();
+    });
+
     function renderQuests() {
       const qGrid = document.getElementById("quests-grid");
       qGrid.innerHTML = "";
@@ -1526,7 +1716,7 @@
       if (isNew) {
         unlockedTrails.push(wonTrail.id);
         equippedTrail = wonTrail.id;
-        rollResultBanner.textContent = `🎉 NEW TRAIL UNLOCKED & EQUIPPED: ${wonTrail.name} (${wonTrail.mult}x Multiplier)!`;
+        rollResultBanner.textContent = `🎉 NEW TRAIL UNLOCKED & EQUIPPED: ${wonTrail.name} (${wonTrail.mult}x Trail Multiplier)!`;
       } else {
         const refund = Math.floor(cost * 0.4);
         coins += refund;
@@ -1540,37 +1730,46 @@
     });
 
     function renderShop() {
+      // Update Rebirth Altar UI
+      const rCost = getRebirthCost();
+      const nextRMult = +(1 + (rebirths + 1) * 2.5).toFixed(2);
+      document.getElementById("rebirth-title").textContent =
+        `♻️ Cosmic Rebirth (Rebirth ${rebirths} → ${rebirths + 1} • ${getRebirthMultiplier()}x → ${nextRMult}x)`;
+      rebirthBtn.textContent = `♻️ Rebirth (${rCost.toLocaleString()} 🪙)`;
+      rebirthBtn.disabled = coins < rCost;
+
       const currentCost = getCurrentRollCost();
       rollTrailBtn.textContent = `🎲 Roll Trail (${currentCost.toLocaleString()} 🪙)`;
       rollTrailBtn.disabled = coins < currentCost;
 
-      const techGrid = document.getElementById("tech-grid");
-      techGrid.innerHTML = "";
-      techCatalog.forEach((tech) => {
-        const lvl = techLevels[tech.id] || 0;
-        const isMax = lvl >= tech.maxLvl;
-        const cost = tech.baseCost * (lvl + 1);
+      // Render Star Shard Forge (Relics + Exotic Trails)
+      const forgeGrid = document.getElementById("shard-forge-grid");
+      forgeGrid.innerHTML = "";
+
+      shardRelicsCatalog.forEach((rel) => {
+        const owned = unlockedRelics.includes(rel.id);
         const card = document.createElement("div");
         card.className = "item-card";
+        card.style.borderColor = owned ? "#22c55e" : "rgba(56, 189, 248, 0.4)";
         card.innerHTML = `
           <div>
-            <span class="rarity-tag" style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(52,211,153,0.4);">LVL ${lvl} / ${tech.maxLvl}</span>
-            <h3>${tech.name}</h3>
-            <p>${tech.desc}</p>
+            <span class="rarity-tag" style="background:${rel.tagColor}22; color:${rel.tagColor}; border:1px solid ${rel.tagColor}55;">${rel.tag}</span>
+            <h3>${rel.name}</h3>
+            <p>${rel.desc}</p>
           </div>
         `;
         const btn = document.createElement("button");
-        btn.className = "buy-btn tech-btn";
-        if (isMax) {
-          btn.textContent = "✓ MAX LEVEL";
-          btn.classList.add("equipped");
+        btn.className = "buy-btn shard-btn";
+        if (owned) {
+          btn.textContent = "✓ Active Forever";
+          btn.className = "buy-btn equipped";
         } else {
-          btn.textContent = `Upgrade (${cost.toLocaleString()} 🪙)`;
-          btn.disabled = coins < cost;
+          btn.textContent = `Forge Relic (${rel.shardCost} 💠)`;
+          btn.disabled = starShards < rel.shardCost;
           btn.addEventListener("click", () => {
-            if (coins >= cost && lvl < tech.maxLvl) {
-              coins -= cost;
-              techLevels[tech.id] = lvl + 1;
+            if (starShards >= rel.shardCost && !owned) {
+              starShards -= rel.shardCost;
+              unlockedRelics.push(rel.id);
               playSound("perfect");
               saveData();
               renderShop();
@@ -1578,17 +1777,15 @@
           });
         }
         card.appendChild(btn);
-        techGrid.appendChild(card);
+        forgeGrid.appendChild(card);
       });
 
-      const eGrid = document.getElementById("exotic-trails-grid");
-      eGrid.innerHTML = "";
       exoticTrailsCatalog.forEach((t) => {
         const owned = unlockedTrails.includes(t.id);
         const equipped = equippedTrail === t.id;
         const card = document.createElement("div");
         card.className = "item-card";
-        card.style.borderColor = equipped ? t.rarityColor : "rgba(56, 189, 248, 0.35)";
+        card.style.borderColor = equipped ? t.rarityColor : "rgba(192, 132, 252, 0.4)";
         card.innerHTML = `
           <div>
             <span class="rarity-tag" style="background:${t.rarityColor}22; color:${t.rarityColor}; border:1px solid ${t.rarityColor}55;">${t.rarity}</span>
@@ -1611,7 +1808,7 @@
             renderShop();
           });
         } else {
-          btn.textContent = `Forge (${t.shardCost} 💠)`;
+          btn.textContent = `Forge Trail (${t.shardCost} 💠)`;
           btn.disabled = starShards < t.shardCost;
           btn.addEventListener("click", () => {
             if (starShards >= t.shardCost) {
@@ -1625,9 +1822,48 @@
           });
         }
         card.appendChild(btn);
-        eGrid.appendChild(card);
+        forgeGrid.appendChild(card);
       });
 
+      // Render Tech Lab Upgrades (Up to Level 10!)
+      const techGrid = document.getElementById("tech-grid");
+      techGrid.innerHTML = "";
+      techCatalog.forEach((tech) => {
+        const lvl = techLevels[tech.id] || 0;
+        const isMax = lvl >= tech.maxLvl;
+        const cost = Math.round(tech.baseCost * Math.pow(1.45, lvl));
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <span class="rarity-tag" style="background:rgba(16,185,129,0.18); color:#34d399; border:1px solid rgba(52,211,153,0.4);">LVL ${lvl} / ${tech.maxLvl}</span>
+            <h3>${tech.name}</h3>
+            <p>${tech.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn tech-btn";
+        if (isMax) {
+          btn.textContent = "✓ MAX LEVEL (10)";
+          btn.classList.add("equipped");
+        } else {
+          btn.textContent = `Upgrade (${cost.toLocaleString()} 🪙)`;
+          btn.disabled = coins < cost;
+          btn.addEventListener("click", () => {
+            if (coins >= cost && lvl < tech.maxLvl) {
+              coins -= cost;
+              techLevels[tech.id] = lvl + 1;
+              playSound("perfect");
+              saveData();
+              renderShop();
+            }
+          });
+        }
+        card.appendChild(btn);
+        techGrid.appendChild(card);
+      });
+
+      // Render Crate Trails
       const tGrid = document.getElementById("trails-grid");
       tGrid.innerHTML = "";
       trailsCatalog.forEach((t) => {
@@ -1665,6 +1901,7 @@
         tGrid.appendChild(card);
       });
 
+      // Render Power-Ups
       const pGrid = document.getElementById("powerups-grid");
       pGrid.innerHTML = "";
       powerupsCatalog.forEach((item) => {
@@ -1694,6 +1931,7 @@
         pGrid.appendChild(card);
       });
 
+      // Render Orb Core Skins
       const sGrid = document.getElementById("skins-grid");
       sGrid.innerHTML = "";
       skinsCatalog.forEach((skin) => {
@@ -1812,8 +2050,7 @@
         if (orbMode === "ORBITING" && currentRing.type === "shrinking") {
           currentRing.orbitRadius -= 6.5 * slowFactor * dt;
           if (currentRing.orbitRadius <= currentRing.minRadius) {
-            if ((inventory.shield || 0) > 0) {
-              inventory.shield--;
+            if (consumeRunShield()) {
               currentRing.orbitRadius = 64;
               playSound("shield");
               saveData();
@@ -1833,7 +2070,6 @@
           orbX += orbVx * dt;
           orbY += orbVy * dt;
 
-          // Tighter hitbox (19px) so grabbing rare stars requires precision!
           for (const st of collectibleStars) {
             if (!st.collected && Math.hypot(orbX - st.x, orbY - st.y) <= 19) {
               st.collected = true;
@@ -1852,8 +2088,7 @@
             const astX = nextRing.x + Math.cos(nextRing.asteroidAngle) * (nextRing.orbitRadius + 4);
             const astY = nextRing.y + Math.sin(nextRing.asteroidAngle) * (nextRing.orbitRadius + 4);
             if (Math.hypot(orbX - astX, orbY - astY) <= 17) {
-              if ((inventory.shield || 0) > 0) {
-                inventory.shield--;
+              if (consumeRunShield()) {
                 nextRing.hasAsteroid = false;
                 playSound("shield");
                 spawnParticles(astX, astY, "#ef4444", 24);
@@ -1874,14 +2109,13 @@
 
             let captureLimit = nextRing.orbitRadius + 10;
             let usedMagnet = false;
-            if (dist > captureLimit && dist <= captureLimit + 40 && (inventory.magnet || 0) > 0) {
-              inventory.magnet--;
+            if (dist > captureLimit && dist <= captureLimit + 42 && consumeRunMagnet()) {
               usedMagnet = true;
-              captureLimit += 40;
+              captureLimit += 42;
             }
 
             if (dist <= captureLimit) {
-              const bullseyeRatio = 0.52 + (techLevels.bullseye || 0) * 0.06;
+              const bullseyeRatio = 0.52 + (techLevels.bullseye || 0) * 0.04;
               const isPerfect = !usedMagnet && dist <= nextRing.orbitRadius * bullseyeRatio;
 
               currentRingIndex++;
@@ -1900,9 +2134,9 @@
               let bannerMsg = "";
 
               if (nextRing.type === "gold") {
-                planetBonusMult = 3;
+                planetBonusMult = unlockedRelics.includes("midas_touch") ? 6 : 3;
                 questStats.gold = (questStats.gold || 0) + 1;
-                bannerMsg = "💰 GOLD BOUNTY PLANET (3x COINS)!";
+                bannerMsg = `💰 GOLD BOUNTY PLANET (${planetBonusMult}x COINS)!`;
               } else if (nextRing.type === "boss") {
                 starShards += 1;
                 runShards += 1;
@@ -1917,12 +2151,12 @@
 
               score += pointsGain;
 
-              const activeTrail = getActiveTrail();
+              const totalMult = getTotalCoinMultiplier();
               const baseCoins = isPerfect ? 2 : 1;
               const magnetMult = doubleActiveThisRun ? 2 : 1;
               const coinGain = Math.max(
                 1,
-                Math.round(baseCoins * activeTrail.mult * magnetMult * planetBonusMult)
+                Math.round(baseCoins * totalMult * magnetMult * planetBonusMult)
               );
 
               runCoins += coinGain;
@@ -1944,14 +2178,13 @@
                 comboDisplay.textContent = `🧲 GRAVITY MAGNET PULL! +${coinGain.toLocaleString()} 🪙`;
               } else if (!comboDisplay.textContent.includes("CHECKPOINT")) {
                 comboDisplay.textContent = isPerfect
-                  ? `✨ BULLSEYE! +${coinGain.toLocaleString()} 🪙 (${activeTrail.mult}x)`
-                  : `+${coinGain.toLocaleString()} 🪙 (${activeTrail.mult}x Trail)`;
+                  ? `✨ BULLSEYE! +${coinGain.toLocaleString()} 🪙 (${totalMult.toLocaleString()}x)`
+                  : `+${coinGain.toLocaleString()} 🪙 (${totalMult.toLocaleString()}x Total)`;
               }
             } else {
               const distFromNext = Math.hypot(orbX - nextRing.x, orbY - nextRing.y);
               if (distFromNext > 560) {
-                if ((inventory.shield || 0) > 0) {
-                  inventory.shield--;
+                if (consumeRunShield()) {
                   currentRingIndex++;
                   orbMode = "ORBITING";
                   angle = -Math.PI / 2;
@@ -2001,6 +2234,8 @@
         st.spin += dt * 2.5;
         drawStarShape(st.x, st.y + Math.sin(now * 0.005 + st.spin) * 4, 10, st.spin);
       }
+
+      const goldLabel = unlockedRelics.includes("midas_touch") ? "6x MIDAS GOLD" : "3x GOLD";
 
       for (let i = Math.max(0, currentRingIndex - 1); i < rings.length; i++) {
         const r = rings[i];
@@ -2058,7 +2293,7 @@
           ctx.fillStyle = r.color;
           const label =
             r.type === "gold"
-              ? "3x GOLD"
+              ? goldLabel
               : r.type === "wormhole"
               ? "WORMHOLE +3"
               : r.type === "boss"
