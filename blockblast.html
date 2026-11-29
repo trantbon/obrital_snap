@@ -173,6 +173,24 @@
       border-radius: 18px;
       padding: 8px;
       box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.65), 0 16px 40px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .board-frame.shake {
+      animation: boardShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    .board-frame.all-clear-glow {
+      border-color: #fde047;
+      box-shadow: 0 0 45px rgba(250, 204, 21, 0.65), inset 0 0 25px rgba(250, 204, 21, 0.35);
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-5px, 3px) rotate(-0.8deg); }
+      40% { transform: translate(5px, -3px) rotate(0.8deg); }
+      60% { transform: translate(-4px, -2px) rotate(-0.5deg); }
+      80% { transform: translate(4px, 2px) rotate(0.5deg); }
     }
 
     .grid-8x8 {
@@ -195,6 +213,16 @@
       box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.38), inset 0 -3px 0 rgba(0, 0, 0, 0.32);
     }
 
+    .cell.just-placed {
+      animation: cellPop 0.22s ease;
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
     .cell.ghost {
       opacity: 0.48;
       transform: scale(0.95);
@@ -202,7 +230,7 @@
 
     .cell.will-clear {
       box-shadow: 0 0 14px #ffffff, inset 0 0 0 2px #ffffff !important;
-      filter: brightness(1.28);
+      filter: brightness(1.32);
       transform: scale(1.04);
       z-index: 2;
     }
@@ -212,26 +240,53 @@
       box-shadow: inset 0 0 0 2px #fca5a5;
     }
 
-    /* FLOATING CALLOUT TEXT */
+    /* FX CANVAS OVERLAY FOR PARTICLES & CONFETTI */
+    #fx-canvas {
+      position: absolute;
+      inset: -20px;
+      width: calc(100% + 40px);
+      height: calc(100% + 40px);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* FLOATING SCORE & CALLOUT TEXT */
     .callout-banner {
       position: absolute;
-      top: 42%;
+      top: 40%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.7);
       font-size: 1.65rem;
       font-weight: 900;
       color: #fde047;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 20px rgba(250, 204, 21, 0.6);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95), 0 0 24px rgba(250, 204, 21, 0.75);
       pointer-events: none;
       opacity: 0;
-      z-index: 15;
+      z-index: 25;
       white-space: nowrap;
-      transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.28s ease;
     }
 
     .callout-banner.show {
       opacity: 1;
-      transform: translate(-50%, -65%) scale(1.05);
+      transform: translate(-50%, -70%) scale(1.08);
+    }
+
+    .floating-pts {
+      position: absolute;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 12px #38bdf8;
+      pointer-events: none;
+      z-index: 24;
+      animation: floatUpPts 0.85s ease-out forwards;
+    }
+
+    @keyframes floatUpPts {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      30% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.95); }
     }
 
     /* 3-PIECE TRAY */
@@ -260,6 +315,7 @@
       cursor: grab;
       transition: transform 0.12s ease, background 0.12s ease;
       touch-action: none;
+      position: relative;
     }
 
     .tray-slot:hover:not(.empty) {
@@ -439,6 +495,7 @@
     <div class="play-area">
       <div class="board-frame" id="board-frame">
         <div class="grid-8x8" id="grid"></div>
+        <canvas id="fx-canvas"></canvas>
         <div class="callout-banner" id="callout">COMBO ×2!</div>
       </div>
 
@@ -454,7 +511,7 @@
           <span style="font-size:0.66rem; color:#fde047;">🪙 50 Coins</span>
         </button>
         <button class="power-btn" id="sound-btn">
-          <span>🔊 Pop SFX</span>
+          <span>🔊 Sound FX</span>
           <span style="font-size:0.66rem; color:#7dd3fc;">ON</span>
         </button>
       </div>
@@ -487,7 +544,7 @@
 
   <script>
     // =========================================================================
-    // 1. SHARED WALLET & AUDIO
+    // 1. SHARED WALLET & RICHER WEB AUDIO SOUND EFFECTS
     // =========================================================================
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
@@ -506,33 +563,169 @@
     let audioCtx = null;
     let soundOn = true;
 
-    function playPop(freq = 360, duration = 0.08, type = "sine", vol = 0.08) {
-      if (!soundOn) return;
+    function ensureAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine", vol = 0.08, delay = 0) {
+      if (!soundOn) return;
+      ensureAudio();
+      const startTime = audioCtx.currentTime + delay;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(vol, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
     }
 
-    function playClearSound(lines, combo) {
-      const base = 440 + Math.min(combo, 6) * 55;
-      playPop(base, 0.11, "triangle", 0.11);
-      setTimeout(() => playPop(base * 1.25, 0.13, "triangle", 0.11), 55);
-      if (lines >= 2) {
-        setTimeout(() => playPop(base * 1.5, 0.16, "triangle", 0.12), 110);
+    function playPickupSound() {
+      playTone(460, 0.05, "sine", 0.06);
+    }
+
+    function playDropSound() {
+      playTone(290, 0.07, "triangle", 0.09);
+      playTone(390, 0.06, "sine", 0.06, 0.025);
+    }
+
+    function playClearSound(lines, comboCount, isAllClear) {
+      // Escalating musical pitch based on current Combo streak!
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+      const root = scale[Math.min(Math.max(0, comboCount - 1), scale.length - 1)];
+
+      playTone(root, 0.14, "triangle", 0.11, 0);
+      playTone(root * 1.25, 0.15, "triangle", 0.11, 0.055);
+      playTone(root * 1.5, 0.18, "sine", 0.12, 0.11);
+
+      if (lines >= 2 || comboCount >= 2) {
+        playTone(root * 2, 0.24, "triangle", 0.12, 0.16);
+      }
+
+      if (isAllClear) {
+        // Grand golden All-Clear fanfare!
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, idx) => {
+          playTone(n, 0.26, "triangle", 0.12, 0.06 * idx);
+        });
       }
     }
 
+    function playBombSound() {
+      playTone(150, 0.22, "sawtooth", 0.14, 0);
+      playTone(85, 0.28, "sawtooth", 0.14, 0.05);
+    }
+
+    function playGameOverSound() {
+      [392, 349.23, 329.63, 261.63].forEach((n, i) => {
+        playTone(n, 0.2, "triangle", 0.08, i * 0.11);
+      });
+    }
+
     // =========================================================================
-    // 2. BLOCK SHAPES & VIBRANT BLOCK BLAST PALETTE
+    // 2. PARTICLE & CONFETTI VISUAL EFFECTS CANVAS
+    // =========================================================================
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let fxParticles = [];
+
+    function resizeFxCanvas() {
+      const rect = fxCanvas.getBoundingClientRect();
+      fxCanvas.width = rect.width;
+      fxCanvas.height = rect.height;
+    }
+    window.addEventListener("resize", resizeFxCanvas);
+    setTimeout(resizeFxCanvas, 50);
+
+    function spawnCellExplosion(r, c, color, count = 10) {
+      resizeFxCanvas();
+      const pad = 28; // matches 20px outer canvas offset + 8px board frame padding
+      const innerW = fxCanvas.width - pad * 2;
+      const cellSpan = innerW / SIZE;
+      const cx = pad + (c + 0.5) * cellSpan;
+      const cy = pad + (r + 0.5) * cellSpan;
+
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 70 + Math.random() * 240;
+        fxParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 60,
+          size: 4 + Math.random() * 5,
+          color: i % 3 === 0 ? "#ffffff" : color,
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 0.55 + Math.random() * 0.3
+        });
+      }
+    }
+
+    function spawnAllClearConfetti() {
+      resizeFxCanvas();
+      const palette = ["#fde047", "#38bdf8", "#f43f5e", "#4ade80", "#c084fc", "#ffffff"];
+      for (let i = 0; i < 95; i++) {
+        const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+        const spd = 160 + Math.random() * 340;
+        fxParticles.push({
+          x: fxCanvas.width * 0.5 + (Math.random() - 0.5) * 140,
+          y: fxCanvas.height * 0.55,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 5 + Math.random() * 6,
+          color: palette[i % palette.length],
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 15,
+          life: 0.9 + Math.random() * 0.45
+        });
+      }
+    }
+
+    function showFloatingPoints(r, c, text) {
+      const popup = document.createElement("div");
+      popup.className = "floating-pts";
+      popup.textContent = text;
+      popup.style.left = `${((c + 0.5) / SIZE) * 100}%`;
+      popup.style.top = `${((r + 0.5) / SIZE) * 100}%`;
+      document.getElementById("board-frame").appendChild(popup);
+      setTimeout(() => popup.remove(), 860);
+    }
+
+    let lastFxTime = performance.now();
+    function tickFx(now) {
+      const dt = Math.min(0.033, (now - lastFxTime) / 1000);
+      lastFxTime = now;
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 520 * dt;
+        p.rot += p.vRot * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.min(1, p.life * 1.6);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        fxCtx.restore();
+      }
+      requestAnimationFrame(tickFx);
+    }
+    requestAnimationFrame(tickFx);
+
+    // =========================================================================
+    // 3. BLOCK SHAPES & VIBRANT BLOCK BLAST PALETTE
     // =========================================================================
     const COLORS = [
       "#38bdf8", // Cyan
@@ -570,7 +763,7 @@
     ];
 
     // =========================================================================
-    // 3. GAME STATE & CORE MECHANICS
+    // 4. GAME STATE & SMART BOARD-HELPER TRAY GENERATOR
     // =========================================================================
     const SIZE = 8;
     let board = [];
@@ -580,11 +773,11 @@
     let movesSinceClear = 0;
     let reviveUsed = false;
     let bombMode = false;
+    let recentPlacedSet = new Set();
 
-    // Selection / Dragging State
     let selectedSlot = null;
     let draggingSlot = null;
-    let hoverAnchor = null; // { r, c }
+    let hoverAnchor = null;
 
     const gridEl = document.getElementById("grid");
     const trayEl = document.getElementById("tray");
@@ -597,7 +790,7 @@
       calloutEl.classList.remove("show");
       void calloutEl.offsetWidth;
       calloutEl.classList.add("show");
-      setTimeout(() => calloutEl.classList.remove("show"), 950);
+      setTimeout(() => calloutEl.classList.remove("show"), 1050);
     }
 
     function updateScoreUI() {
@@ -637,33 +830,6 @@
       return false;
     }
 
-    function generateTray() {
-      tray = [0, 1, 2].map(() => {
-        const matrix = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-        return { matrix, color };
-      });
-      selectedSlot = null;
-      renderTray();
-      checkGameOver();
-    }
-
-    function startNewRun() {
-      board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-      score = 0;
-      combo = 0;
-      movesSinceClear = 0;
-      reviveUsed = false;
-      bombMode = false;
-      hoverAnchor = null;
-      document.getElementById("bomb-btn").classList.remove("active");
-      document.getElementById("gameover-overlay").classList.add("hidden");
-      updateScoreUI();
-      generateTray();
-      renderBoard();
-    }
-
-    // Computes which rows and columns would clear if piece is placed at (startR, startC)
     function previewClears(matrix, startR, startC) {
       const temp = board.map((row) => row.slice());
       for (let r = 0; r < matrix.length; r++) {
@@ -686,15 +852,94 @@
       return { fullRows, fullCols };
     }
 
+    // Looks at the board to find shapes that fit open spaces or complete near-full lines!
+    function pickHelpfulShape(forceFit = false) {
+      let filledCount = 0;
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (board[r][c] !== null) filledCount++;
+        }
+      }
+      const fillRatio = filledCount / (SIZE * SIZE);
+      // Higher chance of giving helpful line-clearing blocks when board is busy
+      const assistChance = fillRatio > 0.55 ? 0.75 : 0.52;
+
+      if (forceFit || Math.random() < assistChance) {
+        const lineClearers = [];
+        const fitters = [];
+
+        for (const shape of SHAPES) {
+          let fitsSomewhere = false;
+          let clearsLine = false;
+
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (canPlace(shape, r, c)) {
+                fitsSomewhere = true;
+                const { fullRows, fullCols } = previewClears(shape, r, c);
+                if (fullRows.length + fullCols.length > 0) {
+                  clearsLine = true;
+                  break;
+                }
+              }
+            }
+            if (clearsLine) break;
+          }
+
+          if (clearsLine) lineClearers.push(shape);
+          else if (fitsSomewhere) fitters.push(shape);
+        }
+
+        if (lineClearers.length > 0 && Math.random() < 0.78) {
+          return lineClearers[Math.floor(Math.random() * lineClearers.length)];
+        }
+        if (fitters.length > 0) {
+          return fitters[Math.floor(Math.random() * fitters.length)];
+        }
+      }
+
+      return SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    }
+
+    function generateTray() {
+      // Slot 0 is guaranteed to fit if any shape can fit, and slots 1 & 2 mix helpful + standard blocks
+      tray = [
+        { matrix: pickHelpfulShape(true), color: COLORS[Math.floor(Math.random() * COLORS.length)] },
+        { matrix: pickHelpfulShape(false), color: COLORS[Math.floor(Math.random() * COLORS.length)] },
+        { matrix: pickHelpfulShape(false), color: COLORS[Math.floor(Math.random() * COLORS.length)] }
+      ];
+      selectedSlot = null;
+      renderTray();
+      checkGameOver();
+    }
+
+    function startNewRun() {
+      board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      score = 0;
+      combo = 0;
+      movesSinceClear = 0;
+      reviveUsed = false;
+      bombMode = false;
+      hoverAnchor = null;
+      recentPlacedSet.clear();
+      document.getElementById("bomb-btn").classList.remove("active");
+      document.getElementById("gameover-overlay").classList.add("hidden");
+      updateScoreUI();
+      generateTray();
+      renderBoard();
+    }
+
     function placePiece(slotIdx, startR, startC) {
       const piece = tray[slotIdx];
       if (!piece || !canPlace(piece.matrix, startR, startC)) return false;
 
       let placedCells = 0;
+      recentPlacedSet.clear();
       for (let r = 0; r < piece.matrix.length; r++) {
         for (let c = 0; c < piece.matrix[r].length; c++) {
           if (piece.matrix[r][c]) {
             board[startR + r][startC + c] = piece.color;
+            recentPlacedSet.add(`${startR + r},${startC + c}`);
             placedCells++;
           }
         }
@@ -704,7 +949,7 @@
       selectedSlot = null;
       hoverAnchor = null;
       score += placedCells * 2;
-      playPop(340, 0.07, "sine", 0.08);
+      playDropSound();
 
       // Check full rows and columns simultaneously
       const fullRows = [];
@@ -722,6 +967,28 @@
 
       const linesCleared = fullRows.length + fullCols.length;
       if (linesCleared > 0) {
+        // Trigger visual shatter explosions on every cleared cell BEFORE clearing!
+        const explodedKeys = new Set();
+        for (const r of fullRows) {
+          for (let c = 0; c < SIZE; c++) {
+            const key = `${r},${c}`;
+            if (!explodedKeys.has(key)) {
+              explodedKeys.add(key);
+              spawnCellExplosion(r, c, board[r][c] || piece.color, 9);
+            }
+          }
+        }
+        for (const c of fullCols) {
+          for (let r = 0; r < SIZE; r++) {
+            const key = `${r},${c}`;
+            if (!explodedKeys.has(key)) {
+              explodedKeys.add(key);
+              spawnCellExplosion(r, c, board[r][c] || piece.color, 9);
+            }
+          }
+        }
+
+        // Now clear those rows & columns
         for (const r of fullRows) {
           for (let c = 0; c < SIZE; c++) board[r][c] = null;
         }
@@ -735,11 +1002,15 @@
         const baseClearPts = linesCleared * 80 + (linesCleared > 1 ? (linesCleared - 1) * 60 : 0);
         let gained = baseClearPts * combo;
 
-        // Check All-Clear Bonus!
         const isBoardEmpty = board.every((row) => row.every((cell) => cell === null));
         if (isBoardEmpty) {
           gained += 360;
           showCallout("🌟 ALL CLEAR! +360");
+          spawnAllClearConfetti();
+          boardFrameEl.classList.remove("all-clear-glow");
+          void boardFrameEl.offsetWidth;
+          boardFrameEl.classList.add("all-clear-glow");
+          setTimeout(() => boardFrameEl.classList.remove("all-clear-glow"), 900);
         } else if (linesCleared >= 2 && combo >= 2) {
           showCallout(`🔥 ${linesCleared}× BLAST • COMBO ×${combo}!`);
         } else if (linesCleared >= 2) {
@@ -748,8 +1019,15 @@
           showCallout(`🔥 COMBO ×${combo}!`);
         }
 
+        if (linesCleared >= 2 || combo >= 2 || isBoardEmpty) {
+          boardFrameEl.classList.remove("shake");
+          void boardFrameEl.offsetWidth;
+          boardFrameEl.classList.add("shake");
+        }
+
+        showFloatingPoints(startR, startC, `+${gained}`);
         score += gained;
-        playClearSound(linesCleared, combo);
+        playClearSound(linesCleared, combo, isBoardEmpty);
       } else {
         movesSinceClear++;
         if (movesSinceClear >= 3) combo = 0;
@@ -773,6 +1051,7 @@
       if (remaining.length === 0) return;
       const anyFits = remaining.some((p) => canPlaceAnywhere(p.matrix));
       if (!anyFits) {
+        playGameOverSound();
         const earnedCoins = Math.max(10, Math.floor(score / 45));
         document.getElementById("final-score").textContent = score.toLocaleString();
         document.getElementById("reward-earned").textContent = `+${earnedCoins} 🪙`;
@@ -795,7 +1074,7 @@
     }
 
     // =========================================================================
-    // 4. RENDERING BOARD, GHOST PREVIEW & TRAY
+    // 5. RENDERING BOARD, GHOST PREVIEW & TRAY
     // =========================================================================
     function renderBoard() {
       gridEl.innerHTML = "";
@@ -827,6 +1106,7 @@
 
           if (board[r][c]) {
             cell.classList.add("filled");
+            if (recentPlacedSet.has(key)) cell.classList.add("just-placed");
             cell.style.background = board[r][c];
           } else if (ghostSet.has(key)) {
             cell.classList.add("filled", "ghost");
@@ -895,9 +1175,9 @@
         }
         slot.appendChild(mini);
 
-        // Pointer Down starts drag (or tap-selects)
         slot.addEventListener("pointerdown", (e) => {
           e.preventDefault();
+          playPickupSound();
           bombMode = false;
           document.getElementById("bomb-btn").classList.remove("active");
           draggingSlot = idx;
@@ -911,7 +1191,7 @@
     }
 
     // =========================================================================
-    // 5. POINTER DRAG-AND-DROP ENGINE (MOUSE + TOUCH)
+    // 6. POINTER DRAG-AND-DROP ENGINE (MOUSE + TOUCH)
     // =========================================================================
     function showDragFollower(piece, clientX, clientY) {
       dragFollowerEl.innerHTML = "";
@@ -935,7 +1215,6 @@
     function getAnchorFromPointer(piece, clientX, clientY) {
       const rect = gridEl.getBoundingClientRect();
       const cellSize = rect.width / SIZE;
-      // Offset upward so your finger/cursor doesn't hide the block!
       const offsetY = clientY - rect.top - (piece.matrix.length * cellSize * 0.85);
       const offsetX = clientX - rect.left - ((piece.matrix[0].length - 1) * cellSize * 0.5);
       const r = Math.round(offsetY / cellSize);
@@ -968,7 +1247,7 @@
     });
 
     // =========================================================================
-    // 6. POWER-UPS & BUTTON CONTROLS
+    // 7. POWER-UPS & BUTTON CONTROLS
     // =========================================================================
     function triggerBombAt(centerR, centerC) {
       if (coins < 50) return;
@@ -978,10 +1257,16 @@
       document.getElementById("bomb-btn").classList.remove("active");
       for (let r = centerR - 1; r <= centerR + 1; r++) {
         for (let c = centerC - 1; c <= centerC + 1; c++) {
-          if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) board[r][c] = null;
+          if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) {
+            if (board[r][c]) spawnCellExplosion(r, c, board[r][c], 12);
+            board[r][c] = null;
+          }
         }
       }
-      playClearSound(2, 2);
+      playBombSound();
+      boardFrameEl.classList.remove("shake");
+      void boardFrameEl.offsetWidth;
+      boardFrameEl.classList.add("shake");
       showCallout("💣 3×3 BLAST!");
       renderTray();
       renderBoard();
@@ -994,7 +1279,7 @@
       }
       coins -= 35;
       syncWallet();
-      playPop(520, 0.12, "triangle", 0.09);
+      playTone(540, 0.12, "triangle", 0.09);
       generateTray();
       renderBoard();
     });
@@ -1019,10 +1304,13 @@
     document.getElementById("revive-btn").addEventListener("click", () => {
       reviveUsed = true;
       combo = 0;
-      // Clear middle 3 rows to give plenty of breathing room
       for (let r = 3; r <= 5; r++) {
-        for (let c = 0; c < SIZE; c++) board[r][c] = null;
+        for (let c = 0; c < SIZE; c++) {
+          if (board[r][c]) spawnCellExplosion(r, c, board[r][c], 8);
+          board[r][c] = null;
+        }
       }
+      playClearSound(3, 2, false);
       document.getElementById("gameover-overlay").classList.add("hidden");
       showCallout("💖 REVIVED!");
       generateTray();
