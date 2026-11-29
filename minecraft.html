@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>MineCraft 🧱 | Popular Games</title>
+  <title>Voxel Craft 🧱 | Endless Survival</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@
       transform: translateY(-1px);
     }
 
-    .shop-trigger {
+    .craft-trigger {
       background: linear-gradient(135deg, #22c55e, #16a34a);
       border: none;
       color: #fff;
@@ -160,7 +160,7 @@
       position: absolute;
       top: 14px;
       left: 14px;
-      background: rgba(9, 13, 24, 0.82);
+      background: rgba(9, 13, 24, 0.84);
       border: 1px solid rgba(148, 163, 184, 0.25);
       padding: 0.45rem 0.75rem;
       border-radius: 12px;
@@ -172,6 +172,22 @@
       display: none;
     }
 
+    .survival-bars {
+      position: absolute;
+      bottom: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      gap: 0.8rem;
+      background: rgba(9, 13, 24, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.38rem 0.85rem;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      z-index: 18;
+    }
+
     .hotbar {
       position: absolute;
       bottom: 34px;
@@ -179,7 +195,7 @@
       transform: translateX(-50%);
       display: none;
       gap: 0.35rem;
-      background: rgba(9, 13, 24, 0.9);
+      background: rgba(9, 13, 24, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.3);
       padding: 0.4rem;
       border-radius: 14px;
@@ -187,8 +203,8 @@
     }
 
     .slot {
-      width: 48px;
-      height: 48px;
+      width: 52px;
+      height: 52px;
       border-radius: 10px;
       background: rgba(30, 41, 59, 0.92);
       border: 2px solid transparent;
@@ -210,20 +226,30 @@
       position: absolute;
       top: 2px;
       left: 5px;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 800;
       color: #94a3b8;
+    }
+
+    .slot-count {
+      position: absolute;
+      bottom: 13px;
+      right: 4px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 3px #000;
     }
 
     .slot-swatch {
       width: 22px;
       height: 22px;
       border-radius: 4px;
-      border: 1px solid rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 0, 0, 0.5);
     }
 
     .slot-name {
-      font-size: 0.56rem;
+      font-size: 0.55rem;
       font-weight: 700;
       margin-top: 2px;
       color: #e2e8f0;
@@ -235,7 +261,7 @@
       left: 0;
       right: 0;
       text-align: center;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       color: #fff;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
@@ -263,7 +289,7 @@
     }
 
     .game-title {
-      font-size: 2.6rem;
+      font-size: 2.5rem;
       font-weight: 900;
       background: linear-gradient(to right, #4ade80, #38bdf8, #facc15);
       -webkit-background-clip: text;
@@ -274,7 +300,7 @@
     .subtitle {
       color: #cbd5e1;
       font-size: 0.9rem;
-      max-width: 520px;
+      max-width: 540px;
       line-height: 1.5;
       margin-bottom: 1.35rem;
     }
@@ -357,7 +383,7 @@
       width: 100%;
       max-width: 780px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 0.75rem;
     }
 
@@ -394,13 +420,8 @@
       cursor: pointer;
     }
 
-    .buy-btn.equipped {
-      background: #16a34a;
-      cursor: default;
-    }
-
     .buy-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
   </style>
@@ -411,27 +432,32 @@
       <div class="hud-left">
         <a href="index.html" class="hud-btn">🎮 Popular Games</a>
         <button class="hud-btn" id="pause-btn">⏸ Menu</button>
-        <button class="hud-btn" id="fly-btn">🪽 Fly: OFF</button>
-        <button class="hud-btn" id="regen-btn">🌍 New World</button>
+        <button class="hud-btn" id="mode-btn">⚔️ Mode: Survival</button>
+        <button class="hud-btn" id="regen-btn">🌍 New Seed</button>
       </div>
       <div class="hud-right">
         <div class="shard-badge">💠 <span id="shard-display">0</span></div>
         <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
-        <button class="hud-btn shop-trigger" id="shop-btn">🧱 Block Pack</button>
+        <button class="hud-btn craft-trigger" id="craft-btn">🔨 Craft (C)</button>
       </div>
     </div>
 
     <div id="viewport">
       <canvas id="game-canvas"></canvas>
       <div class="crosshair" id="crosshair"></div>
-      <div class="info-pill" id="info-pill">XYZ: 32, 20, 32 • 60 FPS</div>
+      <div class="info-pill" id="info-pill">XYZ: 0, 20, 0 • Endless Biome • 60 FPS</div>
+      <div class="survival-bars" id="survival-bars">
+        <span style="color:#f87171;" id="hp-display">❤️❤️❤️❤️❤️ 20/20</span>
+        <span style="color:#fbbf24;" id="hunger-display">🍗🍗🍗🍗🍗 20/20</span>
+      </div>
       <div class="hotbar" id="hotbar"></div>
-      <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse (or Arrow Keys) • Jump / Double-Tap Fly: Space • Mine: Left Click / F • Place: Right Click / E</div>
+      <div class="controls-hint" id="controls-hint">Move: WASD • Look: Mouse / Arrows • Mine: Left Click / F • Place/Eat: Right Click / E • Craft: C</div>
     </div>
 
+    <!-- LOBBY OVERLAY -->
     <div class="screen-overlay active" id="lobby-screen">
       <div class="game-title">VOXEL CRAFT 🧱</div>
-      <p class="subtitle">Zero-dependency 3D voxel sandbox! Build bases, mine <strong>Gold</strong> & <strong>Diamonds</strong> to earn shared <strong>🪙 Coins</strong>, and double-tap <strong>Space</strong> to soar in Creative Flight.</p>
+      <p class="subtitle">Explore an <strong>endless textured 3D world</strong> in Survival Mode! Gather wood, stone, gold & diamonds, craft planks, bricks & Golden Apples, and earn shared <strong>🪙 Coins</strong>.</p>
       <div class="stat-row">
         <div class="stat-box">
           <span>Blocks Mined</span>
@@ -446,16 +472,24 @@
           <strong id="lobby-shard-display" style="color:#7dd3fc;">0 💠</strong>
         </div>
       </div>
-      <button class="big-play-btn" id="play-btn">▶ Enter World</button>
-      <button class="secondary-link" id="lobby-shop-btn">🧱 Unlock Builder Packs</button>
+      <button class="big-play-btn" id="play-btn">▶ Enter Endless World</button>
+      <button class="secondary-link" id="lobby-craft-btn">🔨 Open Survival Crafting</button>
     </div>
 
-    <div class="screen-overlay scroll-screen" id="shop-screen">
+    <!-- GAME OVER OVERLAY -->
+    <div class="screen-overlay" id="death-screen">
+      <div class="game-title" style="font-size:2.2rem; background:linear-gradient(to right, #f87171, #ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">YOU DIED 💀</div>
+      <p class="subtitle">You ran out of health in the wild! Respawn at camp with full health and hunger.</p>
+      <button class="big-play-btn" id="respawn-btn">↻ Respawn</button>
+    </div>
+
+    <!-- SURVIVAL CRAFTING TABLE -->
+    <div class="screen-overlay scroll-screen" id="craft-screen">
       <div class="panel-header">
-        <h2>🧱 Builder Block Packs</h2>
-        <button class="hud-btn" id="close-shop-btn">✕ Back</button>
+        <h2>🔨 Survival Crafting Table</h2>
+        <button class="hud-btn" id="close-craft-btn">✕ Resume</button>
       </div>
-      <div class="shop-grid" id="shop-grid"></div>
+      <div class="shop-grid" id="craft-grid"></div>
     </div>
   </div>
 
@@ -464,9 +498,11 @@
     const ctx = canvas.getContext("2d", { alpha: false });
     const viewport = document.getElementById("viewport");
     const lobbyScreen = document.getElementById("lobby-screen");
-    const shopScreen = document.getElementById("shop-screen");
+    const deathScreen = document.getElementById("death-screen");
+    const craftScreen = document.getElementById("craft-screen");
     const crosshair = document.getElementById("crosshair");
     const infoPill = document.getElementById("info-pill");
+    const survivalBars = document.getElementById("survival-bars");
     const hotbarEl = document.getElementById("hotbar");
     const controlsHint = document.getElementById("controls-hint");
 
@@ -474,13 +510,11 @@
     let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
     let blocksMined = parseInt(localStorage.getItem("vc_mined") || "0", 10);
-    let unlockedPacks = JSON.parse(localStorage.getItem("vc_packs") || '["starter"]');
 
     function saveData() {
       localStorage.setItem("rb_coins", coins.toString());
       localStorage.setItem("os_shards", starShards.toString());
       localStorage.setItem("vc_mined", blocksMined.toString());
-      localStorage.setItem("vc_packs", JSON.stringify(unlockedPacks));
 
       document.getElementById("coin-display").textContent = coins.toLocaleString();
       document.getElementById("shard-display").textContent = starShards.toLocaleString();
@@ -506,39 +540,182 @@
       osc.stop(now + 0.07);
     }
 
+    // Procedural 16x16 Pixel Texture Generator for Detailed Blocks!
+    const TEX_SIZE = 16;
+    const blockTextures = {}; // id -> { top: Uint32Array(256), side: Uint32Array(256) }
+
+    function packRGB(r, g, b) {
+      r = Math.max(0, Math.min(255, Math.floor(r)));
+      g = Math.max(0, Math.min(255, Math.floor(g)));
+      b = Math.max(0, Math.min(255, Math.floor(b)));
+      return (255 << 24) | (b << 16) | (g << 8) | r;
+    }
+
+    function hash2(x, y) {
+      const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return n - Math.floor(n);
+    }
+
+    function buildBlockTextures() {
+      const makeTex = (fn) => {
+        const arr = new Uint32Array(TEX_SIZE * TEX_SIZE);
+        for (let y = 0; y < TEX_SIZE; y++) {
+          for (let x = 0; x < TEX_SIZE; x++) {
+            const n = hash2(x, y);
+            arr[y * TEX_SIZE + x] = fn(x, y, n);
+          }
+        }
+        return arr;
+      };
+
+      // 1: Grass
+      blockTextures[1] = {
+        top: makeTex((x, y, n) => packRGB(62 + n * 35, 185 + n * 42, 68 + n * 28)),
+        side: makeTex((x, y, n) => {
+          const grassDepth = 3 + Math.floor(hash2(x, 0) * 3);
+          if (y < grassDepth) return packRGB(65 + n * 30, 185 + n * 35, 70 + n * 25);
+          return packRGB(115 + n * 28, 82 + n * 22, 50 + n * 18);
+        })
+      };
+
+      // 2: Dirt
+      const dirtTex = makeTex((x, y, n) => {
+        const pebble = hash2(x + 9, y + 4) > 0.85 ? -22 : 0;
+        return packRGB(115 + n * 28 + pebble, 82 + n * 22 + pebble, 50 + n * 18 + pebble);
+      });
+      blockTextures[2] = { top: dirtTex, side: dirtTex };
+
+      // 3: Stone
+      const stoneTex = makeTex((x, y, n) => {
+        const crack = (y % 5 === 0 && (x + y) % 4 === 0) ? -24 : 0;
+        const v = 122 + n * 30 + crack;
+        return packRGB(v, v + 4, v + 10);
+      });
+      blockTextures[3] = { top: stoneTex, side: stoneTex };
+
+      // 4: Oak Log
+      blockTextures[4] = {
+        top: makeTex((x, y, n) => {
+          const dist = Math.hypot(x - 7.5, y - 7.5);
+          const ring = Math.floor(dist) % 2 === 0 ? 18 : -12;
+          return packRGB(165 + ring + n * 12, 128 + ring + n * 10, 78 + ring + n * 8);
+        }),
+        side: makeTex((x, y, n) => {
+          const bark = (x % 3 === 0) ? -22 : 10;
+          return packRGB(96 + bark + n * 18, 64 + bark + n * 14, 34 + bark + n * 10);
+        })
+      };
+
+      // 5: Leaves
+      const leafTex = makeTex((x, y, n) => {
+        const gap = n < 0.25 ? -35 : 15;
+        return packRGB(42 + gap + n * 22, 148 + gap + n * 35, 52 + gap + n * 20);
+      });
+      blockTextures[5] = { top: leafTex, side: leafTex };
+
+      // 6: Sand
+      const sandTex = makeTex((x, y, n) => packRGB(228 + n * 22, 210 + n * 20, 142 + n * 22));
+      blockTextures[6] = { top: sandTex, side: sandTex };
+
+      // 7: Planks
+      const plankTex = makeTex((x, y, n) => {
+        const seam = (y % 4 === 0 || (x === 8 && Math.floor(y / 4) % 2 === 0)) ? -32 : 0;
+        return packRGB(192 + seam + n * 18, 144 + seam + n * 14, 82 + seam + n * 12);
+      });
+      blockTextures[7] = { top: plankTex, side: plankTex };
+
+      // 8: Gold Ore
+      const goldTex = makeTex((x, y, n) => {
+        const vein = hash2(x * 2, y * 2) > 0.72;
+        if (vein) return packRGB(252, 208 + n * 35, 36);
+        const v = 120 + n * 26;
+        return packRGB(v, v + 3, v + 8);
+      });
+      blockTextures[8] = { top: goldTex, side: goldTex };
+
+      // 9: Diamond Ore
+      const diaTex = makeTex((x, y, n) => {
+        const vein = hash2(x * 3, y * 3) > 0.74;
+        if (vein) return packRGB(56, 225 + n * 25, 252);
+        const v = 115 + n * 26;
+        return packRGB(v, v + 4, v + 10);
+      });
+      blockTextures[9] = { top: diaTex, side: diaTex };
+
+      // 10: Glowstone
+      const glowTex = makeTex((x, y, n) => {
+        const darkFrame = (x === 0 || x === 15 || y === 0 || y === 15) ? -45 : 0;
+        return packRGB(252 + darkFrame, 232 + darkFrame + n * 20, 110 + darkFrame + n * 40);
+      });
+      blockTextures[10] = { top: glowTex, side: glowTex };
+
+      // 11: Bricks
+      const brickTex = makeTex((x, y, n) => {
+        const mortar = (y % 4 === 0 || ((x + Math.floor(y / 4) * 4) % 8 === 0));
+        if (mortar) return packRGB(195, 195, 200);
+        return packRGB(178 + n * 28, 62 + n * 18, 52 + n * 16);
+      });
+      blockTextures[11] = { top: brickTex, side: brickTex };
+
+      // 12: Golden Apple (Food Item)
+      const appleTex = makeTex((x, y, n) => packRGB(250, 204, 21));
+      blockTextures[12] = { top: appleTex, side: appleTex };
+    }
+    buildBlockTextures();
+
     const BLOCKS = {
       0: { name: "Air" },
-      1: { name: "Grass", rgb: [74, 210, 82], sideRgb: [120, 85, 52], swatch: "#4ade80", reward: 0 },
-      2: { name: "Dirt", rgb: [120, 85, 52], sideRgb: [110, 78, 48], swatch: "#78350f", reward: 0 },
-      3: { name: "Stone", rgb: [130, 138, 150], sideRgb: [115, 122, 134], swatch: "#64748b", reward: 1 },
-      4: { name: "Oak Log", rgb: [165, 128, 78], sideRgb: [96, 62, 32], swatch: "#713f12", reward: 1 },
-      5: { name: "Leaves", rgb: [42, 155, 58], sideRgb: [36, 138, 50], swatch: "#16a34a", reward: 0 },
-      6: { name: "Sand", rgb: [238, 220, 148], sideRgb: [224, 206, 135], swatch: "#fde047", reward: 0 },
-      7: { name: "Planks", rgb: [195, 146, 82], sideRgb: [180, 134, 74], swatch: "#d97706", reward: 0 },
-      8: { name: "Gold Ore", rgb: [248, 202, 36], sideRgb: [220, 175, 32], swatch: "#facc15", reward: 18 },
-      9: { name: "Diamond", rgb: [56, 218, 248], sideRgb: [48, 195, 230], swatch: "#38bdf8", reward: 45, shard: 1 },
-      10: { name: "Glowstone", rgb: [254, 240, 115], sideRgb: [245, 215, 80], swatch: "#fef08a", reward: 5 },
-      11: { name: "Obsidian", rgb: [62, 34, 108], sideRgb: [48, 26, 86], swatch: "#4c1d95", reward: 10 },
-      12: { name: "Bricks", rgb: [192, 66, 56], sideRgb: [176, 58, 48], swatch: "#dc2626", reward: 2 }
+      1: { name: "Grass", swatch: "#4ade80", reward: 0, placeable: true },
+      2: { name: "Dirt", swatch: "#78350f", reward: 0, placeable: true },
+      3: { name: "Stone", swatch: "#64748b", reward: 1, placeable: true },
+      4: { name: "Oak Log", swatch: "#713f12", reward: 1, placeable: true },
+      5: { name: "Leaves", swatch: "#16a34a", reward: 0, placeable: true },
+      6: { name: "Sand", swatch: "#fde047", reward: 0, placeable: true },
+      7: { name: "Planks", swatch: "#d97706", reward: 0, placeable: true },
+      8: { name: "Gold Ore", swatch: "#facc15", reward: 15, placeable: true },
+      9: { name: "Diamond", swatch: "#38bdf8", reward: 40, shard: 1, placeable: true },
+      10: { name: "Glowstone", swatch: "#fef08a", reward: 5, placeable: true },
+      11: { name: "Bricks", swatch: "#dc2626", reward: 2, placeable: true },
+      12: { name: "Gold Apple", swatch: "#fbbf24", reward: 0, placeable: false, food: true }
     };
 
-    const builderPacks = [
-      { id: "starter", name: "🌲 Classic Survival Set", desc: "Grass, Dirt, Stone, Wood Planks, Oak Log, Leaves, Sand, Bricks, and Gold.", price: 0, blocks: [1, 2, 3, 7, 4, 5, 6, 12, 8] },
-      { id: "architect", name: "🏛️ Grand Architect Pack", desc: "Unlocks glowing Glowstone Lamps & Obsidian blocks in your hotbar!", price: 250, blocks: [1, 3, 7, 12, 10, 11, 4, 6, 9] }
-    ];
-
-    let activeHotbar = unlockedPacks.includes("architect") ? builderPacks[1].blocks : builderPacks[0].blocks;
+    // Survival Inventory & Hotbar
+    const hotbarOrder = [7, 3, 1, 4, 11, 10, 6, 12, 9];
+    let inventory = {
+      1: 12,
+      2: 8,
+      3: 16,
+      4: 6,
+      5: 4,
+      6: 8,
+      7: 16,
+      8: 0,
+      9: 0,
+      10: 4,
+      11: 8,
+      12: 2
+    };
     let selectedSlot = 0;
+
+    const craftingRecipes = [
+      { name: "🪵 Oak Planks (×4)", desc: "Craft 4 sturdy wooden planks from 1 Oak Log.", cost: { 4: 1 }, outId: 7, outQty: 4 },
+      { name: "🧱 Red Bricks (×4)", desc: "Smelt & press 2 Stone blocks into 4 Bricks.", cost: { 3: 2 }, outId: 11, outQty: 4 },
+      { name: "💡 Glowstone Lamp (×2)", desc: "Combine 2 Stone + 1 Planks into glowing lamps.", cost: { 3: 2, 7: 1 }, outId: 10, outQty: 2 },
+      { name: "🍎 Golden Apple (×1)", desc: "Craft from 1 Gold Ore + 2 Leaves. Restores +8 HP & +10 Hunger!", cost: { 8: 1, 5: 2 }, outId: 12, outQty: 1 },
+      { name: "💎 Diamond Block (×1)", desc: "Spend 40 🪙 Coins to synthesize 1 pure Diamond block.", coinCost: 40, outId: 9, outQty: 1 }
+    ];
 
     function renderHotbar() {
       hotbarEl.innerHTML = "";
-      activeHotbar.forEach((blockId, idx) => {
+      hotbarOrder.forEach((blockId, idx) => {
         const b = BLOCKS[blockId];
+        const count = creativeMode ? "∞" : (inventory[blockId] || 0);
         const slot = document.createElement("div");
         slot.className = idx === selectedSlot ? "slot active" : "slot";
         slot.innerHTML = `
           <span class="slot-num">${idx + 1}</span>
           <div class="slot-swatch" style="background:${b.swatch};"></div>
+          <span class="slot-count">${count}</span>
           <span class="slot-name">${b.name}</span>
         `;
         slot.addEventListener("click", () => {
@@ -549,122 +726,158 @@
       });
     }
 
-    function renderShop() {
-      const grid = document.getElementById("shop-grid");
+    function renderCrafting() {
+      const grid = document.getElementById("craft-grid");
       grid.innerHTML = "";
-      builderPacks.forEach((p) => {
-        const owned = unlockedPacks.includes(p.id);
+      craftingRecipes.forEach((rec) => {
+        let canCraft = true;
+        if (rec.coinCost && coins < rec.coinCost) canCraft = false;
+        if (rec.cost) {
+          for (const [id, amt] of Object.entries(rec.cost)) {
+            if ((inventory[id] || 0) < amt) canCraft = false;
+          }
+        }
+
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
           <div>
-            <h3>${p.name}</h3>
-            <p>${p.desc}</p>
+            <h3>${rec.name}</h3>
+            <p>${rec.desc}</p>
+            <div style="font-size:0.72rem; font-weight:800; color:#4ade80; margin-top:0.35rem;">In Bag: ${inventory[rec.outId] || 0}</div>
           </div>
         `;
         const btn = document.createElement("button");
         btn.className = "buy-btn";
-        if (owned) {
-          btn.textContent = "✓ Equipped in Hotbar";
-          btn.classList.add("equipped");
-        } else {
-          btn.textContent = `Unlock (${p.price} 🪙)`;
-          btn.disabled = coins < p.price;
-          btn.addEventListener("click", () => {
-            if (coins >= p.price) {
-              coins -= p.price;
-              unlockedPacks.push(p.id);
-              activeHotbar = p.blocks;
-              saveData();
-              renderHotbar();
-              renderShop();
+        btn.textContent = "🔨 Craft Item";
+        btn.disabled = !canCraft;
+        btn.addEventListener("click", () => {
+          if (!canCraft) return;
+          if (rec.coinCost) coins -= rec.coinCost;
+          if (rec.cost) {
+            for (const [id, amt] of Object.entries(rec.cost)) {
+              inventory[id] -= amt;
             }
-          });
-        }
+          }
+          inventory[rec.outId] = (inventory[rec.outId] || 0) + rec.outQty;
+          playPop(440);
+          saveData();
+          renderHotbar();
+          renderCrafting();
+        });
         card.appendChild(btn);
         grid.appendChild(card);
       });
     }
 
-    // 64x32x64 Voxel World Array (Ultra-fast flat Uint8Array)
-    const WX = 64;
-    const WY = 32;
-    const WZ = 64;
-    const world = new Uint8Array(WX * WY * WZ);
+    // Endless Procedural Terrain Generator + Sparse Edits Map!
+    let worldSeed = Math.random() * 500;
+    const worldEdits = new Map(); // "x,y,z" -> blockId (0 = air)
+    const MAX_Y = 36;
+
+    function hash3(x, y, z) {
+      const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + worldSeed) * 43758.5453;
+      return n - Math.floor(n);
+    }
+
+    function getProceduralBlock(x, y, z) {
+      if (y < 0 || y >= MAX_Y) return 0;
+
+      // Smooth rolling terrain height at any endless (x, z)
+      const wx = x + worldSeed;
+      const wz = z + worldSeed;
+      const h1 = Math.sin(wx * 0.09) * 3.8;
+      const h2 = Math.cos(wz * 0.09) * 3.8;
+      const h3 = Math.sin((wx + wz) * 0.045) * 3.0;
+      const groundH = Math.max(4, Math.min(24, Math.floor(12 + h1 + h2 + h3)));
+
+      if (y <= groundH) {
+        if (y === groundH) return groundH <= 7 ? 6 : 1; // Sand beaches or Grass hills
+        if (y >= groundH - 2) return groundH <= 7 ? 6 : 2; // Dirt layer
+        const ore = hash3(x, y, z);
+        if (y < 5 && ore < 0.04) return 9; // Diamond
+        if (y < 9 && ore < 0.07) return 8; // Gold
+        return 3; // Stone
+      }
+
+      // Deterministic Endless Trees on grid cells
+      const cellX = Math.floor(x / 7);
+      const cellZ = Math.floor(z / 7);
+      const treeChance = hash2(cellX + worldSeed, cellZ - worldSeed);
+      if (treeChance < 0.34) {
+        const tx = cellX * 7 + 3;
+        const tz = cellZ * 7 + 3;
+        const twx = tx + worldSeed;
+        const twz = tz + worldSeed;
+        const th = Math.max(4, Math.min(24, Math.floor(12 + Math.sin(twx * 0.09) * 3.8 + Math.cos(twz * 0.09) * 3.8 + Math.sin((twx + twz) * 0.045) * 3.0)));
+
+        if (th > 8) {
+          if (x === tx && z === tz && y > th && y <= th + 4) return 4; // Trunk
+          const dy = y - (th + 4);
+          const dx = Math.abs(x - tx);
+          const dz = Math.abs(z - tz);
+          if (dy >= -1 && dy <= 1 && dx <= 2 && dz <= 2 && dx + dz + Math.abs(dy) <= 3) {
+            return 5; // Leaves
+          }
+        }
+      }
+
+      return 0;
+    }
 
     function getBlock(x, y, z) {
-      if (x < 0 || x >= WX || y < 0 || y >= WY || z < 0 || z >= WZ) return 0;
-      return world[x + z * WX + y * WX * WZ];
+      if (y < 0 || y >= MAX_Y) return 0;
+      const key = `${x},${y},${z}`;
+      if (worldEdits.has(key)) return worldEdits.get(key);
+      return getProceduralBlock(x, y, z);
     }
 
     function setBlock(x, y, z, id) {
-      if (x < 0 || x >= WX || y < 0 || y >= WY || z < 0 || z >= WZ) return;
-      world[x + z * WX + y * WX * WZ] = id;
+      if (y < 0 || y >= MAX_Y) return;
+      worldEdits.set(`${x},${y},${z}`, id);
     }
 
     const player = {
-      x: 32.5,
+      x: 0.5,
       y: 22,
-      z: 32.5,
+      z: 0.5,
       vx: 0,
       vy: 0,
       vz: 0,
       yaw: 0,
       pitch: -0.15,
       onGround: false,
-      flying: false
+      flying: false,
+      hp: 20,
+      maxHp: 20,
+      hunger: 20,
+      maxHunger: 20,
+      highestY: 22
     };
 
-    function generateWorld() {
-      world.fill(0);
-      const seed = Math.random() * 100;
+    let creativeMode = false;
 
-      for (let x = 0; x < WX; x++) {
-        for (let z = 0; z < WZ; z++) {
-          const h1 = Math.sin((x + seed) * 0.13) * 3.2;
-          const h2 = Math.cos((z + seed) * 0.13) * 3.2;
-          const h3 = Math.sin((x + z + seed) * 0.07) * 2.2;
-          const height = Math.max(5, Math.min(20, Math.floor(11 + h1 + h2 + h3)));
-
-          for (let y = 0; y <= height; y++) {
-            let id = 3; // Stone
-            if (y === height) {
-              id = height <= 8 ? 6 : 1; // Sand or Grass
-            } else if (y >= height - 2) {
-              id = height <= 8 ? 6 : 2; // Dirt
-            } else {
-              const r = Math.random();
-              if (y < 5 && r < 0.045) id = 9; // Diamond
-              else if (y < 9 && r < 0.075) id = 8; // Gold
-            }
-            setBlock(x, y, z, id);
-          }
-
-          // Scatter Oak Trees
-          if (height > 9 && x > 4 && x < WX - 5 && z > 4 && z < WZ - 5 && Math.random() < 0.025) {
-            for (let ty = 1; ty <= 4; ty++) setBlock(x, height + ty, z, 4);
-            for (let lx = -2; lx <= 2; lx++) {
-              for (let lz = -2; lz <= 2; lz++) {
-                for (let ly = 3; ly <= 5; ly++) {
-                  if (Math.abs(lx) + Math.abs(lz) + Math.abs(ly - 4) <= 3 && getBlock(x + lx, height + ly, z + lz) === 0) {
-                    setBlock(x + lx, height + ly, z + lz, 5);
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      player.x = 32.5;
-      player.y = 22;
-      player.z = 32.5;
+    function resetPlayerToSpawn() {
+      player.x = 0.5;
+      player.y = 25;
+      player.z = 0.5;
       player.vx = 0;
       player.vy = 0;
       player.vz = 0;
+      player.hp = 20;
+      player.hunger = 20;
+      player.highestY = 25;
+      updateSurvivalUI();
     }
 
-    // Internal Low-Res Pixel Buffer for Guaranteed 60 FPS Raycasted 3D Voxels!
+    function updateSurvivalUI() {
+      const hpHearts = "❤️".repeat(Math.max(1, Math.ceil(player.hp / 4)));
+      const foodIcons = "🍗".repeat(Math.max(0, Math.ceil(player.hunger / 4)));
+      document.getElementById("hp-display").textContent = `${hpHearts} ${Math.ceil(player.hp)}/20`;
+      document.getElementById("hunger-display").textContent = `${foodIcons} ${Math.ceil(player.hunger)}/20`;
+    }
+
+    // Internal Pixel Buffer for 60 FPS Textured 3D Voxel Raycaster
     const RW = 320;
     const RH = 200;
     const offCanvas = document.createElement("canvas");
@@ -686,18 +899,23 @@
     const keys = {};
     let lastSpaceTap = 0;
 
-    function toggleFly() {
-      player.flying = !player.flying;
+    function toggleMode() {
+      creativeMode = !creativeMode;
+      player.flying = creativeMode;
       player.vy = 0;
-      document.getElementById("fly-btn").textContent = player.flying ? "🪽 Fly: ON" : "🪽 Fly: OFF";
+      document.getElementById("mode-btn").textContent = creativeMode ? "🪽 Mode: Creative" : "⚔️ Mode: Survival";
+      survivalBars.style.display = creativeMode ? "none" : "flex";
+      renderHotbar();
     }
 
     function startGame() {
       lobbyScreen.classList.remove("active");
-      shopScreen.classList.remove("active");
+      deathScreen.classList.remove("active");
+      craftScreen.classList.remove("active");
       isPlaying = true;
       crosshair.style.display = "block";
       infoPill.style.display = "block";
+      survivalBars.style.display = creativeMode ? "none" : "flex";
       hotbarEl.style.display = "flex";
       controlsHint.style.display = "block";
       if (canvas.requestPointerLock) {
@@ -706,6 +924,11 @@
     }
 
     document.getElementById("play-btn").addEventListener("click", startGame);
+    document.getElementById("respawn-btn").addEventListener("click", () => {
+      resetPlayerToSpawn();
+      startGame();
+    });
+
     canvas.addEventListener("click", () => {
       if (isPlaying && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
         try { canvas.requestPointerLock(); } catch (e) {}
@@ -717,42 +940,43 @@
       if (document.pointerLockElement) document.exitPointerLock();
       crosshair.style.display = "none";
       infoPill.style.display = "none";
+      survivalBars.style.display = "none";
       hotbarEl.style.display = "none";
       controlsHint.style.display = "none";
-      shopScreen.classList.remove("active");
+      craftScreen.classList.remove("active");
       lobbyScreen.classList.add("active");
     });
 
-    document.getElementById("fly-btn").addEventListener("click", toggleFly);
-    document.getElementById("regen-btn").addEventListener("click", generateWorld);
+    document.getElementById("mode-btn").addEventListener("click", toggleMode);
+    document.getElementById("regen-btn").addEventListener("click", () => {
+      worldSeed = Math.random() * 500;
+      worldEdits.clear();
+      resetPlayerToSpawn();
+    });
 
-    document.getElementById("shop-btn").addEventListener("click", () => {
+    function openCrafting() {
       isPlaying = false;
       if (document.pointerLockElement) document.exitPointerLock();
-      renderShop();
+      renderCrafting();
       lobbyScreen.classList.remove("active");
-      shopScreen.classList.add("active");
-    });
+      craftScreen.classList.add("active");
+    }
 
-    document.getElementById("lobby-shop-btn").addEventListener("click", () => {
-      renderShop();
-      lobbyScreen.classList.remove("active");
-      shopScreen.classList.add("active");
-    });
-
-    document.getElementById("close-shop-btn").addEventListener("click", () => {
-      shopScreen.classList.remove("active");
-      lobbyScreen.classList.add("active");
-    });
+    document.getElementById("craft-btn").addEventListener("click", openCrafting);
+    document.getElementById("lobby-craft-btn").addEventListener("click", openCrafting);
+    document.getElementById("close-craft-btn").addEventListener("click", startGame);
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
       if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
         e.preventDefault();
       }
-      if (e.code === "Space" && isPlaying) {
+      if (e.code === "Space" && isPlaying && creativeMode) {
         const now = performance.now();
-        if (now - lastSpaceTap < 260) toggleFly();
+        if (now - lastSpaceTap < 260) {
+          player.flying = !player.flying;
+          player.vy = 0;
+        }
         lastSpaceTap = now;
       } else if (e.code.startsWith("Digit")) {
         const idx = parseInt(e.code.replace("Digit", ""), 10) - 1;
@@ -764,6 +988,9 @@
         interactBlock(false);
       } else if (e.code === "KeyE" && isPlaying) {
         interactBlock(true);
+      } else if (e.code === "KeyC") {
+        if (craftScreen.classList.contains("active")) startGame();
+        else openCrafting();
       }
     });
 
@@ -777,7 +1004,6 @@
       renderHotbar();
     });
 
-    // Mouse Look (works both with Pointer Lock AND fallback click-drag!)
     let dragging = false;
     let lastMouse = { x: 0, y: 0 };
     document.addEventListener("mousemove", (e) => {
@@ -802,7 +1028,7 @@
     window.addEventListener("mouseup", () => { dragging = false; });
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // Fast 3D DDA Voxel Raycaster (Used for both Center Crosshair & 3D Screen Render)
+    // 3D DDA Voxel Raycaster with Exact Texture UV Hit Coordinates
     function castRay(ox, oy, oz, dx, dy, dz, maxDist) {
       let mapX = Math.floor(ox);
       let mapY = Math.floor(oy);
@@ -865,14 +1091,29 @@
           side = 2;
         }
 
-        if (mapX < 0 || mapX >= WX || mapY < 0 || mapY >= WY || mapZ < 0 || mapZ >= WZ) {
-          if (dist > 4) break;
+        if (mapY < 0 || mapY >= MAX_Y) {
+          if (dist > 6) break;
           continue;
         }
 
-        const block = world[mapX + mapZ * WX + mapY * WX * WZ];
+        const block = getBlock(mapX, mapY, mapZ);
         if (block !== 0) {
-          return { block, dist, side, x: mapX, y: mapY, z: mapZ, px: prevX, py: prevY, pz: prevZ, stepY };
+          // Compute exact hit point for 16x16 pixel UV lookup
+          const hx = ox + dx * dist;
+          const hy = oy + dy * dist;
+          const hz = oz + dz * dist;
+          let u, v;
+          if (side === 0) {
+            u = hz - Math.floor(hz);
+            v = 1 - (hy - Math.floor(hy));
+          } else if (side === 1) {
+            u = hx - Math.floor(hx);
+            v = hz - Math.floor(hz);
+          } else {
+            u = hx - Math.floor(hx);
+            v = 1 - (hy - Math.floor(hy));
+          }
+          return { block, dist, side, u, v, x: mapX, y: mapY, z: mapZ, px: prevX, py: prevY, pz: prevZ, stepY };
         }
       }
       return null;
@@ -890,6 +1131,22 @@
     let targetedBlock = null;
 
     function interactBlock(isPlace) {
+      const heldId = hotbarOrder[selectedSlot];
+      const heldInfo = BLOCKS[heldId];
+
+      // Eat Golden Apple on Right-Click / E
+      if (isPlace && heldInfo && heldInfo.food) {
+        if ((creativeMode || (inventory[heldId] || 0) > 0) && (player.hp < 20 || player.hunger < 20)) {
+          if (!creativeMode) inventory[heldId]--;
+          player.hp = Math.min(20, player.hp + 8);
+          player.hunger = Math.min(20, player.hunger + 10);
+          playPop(540);
+          updateSurvivalUI();
+          renderHotbar();
+        }
+        return;
+      }
+
       if (!targetedBlock) return;
       if (!isPlace) {
         const { x, y, z, block } = targetedBlock;
@@ -897,18 +1154,26 @@
         setBlock(x, y, z, 0);
         playPop(240);
         blocksMined++;
+        inventory[block] = (inventory[block] || 0) + 1;
         if (info.reward > 0) coins += info.reward;
         if (info.shard) starShards += info.shard;
+        if (!creativeMode) player.hunger = Math.max(0, player.hunger - 0.12);
         saveData();
+        renderHotbar();
       } else {
+        if (!heldInfo || !heldInfo.placeable) return;
+        if (!creativeMode && (inventory[heldId] || 0) <= 0) return;
+
         const { px, py, pz } = targetedBlock;
         const dx = Math.abs(px + 0.5 - player.x);
         const dz = Math.abs(pz + 0.5 - player.z);
         const dyFeet = py - (player.y - 1.5);
         if (dx < 0.72 && dz < 0.72 && dyFeet > -0.7 && dyFeet < 1.5) return;
 
-        setBlock(px, py, pz, activeHotbar[selectedSlot]);
+        setBlock(px, py, pz, heldId);
+        if (!creativeMode) inventory[heldId]--;
         playPop(380);
+        renderHotbar();
       }
     }
 
@@ -940,7 +1205,6 @@
       const fov = 0.78;
       const aspect = RW / RH;
 
-      // Center Crosshair Raycast for Block Highlighting & Mining
       const centerDir = getLookDir();
       targetedBlock = castRay(player.x, player.y, player.z, centerDir.x, centerDir.y, centerDir.z, 6.5);
 
@@ -949,7 +1213,6 @@
         for (let px = 0; px < RW; px++) {
           const ndcX = ((2 * px) / RW - 1) * fov * aspect;
 
-          // Camera ray rotated by pitch and yaw
           const ry0 = ndcY * cosP + sinP;
           const rz0 = ndcY * sinP - cosP;
           const dx = ndcX * cosY + rz0 * sinY;
@@ -960,35 +1223,43 @@
           let r, g, b;
 
           if (!hit) {
-            // Crisp Sky Gradient
             const t = Math.max(0, Math.min(1, 0.5 + dy * 0.9));
             r = Math.floor(140 - t * 65);
             g = Math.floor(210 - t * 55);
             b = Math.floor(252 - t * 15);
           } else {
-            const blk = BLOCKS[hit.block];
+            const texSet = blockTextures[hit.block] || blockTextures[3];
             const isTop = hit.side === 1 && hit.stepY < 0;
-            const col = isTop ? blk.rgb : blk.sideRgb;
+            const texArr = isTop ? texSet.top : texSet.side;
 
-            // Directional shading + distance fog
-            let shade = hit.side === 1 ? (hit.stepY < 0 ? 1.0 : 0.55) : hit.side === 0 ? 0.84 : 0.72;
-            const fog = Math.max(0, Math.min(1, (hit.dist - 18) / 16));
+            const tx = Math.max(0, Math.min(15, Math.floor(hit.u * 16)));
+            const ty = Math.max(0, Math.min(15, Math.floor(hit.v * 16)));
+            const packed = texArr[ty * 16 + tx];
 
-            // Highlight targeted block outline
+            const tr = packed & 255;
+            const tg = (packed >> 8) & 255;
+            const tb = (packed >> 16) & 255;
+
+            let shade = hit.side === 1 ? (hit.stepY < 0 ? 1.0 : 0.55) : hit.side === 0 ? 0.85 : 0.74;
+            const fog = Math.max(0, Math.min(1, (hit.dist - 19) / 15));
+
             const isTarget =
               targetedBlock &&
               hit.x === targetedBlock.x &&
               hit.y === targetedBlock.y &&
               hit.z === targetedBlock.z;
 
-            if (isTarget) shade = Math.min(1.35, shade * 1.25);
+            if (isTarget) {
+              // Crisp dark block border on targeted block edges
+              if (tx === 0 || tx === 15 || ty === 0 || ty === 15) shade *= 0.35;
+              else shade = Math.min(1.35, shade * 1.18);
+            }
 
-            r = Math.floor(col[0] * shade * (1 - fog) + 125 * fog);
-            g = Math.floor(col[1] * shade * (1 - fog) + 205 * fog);
-            b = Math.floor(col[2] * shade * (1 - fog) + 250 * fog);
+            r = Math.floor(tr * shade * (1 - fog) + 125 * fog);
+            g = Math.floor(tg * shade * (1 - fog) + 205 * fog);
+            b = Math.floor(tb * shade * (1 - fog) + 250 * fog);
           }
 
-          // Little-endian ABGR 32-bit pixel write
           buf32[py * RW + px] = (255 << 24) | (b << 16) | (g << 8) | r;
         }
       }
@@ -997,13 +1268,14 @@
       ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
     }
 
-    generateWorld();
+    resetPlayerToSpawn();
     renderHotbar();
     saveData();
 
     let lastTime = performance.now();
     let fpsCounter = 0;
     let fpsTimer = 0;
+    let regenTimer = 0;
 
     function loop(now) {
       requestAnimationFrame(loop);
@@ -1011,7 +1283,6 @@
       lastTime = now;
 
       if (isPlaying) {
-        // Optional Arrow-key camera look for trackpad users
         if (keys["ArrowLeft"]) player.yaw += 2.1 * dt;
         if (keys["ArrowRight"]) player.yaw -= 2.1 * dt;
         if (keys["ArrowUp"]) player.pitch = Math.min(1.1, player.pitch + 1.6 * dt);
@@ -1029,7 +1300,11 @@
         if (keys["KeyA"]) { mx -= rx; mz -= rz; }
 
         const len = Math.hypot(mx, mz);
-        if (len > 0) { mx /= len; mz /= len; }
+        if (len > 0) {
+          mx /= len;
+          mz /= len;
+          if (!creativeMode) player.hunger = Math.max(0, player.hunger - 0.14 * dt);
+        }
 
         const speed = player.flying ? 11.5 : 6.2;
         player.vx = mx * speed;
@@ -1047,26 +1322,55 @@
           }
         }
 
-        const nx = Math.max(1.5, Math.min(WX - 1.5, player.x + player.vx * dt));
+        // Endless horizontal movement (no map border!)
+        const nx = player.x + player.vx * dt;
         if (!collidesAt(nx, player.y, player.z)) player.x = nx;
 
-        const nz = Math.max(1.5, Math.min(WZ - 1.5, player.z + player.vz * dt));
+        const nz = player.z + player.vz * dt;
         if (!collidesAt(player.x, player.y, nz)) player.z = nz;
 
         const ny = player.y + player.vy * dt;
         if (!collidesAt(player.x, ny, player.z)) {
           player.y = ny;
+          if (player.y > player.highestY) player.highestY = player.y;
           player.onGround = false;
         } else {
-          if (player.vy < 0) player.onGround = true;
+          if (player.vy < 0) {
+            // Survival Fall Damage check
+            if (!creativeMode && !player.onGround) {
+              const fallDist = player.highestY - player.y;
+              if (fallDist > 4.5) {
+                const dmg = Math.floor((fallDist - 3.5) * 1.8);
+                if (dmg > 0) {
+                  player.hp = Math.max(0, player.hp - dmg);
+                  playPop(140);
+                }
+              }
+            }
+            player.onGround = true;
+            player.highestY = player.y;
+          }
           player.vy = 0;
         }
 
-        if (player.y < -6) {
-          player.x = 32.5;
-          player.y = 22;
-          player.z = 32.5;
-          player.vy = 0;
+        // Survival Health Regeneration & Starvation check
+        if (!creativeMode) {
+          regenTimer += dt;
+          if (regenTimer >= 2.0) {
+            regenTimer = 0;
+            if (player.hunger >= 14 && player.hp < 20) {
+              player.hp = Math.min(20, player.hp + 1);
+            } else if (player.hunger <= 0) {
+              player.hp = Math.max(0, player.hp - 1);
+            }
+            updateSurvivalUI();
+          }
+
+          if (player.hp <= 0 || player.y < -8) {
+            isPlaying = false;
+            if (document.pointerLockElement) document.exitPointerLock();
+            deathScreen.classList.add("active");
+          }
         }
       }
 
@@ -1078,7 +1382,7 @@
         const fps = Math.round(fpsCounter / fpsTimer);
         fpsCounter = 0;
         fpsTimer = 0;
-        infoPill.textContent = `XYZ: ${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} • ${fps} FPS`;
+        infoPill.textContent = `XYZ: ${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} • Endless • ${fps} FPS`;
       }
     }
 
