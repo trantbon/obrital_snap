@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Astro Miner ⛏️ | Popular Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #050813 70%, #020308 100%);
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      height: 92vh;
+      max-height: 780px;
+      background: #060918;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 24px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-hud {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 1rem;
+      background: rgba(2, 6, 23, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      background: rgba(30, 41, 59, 0.95);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.72rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .hud-btn:hover {
+      border-color: #34d399;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .shop-trigger {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .shard-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 0.38rem 0.68rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .coin-badge {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 0.38rem 0.68rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    canvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .mine-hud {
+      position: absolute;
+      top: 62px;
+      left: 18px;
+      right: 18px;
+      pointer-events: none;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 12;
+      gap: 0.5rem;
+    }
+
+    .hud-panel {
+      width: 205px;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(8px);
+      padding: 0.55rem 0.75rem;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .bar-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bar-wrap {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      height: 9px;
+      overflow: hidden;
+      margin-bottom: 0.4rem;
+    }
+
+    .fuel-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316, #facc15);
+      transition: width 0.1s ease;
+    }
+
+    .cargo-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.1s ease;
+    }
+
+    .depth-center {
+      text-align: center;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 0.45rem 1.15rem;
+      border-radius: 16px;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .depth-num {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #6ee7b7;
+    }
+
+    .layer-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .action-bar {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      display: none;
+      gap: 0.55rem;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.42rem 0.75rem;
+      border-radius: 14px;
+    }
+
+    .act-btn {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+      padding: 0.36rem 0.72rem;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .act-btn:hover {
+      border-color: #34d399;
+    }
+
+    .controls-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.85);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      z-index: 12;
+      display: none;
+    }
+
+    .screen-overlay {
+      position: absolute;
+      inset: 0;
+      top: 52px;
+      background: rgba(6, 9, 24, 0.88);
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      z-index: 30;
+    }
+
+    .screen-overlay.active {
+      display: flex;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .game-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(to right, #34d399, #38bdf8, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      max-width: 510px;
+      line-height: 1.5;
+      margin-bottom: 1.35rem;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stat-box {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 0.7rem 1.1rem;
+      border-radius: 16px;
+      min-width: 115px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.66rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-box strong {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .big-play-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      padding: 0.92rem 2.4rem;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s ease;
+      margin-bottom: 0.8rem;
+    }
+
+    .big-play-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .secondary-link {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      padding: 0.58rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scroll-screen {
+      justify-content: flex-start;
+      overflow-y: auto;
+      text-align: left;
+      padding-bottom: 2.5rem;
+    }
+
+    .panel-header {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .section-label {
+      width: 100%;
+      max-width: 780px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      margin: 0.95rem 0 0.5rem;
+    }
+
+    .shop-grid {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .item-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .item-card h3 {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .item-card p {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.35;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .buy-btn.shard-btn {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+    }
+
+    .buy-btn.equipped {
+      background: #16a34a;
+      cursor: default;
+    }
+
+    .buy-btn.owned {
+      background: #334155;
+    }
+
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Persistent Top Bar -->
+    <div class="top-hud">
+      <div class="hud-left">
+        <a href="index.html" class="hud-btn">🎮 Popular Games</a>
+        <button class="hud-btn" id="lobby-btn">🏠 Lobby</button>
+        <button class="hud-btn" id="sfx-btn">🎵</button>
+      </div>
+      <div class="hud-right">
+        <div class="shard-badge">💠 <span id="shard-display">0</span></div>
+        <div class="coin-badge">🪙 <span id="coin-display">0</span></div>
+        <button class="hud-btn shop-trigger" id="workshop-btn">🔧 Rig Workshop</button>
+      </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div class="mine-hud" id="mine-hud">
+      <div class="hud-panel">
+        <div class="bar-label" style="color:#facc15;">
+          <span>⛽ Jetpack Fuel</span>
+          <span id="fuel-pct">100%</span>
+        </div>
+        <div class="bar-wrap"><div class="fuel-fill" id="fuel-bar" style="width:100%"></div></div>
+
+        <div class="bar-label" style="color:#34d399;">
+          <span>📦 Cargo Bay</span>
+          <span id="cargo-text">0 / 12</span>
+        </div>
+        <div class="bar-wrap" style="margin-bottom:0;"><div class="cargo-fill" id="cargo-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="depth-center">
+        <div class="depth-num" id="depth-display">0m</div>
+        <div class="layer-tag" id="layer-display">Surface Base</div>
+      </div>
+
+      <div class="hud-panel" style="text-align:right;">
+        <div style="font-size:0.76rem; font-weight:800; color:#fde047;" id="cargo-value-display">Cargo Value: 0 🪙</div>
+        <div style="font-size:0.76rem; font-weight:800; color:#7dd3fc; margin-top:0.2rem;" id="cargo-shards-display">Shards Held: 0 💠</div>
+        <div style="font-size:0.72rem; font-weight:800; color:#fb923c; margin-top:0.2rem;" id="bombs-display">💣 Charges: 3</div>
+      </div>
+    </div>
+
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Quick Surface & Bomb Action Bar -->
+    <div class="action-bar" id="action-bar">
+      <button class="act-btn" id="bomb-btn">💣 Detonate Charge (Space)</button>
+      <button class="act-btn" id="surface-btn">🛸 Surface Teleport (R)</button>
+    </div>
+
+    <div class="controls-hint" id="controls-hint">Drill & Fly: WASD / Arrows • Seismic Bomb: Space • Surface Recall: R</div>
+
+    <!-- LOBBY SCREEN -->
+    <div class="screen-overlay active" id="lobby-screen">
+      <div class="game-title">ASTRO MINER ⛏️</div>
+      <p class="subtitle">Drill deep into an alien asteroid core! Mine <strong>Cobalt</strong>, <strong>Amethyst</strong>, <strong>Solar Gold</strong>, and rare <strong>💠 Star Shards</strong>, then fly back to the Surface Refinery before your fuel runs dry!</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Max Depth</span>
+          <strong id="best-depth-display">0m</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Coins</span>
+          <strong id="lobby-coin-display" style="color:#fde047;">0 🪙</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shared Shards</span>
+          <strong id="lobby-shard-display" style="color:#7dd3fc;">0 💠</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="start-btn">▶ Launch Mining Pod</button>
+      <button class="secondary-link" id="lobby-workshop-btn">🔧 Rig Workshop & Pods</button>
+    </div>
+
+    <!-- OUT OF FUEL SCREEN -->
+    <div class="screen-overlay" id="gameover-screen">
+      <div class="game-title" style="font-size:2.1rem; background:linear-gradient(to right, #f97316, #ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">FUEL DEPLETED ⛽</div>
+      <p class="subtitle">Emergency rescue drones towed your pod back to the surface (50% salvage recovered).</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <span>Depth Reached</span>
+          <strong id="final-depth">0m</strong>
+        </div>
+        <div class="stat-box">
+          <span>Coins Salvaged</span>
+          <strong id="earned-coins" style="color:#fde047;">+0 🪙</strong>
+        </div>
+        <div class="stat-box">
+          <span>Shards Saved</span>
+          <strong id="earned-shards" style="color:#7dd3fc;">+0 💠</strong>
+        </div>
+      </div>
+      <button class="big-play-btn" id="retry-btn">↻ Dig Again</button>
+      <button class="secondary-link" id="go-workshop-btn">🔧 Upgrade Drill & Fuel</button>
+    </div>
+
+    <!-- RIG WORKSHOP SHOP -->
+    <div class="screen-overlay scroll-screen" id="workshop-screen">
+      <div class="panel-header">
+        <h2>🔧 Mining Rig Workshop</h2>
+        <button class="hud-btn" id="close-workshop-btn">✕ Back</button>
+      </div>
+
+      <div class="section-label">⚙️ Rig Tech Upgrades (Up to Level 10!)</div>
+      <div class="shop-grid" id="upgrades-grid"></div>
+
+      <div class="section-label">🛸 Cyber Mining Pods</div>
+      <div class="shop-grid" id="pods-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const lobbyScreen = document.getElementById("lobby-screen");
+    const gameoverScreen = document.getElementById("gameover-screen");
+    const workshopScreen = document.getElementById("workshop-screen");
+    const mineHud = document.getElementById("mine-hud");
+    const actionBar = document.getElementById("action-bar");
+    const controlsHint = document.getElementById("controls-hint");
+
+    // Shared Wallet across all Popular Games!
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let starShards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+
+    let bestDepth = parseInt(localStorage.getItem("am_best_depth") || "0", 10);
+    let amUpgrades = JSON.parse(
+      localStorage.getItem("am_upgrades") ||
+        '{"drill":0,"fuel":0,"cargo":0,"thruster":0,"refinery":0,"bombs":0}'
+    );
+    let unlockedPods = JSON.parse(localStorage.getItem("am_pods") || '["mk1_prospector"]');
+    let equippedPod = localStorage.getItem("am_equipped") || "mk1_prospector";
+    let audioEnabled = true;
+
+    const upgradesCatalog = [
+      { id: "drill", name: "💎 Diamond-Plasma Drill", desc: "+28% Faster drilling through dense rock & crystal per level.", baseCost: 70, maxLvl: 10 },
+      { id: "fuel", name: "⛽ Fusion Fuel Tank", desc: "+22% Maximum Jetpack Fuel capacity per level.", baseCost: 65, maxLvl: 10 },
+      { id: "cargo", name: "📦 Expanded Cargo Bay", desc: "+4 Ore Cargo slots per level.", baseCost: 75, maxLvl: 10 },
+      { id: "thruster", name: "🚀 Ion Lift Thrusters", desc: "+12% Flight & climb speed per level.", baseCost: 80, maxLvl: 10 },
+      { id: "refinery", name: "💰 Smelter Overclock", desc: "+25% Coin value when refining ores at the surface per level.", baseCost: 90, maxLvl: 10 },
+      { id: "bombs", name: "💣 Seismic Charge Rack", desc: "+1 Seismic Bomb per expedition (up to 8).", baseCost: 110, maxLvl: 5 }
+    ];
+
+    const podsCatalog = [
+      { id: "mk1_prospector", name: "🛸 Mk-I Prospector", desc: "Reliable starter mining pod.", currency: "coins", price: 0, color: "#34d399", accent: "#059669", mult: 1 },
+      { id: "crimson_borer", name: "🔥 Crimson Core-Borer", desc: "1.5x Ore Value + +25% Drill speed.", currency: "coins", price: 300, color: "#f43f5e", accent: "#be123c", mult: 1.5 },
+      { id: "solar_harvester", name: "👑 24K Star-Harvester", desc: "2.5x Ore Value + extra Star Shard spawn luck!", currency: "coins", price: 1100, color: "#facc15", accent: "#ca8a04", mult: 2.5 },
+      { id: "astral_leviathan", name: "🌌 Astral Void Leviathan", desc: "5x Ore Value + immune to magma heat & double fuel!", currency: "shards", price: 9, color: "#c084fc", accent: "#7e22ce", mult: 5 }
+    ];
+
+    function getActivePod() {
+      return podsCatalog.find((p) => p.id === equippedPod) || podsCatalog[0];
+    }
+
+    function saveData() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", starShards.toString());
+      localStorage.setItem("am_best_depth", bestDepth.toString());
+      localStorage.setItem("am_upgrades", JSON.stringify(amUpgrades));
+      localStorage.setItem("am_pods", JSON.stringify(unlockedPods));
+      localStorage.setItem("am_equipped", equippedPod);
+
+      document.getElementById("coin-display").textContent = coins.toLocaleString();
+      document.getElementById("shard-display").textContent = starShards.toLocaleString();
+      document.getElementById("lobby-coin-display").textContent = `${coins.toLocaleString()} 🪙`;
+      document.getElementById("lobby-shard-display").textContent = `${starShards.toLocaleString()} 💠`;
+      document.getElementById("best-depth-display").textContent = `${bestDepth.toLocaleString()}m`;
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+      if (!audioEnabled) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === "drill") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.05);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } else if (type === "ore") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(990, now + 0.05);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === "refine") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.setValueAtTime(720, now + 0.08);
+        osc.frequency.setValueAtTime(1080, now + 0.16);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "bomb") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.35);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+
+    document.getElementById("sfx-btn").addEventListener("click", (e) => {
+      audioEnabled = !audioEnabled;
+      e.target.textContent = audioEnabled ? "🎵" : "🔇";
+    });
+
+    // Grid World Constants
+    const COLS = 20;
+    const ROWS = 130;
+    const TILE = 48;
+    const SURFACE_Y = 170;
+
+    let gameState = "LOBBY";
+    let viewW = 0;
+    let viewH = 0;
+    let camY = 0;
+
+    let grid = [];
+    let particles = [];
+    let floatingTexts = [];
+    const keys = {};
+
+    let pod = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      r: 17,
+      fuel: 100,
+      maxFuel: 100,
+      cargoCount: 0,
+      maxCargo: 12,
+      cargoCoins: 0,
+      cargoShards: 0,
+      bombs: 3,
+      drilling: false,
+      maxDepthReached: 0
+    };
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      viewW = canvas.clientWidth;
+      viewH = canvas.clientHeight;
+      canvas.width = viewW * dpr;
+      canvas.height = viewH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function showScreen(name) {
+      lobbyScreen.classList.remove("active");
+      gameoverScreen.classList.remove("active");
+      workshopScreen.classList.remove("active");
+      mineHud.style.display = "none";
+      actionBar.style.display = "none";
+      controlsHint.style.display = "none";
+
+      if (name === "LOBBY") {
+        gameState = "LOBBY";
+        lobbyScreen.classList.add("active");
+      } else if (name === "PLAYING") {
+        gameState = "PLAYING";
+        mineHud.style.display = "flex";
+        actionBar.style.display = "flex";
+        controlsHint.style.display = "block";
+      } else if (name === "GAMEOVER") {
+        gameState = "GAMEOVER";
+        gameoverScreen.classList.add("active");
+      } else if (name === "WORKSHOP") {
+        gameState = "WORKSHOP";
+        renderWorkshop();
+        workshopScreen.classList.add("active");
+      }
+    }
+
+    function generateAsteroidGrid() {
+      grid = [];
+      const activeP = getActivePod();
+      const shardLuck = activeP.id === "solar_harvester" ? 0.045 : 0.022;
+
+      for (let r = 0; r < ROWS; r++) {
+        const row = [];
+        for (let c = 0; c < COLS; c++) {
+          // Leave landing shaft clear on top row center
+          if (r === 0 && c >= 8 && c <= 11) {
+            row.push(null);
+            continue;
+          }
+
+          const roll = Math.random();
+          let type = "dirt";
+          let hp = 1 + Math.floor(r / 18);
+          let value = 6;
+          let color = "#334155";
+          let accent = "#475569";
+
+          if (r > 18 && roll < 0.065) {
+            type = "magma";
+            hp = 2 + Math.floor(r / 25);
+            value = 0;
+            color = "#7f1d1d";
+            accent = "#ef4444";
+          } else if (roll < shardLuck && r > 6) {
+            type = "shard";
+            hp = 2 + Math.floor(r / 22);
+            value = 0;
+            color = "#0369a1";
+            accent = "#38bdf8";
+          } else if (r > 45 && roll < 0.22) {
+            type = "gold";
+            hp = 3 + Math.floor(r / 18);
+            value = 48;
+            color = "#854d0e";
+            accent = "#facc15";
+          } else if (r > 22 && roll < 0.32) {
+            type = "amethyst";
+            hp = 2 + Math.floor(r / 20);
+            value = 26;
+            color = "#581c87";
+            accent = "#c084fc";
+          } else if (roll < 0.44) {
+            type = "cobalt";
+            hp = 1.5 + Math.floor(r / 24);
+            value = 14;
+            color = "#1e3a8a";
+            accent = "#60a5fa";
+          } else {
+            // Stratified Rock Layers by Depth
+            if (r > 75) {
+              color = "#27152e";
+              accent = "#3b1d47";
+            } else if (r > 35) {
+              color = "#1e293b";
+              accent = "#334155";
+            }
+          }
+
+          row.push({ type, hp, maxHp: hp, value, color, accent });
+        }
+        grid.push(row);
+      }
+    }
+
+    function startNewExpedition() {
+      const activeP = getActivePod();
+      const fuelMult = (1 + (amUpgrades.fuel || 0) * 0.22) * (activeP.id === "astral_leviathan" ? 2 : 1);
+      const maxFuel = Math.round(100 * fuelMult);
+      const maxCargo = 12 + (amUpgrades.cargo || 0) * 4;
+      const startBombs = 3 + (amUpgrades.bombs || 0);
+
+      pod = {
+        x: (COLS * TILE) / 2,
+        y: SURFACE_Y - 22,
+        vx: 0,
+        vy: 0,
+        r: 17,
+        fuel: maxFuel,
+        maxFuel,
+        cargoCount: 0,
+        maxCargo,
+        cargoCoins: 0,
+        cargoShards: 0,
+        bombs: startBombs,
+        drilling: false,
+        maxDepthReached: 0
+      };
+
+      particles = [];
+      floatingTexts = [];
+      camY = 0;
+
+      generateAsteroidGrid();
+      updateHUD(0);
+      showScreen("PLAYING");
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 40 + Math.random() * 150;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 1.2 });
+    }
+
+    function detonateSeismicBomb() {
+      if (gameState !== "PLAYING" || pod.bombs <= 0) return;
+      pod.bombs--;
+      playSound("bomb");
+      spawnParticles(pod.x, pod.y, "#facc15", 32);
+
+      const centerCol = Math.floor(pod.x / TILE);
+      const centerRow = Math.floor((pod.y - SURFACE_Y) / TILE);
+
+      for (let r = centerRow - 2; r <= centerRow + 2; r++) {
+        for (let c = centerCol - 2; c <= centerCol + 2; c++) {
+          if (r >= 0 && r < ROWS && c >= 0 && c < COLS && grid[r][c]) {
+            harvestTile(r, c);
+          }
+        }
+      }
+    }
+
+    function teleportToSurface() {
+      if (gameState !== "PLAYING") return;
+      pod.x = (COLS * TILE) / 2;
+      pod.y = SURFACE_Y - 22;
+      pod.vx = 0;
+      pod.vy = 0;
+      playSound("refine");
+      refineCargoAtSurface();
+    }
+
+    function harvestTile(r, c) {
+      const tile = grid[r][c];
+      if (!tile) return;
+      grid[r][c] = null;
+
+      const tx = c * TILE + TILE / 2;
+      const ty = SURFACE_Y + r * TILE + TILE / 2;
+      spawnParticles(tx, ty, tile.accent, 12);
+
+      const activeP = getActivePod();
+      if (tile.type === "magma") {
+        if (activeP.id !== "astral_leviathan") {
+          pod.fuel = Math.max(0, pod.fuel - 14);
+          addFloatingText(tx, ty, "🔥 -14 FUEL", "#ef4444");
+        }
+        return;
+      }
+
+      if (tile.type === "shard") {
+        pod.cargoShards += 1;
+        playSound("ore");
+        addFloatingText(tx, ty, "+1 💠 STAR SHARD", "#38bdf8");
+      } else if (tile.value > 6) {
+        if (pod.cargoCount < pod.maxCargo) {
+          pod.cargoCount++;
+          pod.cargoCoins += tile.value;
+          playSound("ore");
+          addFloatingText(tx, ty, `+${tile.value} 🪙 ORE`, tile.accent);
+        } else {
+          addFloatingText(tx, ty, "CARGO FULL!", "#f97316");
+        }
+      } else {
+        // Basic regolith gives small instant coins
+        coins += 1;
+        saveData();
+      }
+    }
+
+    function refineCargoAtSurface() {
+      const activeP = getActivePod();
+      const refineryMult = activeP.mult * (1 + (amUpgrades.refinery || 0) * 0.25);
+
+      if (pod.cargoCoins > 0 || pod.cargoShards > 0) {
+        const refinedCoins = Math.round(pod.cargoCoins * refineryMult);
+        coins += refinedCoins;
+        starShards += pod.cargoShards;
+        playSound("refine");
+        addFloatingText(
+          pod.x,
+          pod.y - 35,
+          `REFINED: +${refinedCoins.toLocaleString()} 🪙` +
+            (pod.cargoShards > 0 ? ` +${pod.cargoShards} 💠` : ""),
+          "#4ade80"
+        );
+        pod.cargoCount = 0;
+        pod.cargoCoins = 0;
+        pod.cargoShards = 0;
+        saveData();
+      }
+
+      if (pod.fuel < pod.maxFuel) {
+        pod.fuel = pod.maxFuel;
+      }
+    }
+
+    function triggerOutOfFuel() {
+      const activeP = getActivePod();
+      const refineryMult = activeP.mult * (1 + (amUpgrades.refinery || 0) * 0.25);
+      const salvagedCoins = Math.round(pod.cargoCoins * refineryMult * 0.5);
+      const savedShards = pod.cargoShards;
+
+      coins += salvagedCoins;
+      starShards += savedShards;
+      if (pod.maxDepthReached > bestDepth) bestDepth = pod.maxDepthReached;
+      saveData();
+
+      document.getElementById("final-depth").textContent = `${pod.maxDepthReached.toLocaleString()}m`;
+      document.getElementById("earned-coins").textContent = `+${salvagedCoins.toLocaleString()} 🪙`;
+      document.getElementById("earned-shards").textContent = `+${savedShards} 💠`;
+      showScreen("GAMEOVER");
+    }
+
+    function updateHUD(depthM) {
+      document.getElementById("depth-display").textContent = `${depthM.toLocaleString()}m`;
+      let layerName = "Surface Refinery";
+      if (depthM > 450) layerName = "Magma Core Layer";
+      else if (depthM > 260) layerName = "Solar Gold Veins";
+      else if (depthM > 130) layerName = "Amethyst Caverns";
+      else if (depthM > 10) layerName = "Cobalt Crust";
+      document.getElementById("layer-display").textContent = layerName;
+
+      const fuelPct = Math.max(0, Math.round((pod.fuel / pod.maxFuel) * 100));
+      document.getElementById("fuel-pct").textContent = `${fuelPct}%`;
+      document.getElementById("fuel-bar").style.width = `${fuelPct}%`;
+
+      document.getElementById("cargo-text").textContent = `${pod.cargoCount} / ${pod.maxCargo}`;
+      document.getElementById("cargo-bar").style.width = `${(pod.cargoCount / pod.maxCargo) * 100}%`;
+
+      const activeP = getActivePod();
+      const refineryMult = activeP.mult * (1 + (amUpgrades.refinery || 0) * 0.25);
+      const estCoins = Math.round(pod.cargoCoins * refineryMult);
+      document.getElementById("cargo-value-display").textContent = `Cargo Value: ${estCoins.toLocaleString()} 🪙`;
+      document.getElementById("cargo-shards-display").textContent = `Shards Held: ${pod.cargoShards} 💠`;
+      document.getElementById("bombs-display").textContent = `💣 Charges: ${pod.bombs}`;
+    }
+
+    function renderWorkshop() {
+      const uGrid = document.getElementById("upgrades-grid");
+      uGrid.innerHTML = "";
+      upgradesCatalog.forEach((u) => {
+        const lvl = amUpgrades[u.id] || 0;
+        const isMax = lvl >= u.maxLvl;
+        const cost = Math.round(u.baseCost * Math.pow(1.42, lvl));
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div>
+            <div style="font-size:0.68rem; font-weight:800; color:#34d399; margin-bottom:0.25rem;">LVL ${lvl} / ${u.maxLvl}</div>
+            <h3>${u.name}</h3>
+            <p>${u.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "buy-btn";
+        if (isMax) {
+          btn.textContent = `✓ MAX LEVEL (${u.maxLvl})`;
+          btn.classList.add("equipped");
+        } else {
+          btn.textContent = `Upgrade (${cost.toLocaleString()} 🪙)`;
+          btn.disabled = coins < cost;
+          btn.addEventListener("click", () => {
+            if (coins >= cost && lvl < u.maxLvl) {
+              coins -= cost;
+              amUpgrades[u.id] = lvl + 1;
+              playSound("refine");
+              saveData();
+              renderWorkshop();
+            }
+          });
+        }
+        card.appendChild(btn);
+        uGrid.appendChild(card);
+      });
+
+      const pGrid = document.getElementById("pods-grid");
+      pGrid.innerHTML = "";
+      podsCatalog.forEach((p) => {
+        const owned = unlockedPods.includes(p.id);
+        const equipped = equippedPod === p.id;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.style.borderColor = equipped ? p.color : "rgba(148, 163, 184, 0.2)";
+        card.innerHTML = `
+          <div>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = p.currency === "shards" ? "buy-btn shard-btn" : "buy-btn";
+        if (equipped) {
+          btn.textContent = "✓ Active Pod";
+          btn.className = "buy-btn equipped";
+        } else if (owned) {
+          btn.textContent = "Equip Pod";
+          btn.className = "buy-btn owned";
+          btn.addEventListener("click", () => {
+            equippedPod = p.id;
+            playSound("ore");
+            saveData();
+            renderWorkshop();
+          });
+        } else {
+          const icon = p.currency === "shards" ? "💠" : "🪙";
+          btn.textContent = `Unlock (${p.price.toLocaleString()} ${icon})`;
+          btn.disabled = p.currency === "shards" ? starShards < p.price : coins < p.price;
+          btn.addEventListener("click", () => {
+            if (p.currency === "shards" && starShards >= p.price) {
+              starShards -= p.price;
+              unlockedPods.push(p.id);
+              equippedPod = p.id;
+              playSound("refine");
+              saveData();
+              renderWorkshop();
+            } else if (p.currency === "coins" && coins >= p.price) {
+              coins -= p.price;
+              unlockedPods.push(p.id);
+              equippedPod = p.id;
+              playSound("refine");
+              saveData();
+              renderWorkshop();
+            }
+          });
+        }
+        card.appendChild(btn);
+        pGrid.appendChild(card);
+      });
+    }
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (e.code === "Space" && gameState === "PLAYING") {
+        e.preventDefault();
+        detonateSeismicBomb();
+      } else if (e.code === "KeyR" && gameState === "PLAYING") {
+        teleportToSurface();
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+    });
+
+    // Pointer / Touch flight & drill controls
+    let pointerDown = false;
+    let pointerPos = { x: 0, y: 0 };
+    canvas.addEventListener("pointerdown", (e) => {
+      pointerDown = true;
+      const rect = canvas.getBoundingClientRect();
+      pointerPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointerDown) return;
+      const rect = canvas.getBoundingClientRect();
+      pointerPos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    });
+    window.addEventListener("pointerup", () => {
+      pointerDown = false;
+    });
+
+    document.getElementById("start-btn").addEventListener("click", startNewExpedition);
+    document.getElementById("retry-btn").addEventListener("click", startNewExpedition);
+    document.getElementById("lobby-btn").addEventListener("click", () => showScreen("LOBBY"));
+    document.getElementById("workshop-btn").addEventListener("click", () => showScreen("WORKSHOP"));
+    document.getElementById("lobby-workshop-btn").addEventListener("click", () => showScreen("WORKSHOP"));
+    document.getElementById("go-workshop-btn").addEventListener("click", () => showScreen("WORKSHOP"));
+    document.getElementById("close-workshop-btn").addEventListener("click", () => showScreen("LOBBY"));
+    document.getElementById("bomb-btn").addEventListener("click", detonateSeismicBomb);
+    document.getElementById("surface-btn").addEventListener("click", teleportToSurface);
+
+    let lastTime = performance.now();
+    let drillSoundTimer = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      const worldW = COLS * TILE;
+      const offsetX = (viewW - worldW) / 2;
+
+      if (gameState === "PLAYING") {
+        const activeP = getActivePod();
+        const thrusterSpeed = 270 * (1 + (amUpgrades.thruster || 0) * 0.12);
+        const drillPower =
+          (2.6 + (amUpgrades.drill || 0) * 0.72) * (activeP.id === "crimson_borer" ? 1.25 : 1);
+
+        let moveX = 0;
+        let moveY = 0;
+        if (keys["KeyA"] || keys["ArrowLeft"]) moveX -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) moveX += 1;
+        if (keys["KeyW"] || keys["ArrowUp"]) moveY -= 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) moveY += 1;
+
+        if (pointerDown) {
+          const targetWorldX = pointerPos.x - offsetX;
+          const targetWorldY = pointerPos.y + camY;
+          const dx = targetWorldX - pod.x;
+          const dy = targetWorldY - pod.y;
+          if (Math.hypot(dx, dy) > 12) {
+            const ang = Math.atan2(dy, dx);
+            moveX = Math.cos(ang);
+            moveY = Math.sin(ang);
+          }
+        }
+
+        // Apply Thrust & Gravity
+        pod.vx += moveX * thrusterSpeed * 6 * dt;
+        pod.vy += moveY * thrusterSpeed * 6 * dt;
+        if (moveY >= 0) pod.vy += 190 * dt; // Gentle gravity pull
+
+        pod.vx *= Math.pow(0.015, dt);
+        pod.vy *= Math.pow(0.02, dt);
+
+        const nextX = Math.max(pod.r + 4, Math.min(worldW - pod.r - 4, pod.x + pod.vx * dt));
+        const nextY = Math.max(60, Math.min(SURFACE_Y + ROWS * TILE - pod.r, pod.y + pod.vy * dt));
+
+        // Check Tile Collision & Drilling
+        const col = Math.floor(nextX / TILE);
+        const row = Math.floor((nextY - SURFACE_Y) / TILE);
+        pod.drilling = false;
+
+        if (row >= 0 && row < ROWS && col >= 0 && col < COLS && grid[row][col]) {
+          const tile = grid[row][col];
+          pod.drilling = true;
+          tile.hp -= drillPower * dt;
+          pod.fuel -= 2.2 * dt;
+
+          drillSoundTimer -= dt;
+          if (drillSoundTimer <= 0) {
+            playSound("drill");
+            drillSoundTimer = 0.08;
+            spawnParticles(nextX, nextY, tile.accent, 3);
+          }
+
+          if (tile.hp <= 0) {
+            harvestTile(row, col);
+          }
+        } else {
+          pod.x = nextX;
+          pod.y = nextY;
+        }
+
+        // Fuel Consumption while Underground
+        if (pod.y > SURFACE_Y + 6) {
+          const burnRate = (Math.abs(moveX) > 0.1 || moveY < -0.1 ? 2.4 : 1.1);
+          pod.fuel = Math.max(0, pod.fuel - burnRate * dt);
+          if (pod.fuel <= 0) {
+            triggerOutOfFuel();
+          }
+        } else {
+          // On the Surface: Auto-Refine & Refuel!
+          refineCargoAtSurface();
+        }
+
+        const depthM = Math.max(0, Math.floor((pod.y - SURFACE_Y) / 8));
+        if (depthM > pod.maxDepthReached) {
+          pod.maxDepthReached = depthM;
+          if (depthM > bestDepth) {
+            bestDepth = depthM;
+            saveData();
+          }
+        }
+
+        // Smooth Camera Follow
+        const targetCamY = Math.max(0, pod.y - viewH * 0.42);
+        camY += (targetCamY - camY) * dt * 7;
+
+        updateHUD(depthM);
+      }
+
+      // Render World
+      ctx.save();
+      ctx.translate(offsetX, -camY);
+
+      // Space Sky above Surface
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, SURFACE_Y);
+      skyGrad.addColorStop(0, "#020617");
+      skyGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, worldW, SURFACE_Y);
+
+      // Surface Refinery Platform
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, SURFACE_Y - 10, worldW, 10);
+      ctx.fillStyle = "#34d399";
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = "#34d399";
+      ctx.fillRect(worldW / 2 - 90, SURFACE_Y - 14, 180, 6);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#6ee7b7";
+      ctx.font = "800 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🛸 SURFACE REFINERY & FUEL DOCK", worldW / 2, SURFACE_Y - 24);
+
+      // Visible Asteroid Grid Rows
+      const startRow = Math.max(0, Math.floor((camY - SURFACE_Y) / TILE) - 1);
+      const endRow = Math.min(ROWS - 1, Math.ceil((camY + viewH - SURFACE_Y) / TILE) + 1);
+
+      for (let r = startRow; r <= endRow; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const tx = c * TILE;
+          const ty = SURFACE_Y + r * TILE;
+          const tile = grid[r][c];
+
+          if (!tile) {
+            // Dug-out cavern background
+            ctx.fillStyle = "#060914";
+            ctx.fillRect(tx, ty, TILE, TILE);
+            continue;
+          }
+
+          // Textured Rock Block
+          ctx.fillStyle = tile.color;
+          ctx.fillRect(tx + 1, ty + 1, TILE - 2, TILE - 2);
+
+          // Inner Mineral Crystal / Magma Vein
+          if (tile.type !== "dirt") {
+            ctx.fillStyle = tile.accent;
+            ctx.beginPath();
+            ctx.arc(tx + TILE / 2, ty + TILE / 2, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (tile.type === "shard") {
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+
+          // Crack Overlay when Partially Drilled
+          if (tile.hp < tile.maxHp) {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tx + 8, ty + 8);
+            ctx.lineTo(tx + TILE / 2, ty + TILE / 2);
+            ctx.lineTo(tx + TILE - 10, ty + TILE - 12);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw Player Mining Pod
+      if (gameState === "PLAYING") {
+        const activeP = getActivePod();
+        ctx.save();
+        ctx.translate(pod.x, pod.y);
+
+        // Jetpack Flame
+        if (keys["KeyW"] || keys["ArrowUp"] || pointerDown) {
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.moveTo(-7, 14);
+          ctx.lineTo(0, 26 + Math.random() * 8);
+          ctx.lineTo(7, 14);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Pod Hull
+        ctx.fillStyle = activeP.color;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = activeP.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, pod.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Cockpit Glass
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(0, -3, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Spinning Plasma Drill Cone at Bottom
+        ctx.fillStyle = pod.drilling ? "#fde047" : "#94a3b8";
+        ctx.beginPath();
+        ctx.moveTo(-10, 12);
+        ctx.lineTo(0, 25 + (pod.drilling ? Math.random() * 4 : 0));
+        ctx.lineTo(10, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Particles & Floating Texts
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt * 2.5;
+        if (pt.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, 4, 4);
+        ctx.globalAlpha = 1;
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.min(1, ft.life);
+        ctx.fillStyle = ft.color;
+        ctx.font = "800 12px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+
+    saveData();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

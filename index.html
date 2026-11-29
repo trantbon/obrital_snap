@@ -49,7 +49,7 @@
     .brand h1 {
       font-size: 2.15rem;
       font-weight: 900;
-      background: linear-gradient(to right, #38bdf8, #fb923c, #f472b6);
+      background: linear-gradient(to right, #38bdf8, #34d399, #fb923c);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       letter-spacing: -0.03em;
@@ -161,6 +161,11 @@
       box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
     }
 
+    .miner-icon {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+
     .status-badge {
       font-size: 0.7rem;
       font-weight: 800;
@@ -222,8 +227,13 @@
     }
 
     .drift-link {
-      background: linear-gradient(135deg, #f97316, #ec4899);
+      background: linear-gradient(135deg, #f97316, #ea580c);
       box-shadow: 0 6px 20px rgba(249, 115, 22, 0.35);
+    }
+
+    .miner-link {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
     }
 
     .play-link:hover {
@@ -246,7 +256,7 @@
 
     <div class="grid-header">
       <h2>All Popular Games</h2>
-      <span>4 Playable • Shared Wallet Enabled</span>
+      <span>5 Playable • Shared Wallet Enabled</span>
     </div>
 
     <main class="games-grid">
@@ -315,19 +325,39 @@
         <div>
           <div class="card-top">
             <div class="game-icon drift-icon">🏎️</div>
-            <span class="status-badge badge-live">● New</span>
+            <span class="status-badge badge-live">● Sandbox</span>
           </div>
           <div class="card-body" style="margin-top: 1rem;">
             <h3>Drift Horizon</h3>
-            <p>Carve around curved neon highways, hold Drift for huge multipliers, fire Nitro Boosts, and tune supercars.</p>
+            <p>Open coastal highway sandbox! Switch between 4 camera views, adjust traffic & weather, and drift supercars.</p>
             <div class="card-stats">
               <span>🏆 Best: <strong id="dh-best">0</strong></span>
               <span>•</span>
-              <span>🔥 Nitro Drift</span>
+              <span>📷 4 Views</span>
             </div>
           </div>
         </div>
         <a href="drifthorizon.html" class="play-link drift-link">▶ Play Drift Horizon</a>
+      </article>
+
+      <!-- Game 5: Astro Miner -->
+      <article class="game-card playable">
+        <div>
+          <div class="card-top">
+            <div class="game-icon miner-icon">⛏️</div>
+            <span class="status-badge badge-live">● New</span>
+          </div>
+          <div class="card-body" style="margin-top: 1rem;">
+            <h3>Astro Miner</h3>
+            <p>Drill deep into an asteroid core! Mine rare crystals & Star Shards, detonate seismic charges, and upgrade your pod.</p>
+            <div class="card-stats">
+              <span>🏆 Depth: <strong id="am-best">0m</strong></span>
+              <span>•</span>
+              <span>💎 Deep Core</span>
+            </div>
+          </div>
+        </div>
+        <a href="astrominer.html" class="play-link miner-link">▶ Play Astro Miner</a>
       </article>
     </main>
   </div>
@@ -341,6 +371,7 @@
     const kvWave = parseInt(localStorage.getItem("kv_best_wave") || "1", 10);
     const ndBest = parseInt(localStorage.getItem("nd_best_dist") || "0", 10);
     const dhBest = parseInt(localStorage.getItem("dh_best_score") || "0", 10);
+    const amBest = parseInt(localStorage.getItem("am_best_depth") || "0", 10);
 
     document.getElementById("hub-coins").textContent = coins.toLocaleString();
     document.getElementById("hub-shards").textContent = shards.toLocaleString();
@@ -350,6 +381,7 @@
     document.getElementById("kv-wave").textContent = kvWave;
     document.getElementById("nd-best").textContent = `${ndBest.toLocaleString()}m`;
     document.getElementById("dh-best").textContent = dhBest.toLocaleString();
+    document.getElementById("am-best").textContent = `${amBest.toLocaleString()}m`;
   </script>
 </body>
 </html>
