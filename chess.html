@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Grandmaster Chess ♟️ | Chess.com Edition</title>
+  <title>Chess.com | Play, Game Review & Lessons</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -14,6 +14,7 @@
       --cc-bg: #302e2b;
       --cc-panel: #262421;
       --cc-sidebar: #21201d;
+      --cc-card: #1a1917;
       --cc-green: #81b64c;
       --cc-green-hover: #95cc5c;
     }
@@ -31,21 +32,21 @@
       padding: 0.6rem;
     }
 
-    /* CHESS.COM 3-COLUMN APP SHELL */
+    /* CHESS.COM 3-COLUMN WORKSPACE */
     .cc-app {
       width: 100%;
-      max-width: 1180px;
-      min-height: 670px;
+      max-width: 1220px;
+      min-height: 690px;
       background: var(--cc-panel);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
-      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75);
+      border-radius: 16px;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.78);
       display: grid;
-      grid-template-columns: 165px 1fr 340px;
+      grid-template-columns: 172px 1fr 370px;
       overflow: hidden;
     }
 
-    @media (max-width: 980px) {
+    @media (max-width: 1020px) {
       .cc-app { grid-template-columns: 1fr; }
     }
 
@@ -63,23 +64,34 @@
     .cc-logo {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      font-size: 1.08rem;
+      gap: 0.45rem;
+      font-size: 1.15rem;
       font-weight: 900;
       color: #ffffff;
       padding: 0.25rem 0.45rem;
+      letter-spacing: -0.02em;
     }
 
-    .cc-logo span { color: var(--cc-green); }
+    .cc-logo .pawn-emblem {
+      background: var(--cc-green);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
 
-    .nav-list { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.75rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.32rem; margin-top: 0.85rem; }
 
     .nav-item {
       background: transparent;
       border: none;
       color: #cbd5e1;
       padding: 0.65rem 0.75rem;
-      border-radius: 10px;
+      border-radius: 9px;
       font-size: 0.84rem;
       font-weight: 800;
       text-align: left;
@@ -95,45 +107,46 @@
     .nav-item.active { background: rgba(129, 182, 76, 0.2); color: #a3e635; border-left: 3px solid var(--cc-green); }
 
     .wallet-stack {
-      background: #1a1917;
-      border-radius: 12px;
+      background: var(--cc-card);
+      border-radius: 11px;
       padding: 0.65rem;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-      font-size: 0.76rem;
+      gap: 0.38rem;
+      font-size: 0.75rem;
       font-weight: 800;
     }
 
-    /* CENTER STAGE: EVAL BAR + PLAYER BARS + BOARD */
+    /* CENTER BOARD AREA */
     .cc-center {
       background: var(--cc-bg);
-      padding: 0.9rem 1.1rem;
+      padding: 0.85rem 1rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
+      position: relative;
     }
 
     .player-strip {
       width: 100%;
-      max-width: 530px;
+      max-width: 540px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #262421;
-      border-radius: 10px;
-      padding: 0.45rem 0.75rem;
+      background: var(--cc-panel);
+      border-radius: 9px;
+      padding: 0.42rem 0.75rem;
     }
 
-    .player-id { display: flex; align-items: center; gap: 0.6rem; }
+    .player-id { display: flex; align-items: center; gap: 0.58rem; }
 
     .mini-portrait {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 8px;
-      background: #1a1917;
+      background: var(--cc-card);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -141,38 +154,49 @@
       flex-shrink: 0;
     }
 
-    .mini-portrait svg { width: 32px; height: 32px; }
+    .mini-portrait svg { width: 36px; height: 36px; }
 
     .rating-tag {
       background: rgba(255, 255, 255, 0.1);
       color: #e2e8f0;
       padding: 0.12rem 0.42rem;
-      border-radius: 6px;
+      border-radius: 5px;
       font-size: 0.72rem;
       font-weight: 800;
     }
 
-    .board-with-eval {
-      width: 100%;
-      max-width: 530px;
+    .captured-row {
       display: flex;
-      align-items: stretch;
-      gap: 0.55rem;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      min-height: 16px;
     }
 
-    /* VERTICAL EVALUATION BAR */
+    .board-with-eval {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    /* EVALUATION BAR — HIDDEN DURING LIVE MATCH, SHOWN ONLY IN POST-MATCH REVIEW */
     .eval-bar {
       width: 26px;
       background: #181715;
-      border-radius: 7px;
+      border-radius: 6px;
       overflow: hidden;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       flex-shrink: 0;
     }
+
+    .eval-bar.hidden { display: none; }
 
     .eval-white-fill {
       width: 100%;
@@ -186,7 +210,7 @@
       left: 0;
       right: 0;
       text-align: center;
-      font-size: 0.6rem;
+      font-size: 0.58rem;
       font-weight: 900;
       padding: 3px 0;
       z-index: 3;
@@ -195,16 +219,21 @@
     .eval-score-label.white-adv { bottom: 3px; color: #0f172a; }
     .eval-score-label.black-adv { top: 3px; color: #f8fafc; }
 
-    .chess-board {
+    .chess-board-wrap {
       flex: 1;
       aspect-ratio: 1 / 1;
+      position: relative;
+      border-radius: 7px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .chess-board {
+      width: 100%;
+      height: 100%;
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-      position: relative;
     }
 
     .sq {
@@ -218,6 +247,29 @@
 
     .sq.light { background: var(--sq-light); }
     .sq.dark { background: var(--sq-dark); }
+
+    .coord-rank {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.58rem;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .coord-file {
+      position: absolute;
+      bottom: 1px;
+      right: 3px;
+      font-size: 0.58rem;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .sq.light .coord-rank, .sq.light .coord-file { color: var(--sq-dark); }
+    .sq.dark .coord-rank, .sq.dark .coord-file { color: var(--sq-light); }
 
     .sq.last-move::before {
       content: "";
@@ -242,13 +294,12 @@
     .sq.mate-loser { background: radial-gradient(circle, #ef4444 40%, #991b1b 100%) !important; }
     .sq.mate-winner { background: radial-gradient(circle, #22c55e 40%, #15803d 100%) !important; }
 
-    /* MOVE CLASSIFICATION BADGE ON DESTINATION SQUARE */
     .move-tag-badge {
       position: absolute;
       top: 2px;
       right: 2px;
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
       font-size: 0.64rem;
       font-weight: 900;
@@ -291,126 +342,190 @@
       z-index: 3;
     }
 
-    /* RIGHT CHESS.COM SIDEBAR PANEL (TABS: PLAY, REVIEW, LESSONS, BOTS) */
+    /* BEST MOVE GREEN SVG ARROW OVERLAY (IN REVIEW MODE) */
+    .arrow-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    /* POST-MATCH CHESS.COM RESULT POPUP MODAL */
+    .match-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 17, 15, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 25;
+      padding: 1rem;
+    }
+
+    .match-modal.hidden { display: none; }
+
+    .modal-card {
+      background: #262421;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 1.35rem;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* RIGHT CHESS.COM PANEL */
     .cc-right {
       background: var(--cc-panel);
       border-left: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 0.95rem;
+      padding: 0.9rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.75rem;
-      max-height: 680px;
+      gap: 0.7rem;
+      max-height: 700px;
     }
 
-    .tab-pane { display: flex; flex-direction: column; gap: 0.7rem; flex: 1; overflow-y: auto; }
+    .tab-pane { display: flex; flex-direction: column; gap: 0.65rem; flex: 1; overflow-y: auto; }
     .tab-pane.hidden { display: none; }
 
-    /* COACH SPEECH BOX */
+    /* REAL COACH CARD */
     .coach-card {
-      background: #1e1d1a;
+      background: var(--cc-card);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 14px;
-      padding: 0.75rem;
+      border-radius: 12px;
+      padding: 0.68rem;
       display: flex;
-      gap: 0.65rem;
+      gap: 0.62rem;
       align-items: flex-start;
     }
 
-    .coach-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: #2f2d29;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.65rem;
+    .coach-portrait {
+      width: 52px;
+      height: 52px;
+      border-radius: 11px;
+      overflow: hidden;
       flex-shrink: 0;
       border: 2px solid var(--cc-green);
+      background: #2f2d29;
     }
+
+    .coach-portrait svg { width: 100%; height: 100%; }
 
     .coach-bubble {
       background: #ffffff;
       color: #1e293b;
-      border-radius: 12px;
-      padding: 0.55rem 0.72rem;
-      font-size: 0.77rem;
+      border-radius: 11px;
+      padding: 0.52rem 0.7rem;
+      font-size: 0.76rem;
       font-weight: 600;
       line-height: 1.38;
-      position: relative;
       flex: 1;
     }
 
     .class-pill {
       display: inline-block;
       padding: 0.12rem 0.45rem;
-      border-radius: 6px;
-      font-size: 0.68rem;
+      border-radius: 5px;
+      font-size: 0.66rem;
       font-weight: 900;
       color: #fff;
       margin-bottom: 3px;
     }
 
+    /* BOT SELECTOR STRIP IN PLAY TAB */
+    .bot-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+    }
+
+    .bot-mini-card {
+      background: var(--cc-card);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 0.35rem 0.25rem;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+
+    .bot-mini-card:hover { border-color: rgba(129, 182, 76, 0.65); transform: translateY(-1px); }
+    .bot-mini-card.active { border-color: var(--cc-green); background: rgba(129, 182, 76, 0.18); }
+
     /* MOVE HISTORY TABLE */
     .moves-box {
       flex: 1;
-      min-height: 150px;
-      max-height: 230px;
+      min-height: 120px;
+      max-height: 185px;
       overflow-y: auto;
-      background: #1a1917;
-      border-radius: 10px;
-      padding: 0.45rem;
-      font-size: 0.78rem;
+      background: var(--cc-card);
+      border-radius: 9px;
+      padding: 0.4rem;
+      font-size: 0.76rem;
     }
 
     .move-row {
       display: grid;
-      grid-template-columns: 34px 1fr 1fr;
-      padding: 0.25rem 0.4rem;
-      border-radius: 6px;
+      grid-template-columns: 32px 1fr 1fr;
+      padding: 0.24rem 0.4rem;
+      border-radius: 5px;
     }
 
     .move-row:nth-child(odd) { background: rgba(255, 255, 255, 0.03); }
 
-    /* GAME REVIEW ACCURACY & STATS */
+    /* POST-GAME EVALUATION GRAPH + ACCURACY */
+    .eval-graph-box {
+      background: var(--cc-card);
+      border-radius: 10px;
+      padding: 0.45rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .accuracy-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
+      gap: 0.5rem;
     }
 
     .acc-card {
-      background: #1a1917;
-      border-radius: 12px;
-      padding: 0.65rem;
+      background: var(--cc-card);
+      border-radius: 10px;
+      padding: 0.55rem;
       text-align: center;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .acc-num {
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: #a3e635;
-    }
+    .acc-num { font-size: 1.38rem; font-weight: 900; color: #a3e635; }
 
     .stat-line {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.34rem 0.55rem;
-      background: #1a1917;
-      border-radius: 8px;
-      font-size: 0.76rem;
+      padding: 0.28rem 0.5rem;
+      background: var(--cc-card);
+      border-radius: 7px;
+      font-size: 0.74rem;
       font-weight: 700;
     }
 
     /* ELO LESSONS ROADMAP */
     .lesson-node {
-      background: #1a1917;
+      background: var(--cc-card);
       border: 1.5px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 0.62rem 0.75rem;
+      border-radius: 11px;
+      padding: 0.58rem 0.72rem;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -422,34 +537,20 @@
     .lesson-node.current-elo { border-color: #facc15; background: rgba(250, 204, 21, 0.1); }
     .lesson-node.completed { border-color: rgba(129, 182, 76, 0.55); }
 
-    /* BOTS & SETTINGS LIST */
-    .bot-row {
-      background: #1a1917;
-      border: 1.5px solid rgba(255, 255, 255, 0.08);
-      border-radius: 11px;
-      padding: 0.5rem 0.65rem;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      cursor: pointer;
-    }
-
-    .bot-row.active { border-color: var(--cc-green); background: rgba(129, 182, 76, 0.15); }
-
-    /* BOTTOM DOCK BUTTONS */
+    /* BUTTONS */
     .dock-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 0.4rem;
+      gap: 0.38rem;
     }
 
     .cc-btn {
       background: #363430;
       color: #f8fafc;
       border: none;
-      padding: 0.62rem 0.35rem;
-      border-radius: 10px;
-      font-size: 0.74rem;
+      padding: 0.6rem 0.35rem;
+      border-radius: 9px;
+      font-size: 0.73rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -459,8 +560,8 @@
     }
 
     .cc-btn:hover:not(:disabled) { background: #45423d; }
-    .cc-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-    .cc-btn.primary { background: var(--cc-green); color: #fff; font-size: 0.84rem; padding: 0.72rem; }
+    .cc-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .cc-btn.primary { background: var(--cc-green); color: #fff; font-size: 0.82rem; padding: 0.68rem; }
     .cc-btn.primary:hover { background: var(--cc-green-hover); }
   </style>
 </head>
@@ -471,29 +572,29 @@
     <!-- =================================================================== -->
     <aside class="cc-nav">
       <div>
-        <div class="cc-logo">♟️ Chess<span>.com</span></div>
+        <div class="cc-logo"><span class="pawn-emblem">♟</span> Chess.com</div>
         <div class="nav-list">
-          <button class="nav-item active" data-tab="play">⚔️ Play Match</button>
+          <button class="nav-item active" data-tab="play">⚔️ Play Bots</button>
           <button class="nav-item" data-tab="review">🔍 Game Review</button>
-          <button class="nav-item" data-tab="lessons">🗺️ Lessons Map</button>
-          <button class="nav-item" data-tab="bots">🤖 Bots & Board</button>
+          <button class="nav-item" data-tab="lessons">🗺️ Lessons</button>
+          <button class="nav-item" data-tab="settings">🧑‍🏫 Coaches & Board</button>
           <a href="index.html" class="nav-item">🏠 Arcade Home</a>
           <a href="updates.html" class="nav-item">📢 Updates</a>
         </div>
       </div>
 
       <div class="wallet-stack">
-        <div style="color:#a3e635;">📈 Your Elo: <span id="user-elo-nav">400</span></div>
+        <div style="color:#a3e635;">📈 Rating: <span id="user-elo-nav">400</span></div>
         <div style="color:#7dd3fc;">💠 Shards: <span id="shard-display">0</span></div>
         <div style="color:#fde047;">🪙 Coins: <span id="coin-display">0</span></div>
       </div>
     </aside>
 
     <!-- =================================================================== -->
-    <!-- CENTER BOARD + LIVE EVALUATION BAR                                  -->
+    <!-- CENTER BOARD + POST-GAME EVALUATION BAR & RESULT MODAL              -->
     <!-- =================================================================== -->
     <main class="cc-center">
-      <!-- TOP OPPONENT BAR -->
+      <!-- OPPONENT BAR -->
       <div class="player-strip">
         <div class="player-id">
           <div class="mini-portrait" id="opp-avatar"></div>
@@ -501,22 +602,40 @@
             <div style="font-size:0.86rem; font-weight:800;">
               <span id="opp-name">Martin</span> <span class="rating-tag" id="opp-elo">250</span>
             </div>
-            <div id="opp-sub" style="font-size:0.71rem; color:#94a3b8;">🇧🇬 Bulgaria • Ready to play</div>
+            <div class="captured-row" id="opp-captured">🇧🇬 Bulgaria • Ready to play</div>
           </div>
         </div>
-        <div id="status-pill" style="font-size:0.76rem; font-weight:800; color:#a3e635;">White to Move</div>
+        <div id="status-pill" style="font-size:0.75rem; font-weight:800; color:#a3e635;">White to Move</div>
       </div>
 
-      <!-- EVALUATION BAR + 8x8 BOARD -->
+      <!-- BOARD + POST-MATCH EVALUATION BAR -->
       <div class="board-with-eval">
-        <div class="eval-bar" title="Live Position Evaluation">
+        <div class="eval-bar hidden" id="eval-bar" title="Post-Game Engine Evaluation">
           <div class="eval-score-label white-adv" id="eval-label">0.0</div>
           <div class="eval-white-fill" id="eval-fill"></div>
         </div>
-        <div class="chess-board" id="board"></div>
+
+        <div class="chess-board-wrap">
+          <div class="chess-board" id="board"></div>
+          <svg class="arrow-layer" id="arrow-layer" viewBox="0 0 800 800"></svg>
+
+          <!-- POST-GAME SUMMARY POPUP MODAL -->
+          <div class="match-modal hidden" id="match-modal">
+            <div class="modal-card">
+              <div style="font-size:2.2rem;" id="modal-trophy">🏆</div>
+              <h2 id="modal-title" style="font-size:1.35rem; font-weight:900;">White Won!</h2>
+              <p id="modal-subtitle" style="font-size:0.8rem; color:#cbd5e1;">by Checkmate • +22 Rating • +30 🪙</p>
+              <button class="cc-btn primary" style="width:100%; font-size:0.92rem; padding:0.8rem;" id="modal-review-btn">🔍 Game Review</button>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                <button class="cc-btn" id="modal-rematch-btn">↻ Rematch</button>
+                <button class="cc-btn" id="modal-newbot-btn">🤖 Next Bot</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- BOTTOM PLAYER BAR -->
+      <!-- PLAYER BAR -->
       <div class="player-strip">
         <div class="player-id">
           <div class="mini-portrait" style="font-size:1.25rem;">😎</div>
@@ -524,88 +643,104 @@
             <div style="font-size:0.86rem; font-weight:800;">
               You <span class="rating-tag" id="player-elo-bar">400</span>
             </div>
-            <div id="lesson-banner" style="font-size:0.71rem; color:#94a3b8;">Standard Match • White Pieces</div>
+            <div class="captured-row" id="player-captured">White Pieces • Live Match (Eval Hidden)</div>
           </div>
         </div>
-        <button class="cc-btn primary" style="padding:0.42rem 0.85rem; font-size:0.76rem;" id="quick-review-btn">🔍 Game Review</button>
+        <button class="cc-btn" style="padding:0.42rem 0.78rem; font-size:0.74rem;" id="resign-or-review-btn">🏳️ Resign</button>
       </div>
     </main>
 
     <!-- =================================================================== -->
-    <!-- RIGHT PANEL: COACH, GAME REVIEW, LESSONS MAP & BOTS                 -->
+    <!-- RIGHT PANEL: PLAY BOTS, GAME REVIEW, ELO LESSONS & REAL COACHES     -->
     <!-- =================================================================== -->
     <aside class="cc-right">
-      <!-- TAB 1: LIVE COACH & MOVE LIST -->
+      <!-- TAB 1: PLAY BOTS + LIVE MOVES -->
       <div class="tab-pane" id="pane-play">
         <div class="coach-card">
-          <div class="coach-avatar" id="coach-avatar">🧑‍🏫</div>
+          <div class="coach-portrait" id="live-coach-portrait"></div>
           <div class="coach-bubble">
-            <div id="coach-tag-wrap"></div>
-            <div id="coach-text">Welcome! I'm Coach David. Control the center with <strong>e4</strong> or <strong>d4</strong> and develop your knights!</div>
+            <div style="font-size:0.68rem; font-weight:900; color:#81b64c; margin-bottom:2px;" id="live-coach-name">IM Levy Rozman (GothamChess)</div>
+            <div id="live-coach-msg">Select any of the 12 Chess.com bots below and make your opening move! Evaluation bar unlocks right after the match.</div>
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem; font-weight:800; color:#94a3b8;">
-          <span>📜 Move History</span>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.73rem; font-weight:800; color:#94a3b8;">🤖 Choose Opponent (12 Bots):</span>
+          <button class="cc-btn" style="padding:0.22rem 0.55rem; font-size:0.68rem;" id="toggle-2p-btn">👥 2-Player Mode</button>
+        </div>
+        <div class="bot-strip-grid" id="play-bot-grid"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.73rem; font-weight:800; color:#94a3b8;">
+          <span>📜 Algebraic Moves</span>
           <span id="move-count-label">0 Moves</span>
         </div>
         <div class="moves-box" id="moves-list"></div>
       </div>
 
-      <!-- TAB 2: GAME REVIEW & ACCURACY % -->
+      <!-- TAB 2: POST-MATCH GAME REVIEW (UNLOCKS AFTER MATCH) -->
       <div class="tab-pane hidden" id="pane-review">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 style="font-size:1.05rem; font-weight:900;">🔍 Game Review</h2>
-          <span style="font-size:0.72rem; color:#a3e635; font-weight:800;">CAPS Accuracy</span>
+        <div id="review-locked-box" style="background:var(--cc-card); border-radius:12px; padding:1rem; text-align:center; border:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:1.8rem; margin-bottom:0.35rem;">🔒</div>
+          <div style="font-size:0.9rem; font-weight:900;">Match Still In Progress</div>
+          <p style="font-size:0.75rem; color:#94a3b8; margin:0.4rem 0 0.75rem;">
+            Just like Chess.com, the Evaluation Bar and Coach Review unlock once the match finishes!
+          </p>
+          <button class="cc-btn primary" style="width:100%;" id="finish-and-review-btn">🏁 End Match & Start Game Review</button>
         </div>
 
-        <div class="accuracy-grid">
-          <div class="acc-card">
-            <div style="font-size:0.7rem; color:#94a3b8; font-weight:800;">WHITE (YOU)</div>
-            <div class="acc-num" id="white-acc">100%</div>
+        <div id="review-unlocked-box" class="hidden" style="display:flex; flex-direction:column; gap:0.55rem;">
+          <div class="eval-graph-box">
+            <div style="font-size:0.68rem; font-weight:800; color:#94a3b8; margin-bottom:3px;">📊 Advantage Graph</div>
+            <canvas id="eval-graph" width="320" height="58" style="width:100%; height:58px; display:block;"></canvas>
           </div>
-          <div class="acc-card">
-            <div style="font-size:0.7rem; color:#94a3b8; font-weight:800;">BLACK (BOT)</div>
-            <div class="acc-num" style="color:#38bdf8;" id="black-acc">100%</div>
-          </div>
-        </div>
 
-        <div class="coach-card">
-          <div class="coach-avatar">🧑‍🏫</div>
-          <div class="coach-bubble" id="review-coach-note">
-            Use <strong>◀ Back</strong> and <strong>▶ Forward</strong> below to step through any move and inspect the Coach's evaluation!
+          <div class="accuracy-grid">
+            <div class="acc-card">
+              <div style="font-size:0.68rem; color:#94a3b8; font-weight:800;">WHITE ACCURACY</div>
+              <div class="acc-num" id="white-acc">100%</div>
+              <div style="font-size:0.68rem; color:#cbd5e1;" id="white-perf-elo">Est. Rating: 400</div>
+            </div>
+            <div class="acc-card">
+              <div style="font-size:0.68rem; color:#94a3b8; font-weight:800;">BLACK ACCURACY</div>
+              <div class="acc-num" style="color:#38bdf8;" id="black-acc">100%</div>
+              <div style="font-size:0.68rem; color:#cbd5e1;" id="black-perf-elo">Est. Rating: 250</div>
+            </div>
           </div>
-        </div>
 
-        <div style="display:flex; flex-direction:column; gap:0.35rem;" id="review-breakdown"></div>
+          <div class="coach-card">
+            <div class="coach-portrait" id="review-coach-portrait"></div>
+            <div class="coach-bubble">
+              <div id="review-tag-wrap"></div>
+              <div id="review-coach-note">Step through your moves with <strong>◀ Back</strong> and <strong>▶ Forward</strong>!</div>
+              <div style="display:flex; gap:0.35rem; margin-top:6px;">
+                <button class="cc-btn primary" style="padding:0.3rem 0.6rem; font-size:0.7rem;" id="btn-show-best">★ Best Move</button>
+                <button class="cc-btn" style="padding:0.3rem 0.6rem; font-size:0.7rem;" id="btn-retry-move">↻ Retry Mistake</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:0.28rem;" id="review-breakdown"></div>
+        </div>
       </div>
 
-      <!-- TAB 3: ELO-ADAPTIVE LESSONS MAP -->
+      <!-- TAB 3: ELO-CALIBRATED CHESS.COM LESSONS MAP -->
       <div class="tab-pane hidden" id="pane-lessons">
-        <div style="background:#1a1917; border-radius:12px; padding:0.65rem; border:1px solid rgba(250,204,21,0.35);">
-          <div style="font-size:0.86rem; font-weight:900; color:#fde047;">🗺️ Your Learning Path (Elo <span id="lesson-elo-title">400</span>)</div>
-          <div style="font-size:0.72rem; color:#cbd5e1; margin-top:2px;">
-            Automatically calibrated to your rating! Click any unlocked lesson to practice on the board.
+        <div style="background:var(--cc-card); border-radius:11px; padding:0.62rem; border:1px solid rgba(250,204,21,0.35);">
+          <div style="font-size:0.86rem; font-weight:900; color:#fde047;">🗺️ Chess.com Guide (Your Elo: <span id="lesson-elo-title">400</span>)</div>
+          <div style="font-size:0.71rem; color:#cbd5e1; margin-top:2px;">
+            Your current checkpoint is locked onto your Elo rating. Complete lessons to earn +25 Elo & +25 🪙!
           </div>
         </div>
-        <div style="display:flex; flex-direction:column; gap:0.45rem;" id="lessons-list"></div>
+        <div style="display:flex; flex-direction:column; gap:0.42rem;" id="lessons-list"></div>
       </div>
 
-      <!-- TAB 4: BOTS, COACH PICKER & BOARD COLORS -->
-      <div class="tab-pane hidden" id="pane-bots">
-        <div style="display:flex; gap:0.4rem;">
-          <button class="cc-btn primary" style="flex:1; font-size:0.75rem;" id="set-ai-btn">🤖 vs Bots (12)</button>
-          <button class="cc-btn" style="flex:1; font-size:0.75rem;" id="set-2p-btn">👥 2 Players</button>
-        </div>
+      <!-- TAB 4: REAL COACHES & BOARD THEMES -->
+      <div class="tab-pane hidden" id="pane-settings">
+        <div style="font-size:0.76rem; font-weight:900; color:#f8fafc;">🧑‍🏫 Select Your Chess.com Coach:</div>
+        <div style="display:flex; flex-direction:column; gap:0.42rem;" id="coach-picker"></div>
 
-        <div style="font-size:0.72rem; font-weight:800; color:#94a3b8;">🧑‍🏫 Choose Your Coach:</div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.35rem;" id="coach-picker"></div>
-
-        <div style="font-size:0.72rem; font-weight:800; color:#94a3b8;">🎨 Board Theme:</div>
-        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;" id="theme-picker"></div>
-
-        <div style="font-size:0.72rem; font-weight:800; color:#94a3b8;">🎭 Select Bot Opponent:</div>
-        <div style="display:flex; flex-direction:column; gap:0.4rem;" id="bot-list"></div>
+        <div style="font-size:0.76rem; font-weight:900; color:#f8fafc; margin-top:0.3rem;">🎨 Board & Piece Theme:</div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.38rem;" id="theme-picker"></div>
       </div>
 
       <!-- BOTTOM 4-BUTTON DOCK -->
@@ -613,14 +748,16 @@
         <button class="cc-btn" id="btn-home">🏠 Home</button>
         <button class="cc-btn" id="btn-back" disabled>◀ Back</button>
         <button class="cc-btn" id="btn-forward" disabled>▶ Forward</button>
-        <button class="cc-btn primary" style="padding:0.62rem 0.35rem; font-size:0.74rem;" id="btn-rematch">↻ New</button>
+        <button class="cc-btn primary" style="padding:0.6rem 0.35rem; font-size:0.73rem;" id="btn-rematch">↻ New</button>
       </div>
     </aside>
   </div>
 
   <script>
     const boardEl = document.getElementById("board");
+    const arrowLayer = document.getElementById("arrow-layer");
     const statusPill = document.getElementById("status-pill");
+    const evalBarEl = document.getElementById("eval-bar");
     const evalFillEl = document.getElementById("eval-fill");
     const evalLabelEl = document.getElementById("eval-label");
 
@@ -641,39 +778,95 @@
     syncWallet();
 
     // =========================================================================
-    // 1. COACHES & BOARD THEMES
+    // 1. REAL CHESS.COM COACHES (LEVY ROZMAN, DANNY RENSCH, ANNA RUDOLF, DAVID PRUESS)
     // =========================================================================
     const COACHES = [
-      { id: "david", name: "Coach David", icon: "🧑‍🏫", style: "Encouraging & clear" },
-      { id: "aria", name: "Coach Aria", icon: "👩‍💼", style: "Sharp tactics & attacks" },
-      { id: "danny", name: "Coach Danny", icon: "🤓", style: "Energetic Chess.com vibes" }
+      {
+        id: "levy",
+        name: "IM Levy Rozman",
+        handle: "GothamChess • 2436",
+        bio: "Internet's #1 chess teacher! Energetic tactical analysis & 'THE ROOOOK!' sacrifices.",
+        greeting: "What's up! Levy Rozman here. Control the center, castle early, and watch those danger levels!",
+        brilliantLine: "AND HE SACRIFICES... THE ROOOOK!! Absolute masterclass move!",
+        blunderLine: "Wait—what is that?! You just left a piece hanging! Let's review that after the game.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e293b"/><circle cx="32" cy="36" r="18" fill="#fed7aa"/><path d="M14 27 C15 12 49 12 50 27 C45 19 19 19 14 27 Z" fill="#451a03"/><rect x="19" y="31" width="10" height="7" rx="2" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="35" y="31" width="10" height="7" rx="2" fill="none" stroke="#0f172a" stroke-width="2.2"/><line x1="29" y1="34" x2="35" y2="34" stroke="#0f172a" stroke-width="2"/><circle cx="24" cy="34.5" r="2" fill="#0f172a"/><circle cx="40" cy="34.5" r="2" fill="#0f172a"/><path d="M24 44 Q32 51 40 44" stroke="#0f172a" stroke-width="2.6" fill="none"/></svg>`
+      },
+      {
+        id: "danny",
+        name: "IM Danny Rensch",
+        handle: "Chief Chess Officer • 2416",
+        bio: "Chess.com's official voice! Clear, upbeat explanations of plans and key moments.",
+        greeting: "Hey chess friends, Danny Rensch here! Develop your knights before bishops and keep your king safe.",
+        brilliantLine: "Boom! That's a Chess.com Brilliant move—you spotted the tactical knock-out!",
+        blunderLine: "Oof, that drops material. Hit Game Review after the match so we can fix that pattern!",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#14532d"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M16 25 C20 15 44 15 48 25 L45 21 L19 21 Z" fill="#78350f"/><circle cx="25" cy="34" r="2.8" fill="#0f172a"/><circle cx="39" cy="34" r="2.8" fill="#0f172a"/><path d="M23 43 Q32 52 41 43" stroke="#ffffff" stroke-width="3" fill="none"/></svg>`
+      },
+      {
+        id: "anna",
+        name: "IM Anna Rudolf",
+        handle: "Hungarian Champion • 2300",
+        bio: "Positive, supportive coaching on endgames, king activity, and clean technique.",
+        greeting: "Hi there! I'm Anna Rudolf. Play with confidence and connect your rooks!",
+        brilliantLine: "Spectacular! Every single piece is working together in harmony!",
+        blunderLine: "Careful! Your opponent has a tactical reply here—we'll check the best move in Review.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#701a75"/><path d="M12 52 C12 20 52 20 52 52" fill="#facc15"/><circle cx="32" cy="36" r="17" fill="#fed7aa"/><circle cx="25" cy="34" r="2.6" fill="#0f172a"/><circle cx="39" cy="34" r="2.6" fill="#0f172a"/><path d="M25 44 Q32 50 39 44" stroke="#be123c" stroke-width="2.6" fill="none"/></svg>`
+      },
+      {
+        id: "david",
+        name: "IM David Pruess",
+        handle: "Chess.com Master Coach • 2438",
+        bio: "Deep strategic insights focused on learning from every mistake.",
+        greeting: "Welcome! I'm David Pruess. Focus on piece activity and pawn structure.",
+        brilliantLine: "A crisp tactical calculation—you found the exact forcing sequence!",
+        blunderLine: "That weakens your structure. After the match, use Retry Mistake to find the top engine line.",
+        avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1e3a8a"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><path d="M15 26 C18 14 46 14 49 26 Z" fill="#1e293b"/><circle cx="25" cy="34" r="2.6" fill="#0f172a"/><circle cx="39" cy="34" r="2.6" fill="#0f172a"/><path d="M25 44 L39 44" stroke="#0f172a" stroke-width="2.6"/></svg>`
+      }
     ];
     let activeCoach = COACHES[0];
+
+    function syncCoachUI() {
+      document.getElementById("live-coach-portrait").innerHTML = activeCoach.avatar;
+      document.getElementById("review-coach-portrait").innerHTML = activeCoach.avatar;
+      document.getElementById("live-coach-name").textContent = `${activeCoach.name} (${activeCoach.handle})`;
+    }
 
     function renderCoachPicker() {
       const box = document.getElementById("coach-picker");
       box.innerHTML = "";
       COACHES.forEach((c) => {
-        const btn = document.createElement("button");
-        btn.className = `cc-btn${c.id === activeCoach.id ? " primary" : ""}`;
-        btn.style.flexDirection = "column";
-        btn.style.padding = "0.45rem 0.25rem";
-        btn.innerHTML = `<span style="font-size:1.2rem;">${c.icon}</span><span style="font-size:0.66rem;">${c.name.replace("Coach ", "")}</span>`;
-        btn.addEventListener("click", () => {
+        const card = document.createElement("div");
+        card.className = `lesson-node${c.id === activeCoach.id ? " completed" : ""}`;
+        card.style.flexDirection = "row";
+        card.style.alignItems = "center";
+        card.style.gap = "0.6rem";
+        card.innerHTML = `
+          <div class="mini-portrait">${c.avatar}</div>
+          <div style="flex:1;">
+            <div style="font-size:0.8rem; font-weight:900;">${c.name}</div>
+            <div style="font-size:0.67rem; color:#a3e635; font-weight:800;">${c.handle}</div>
+            <div style="font-size:0.67rem; color:#cbd5e1;">${c.bio}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => {
           activeCoach = c;
-          document.querySelectorAll(".coach-avatar").forEach((el) => (el.textContent = c.icon));
+          syncCoachUI();
+          document.getElementById("live-coach-msg").textContent = c.greeting;
           renderCoachPicker();
         });
-        box.appendChild(btn);
+        box.appendChild(card);
       });
     }
 
+    // =========================================================================
+    // 2. BOARD THEMES & SOLID PIECES
+    // =========================================================================
     const BOARD_THEMES = [
-      { id: "green", name: "Green", light: "#eeeed2", dark: "#769656" },
-      { id: "walnut", name: "Walnut", light: "#f0d9b5", dark: "#b58863" },
-      { id: "icy", name: "Icy", light: "#dee3e6", dark: "#6889a6" },
-      { id: "blue", name: "Blue", light: "#e2e8f0", dark: "#3b6998" },
-      { id: "bubblegum", name: "Pink", light: "#fce7f3", dark: "#db2777" }
+      { id: "green", name: "Chess.com Green", light: "#eeeed2", dark: "#769656" },
+      { id: "walnut", name: "Tournament Wood", light: "#f0d9b5", dark: "#b58863" },
+      { id: "icy", name: "Icy Blue", light: "#dee3e6", dark: "#6889a6" },
+      { id: "sky", name: "Sky", light: "#e2e8f0", dark: "#3b6998" },
+      { id: "bubblegum", name: "Bubblegum", light: "#fce7f3", dark: "#db2777" },
+      { id: "obsidian", name: "Dark Slate", light: "#94a3b8", dark: "#334155" }
     ];
     let activeThemeId = localStorage.getItem("chess_board_theme") || "green";
 
@@ -692,16 +885,13 @@
       BOARD_THEMES.forEach((t) => {
         const btn = document.createElement("button");
         btn.className = `cc-btn${t.id === activeThemeId ? " primary" : ""}`;
-        btn.style.padding = "0.35rem 0.6rem";
+        btn.style.padding = "0.45rem 0.35rem";
         btn.textContent = t.name;
         btn.addEventListener("click", () => applyBoardTheme(t.id));
         box.appendChild(btn);
       });
     }
 
-    // =========================================================================
-    // 2. SOLID HIGH-CONTRAST SVG PIECES
-    // =========================================================================
     function getSolidPieceSVG(code) {
       const isWhite = code[0] === "w";
       const type = code[1];
@@ -720,29 +910,54 @@
     }
 
     // =========================================================================
-    // 3. 12 CHESS.COM BOTS + ELO-ADAPTIVE LESSONS MAP
+    // 3. ALL 12 CHESS.COM BOTS (DIRECTLY SELECTABLE & PLAYABLE!)
     // =========================================================================
     const BOTS = [
-      { id: "jimmy", name: "Jimmy", elo: 200, flag: "🇺🇸", country: "USA", rewardCoins: 25, blunderChance: 0.78, aggression: 0.1, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0284c7"/><circle cx="32" cy="36" r="18" fill="#fed7aa"/><path d="M15 24 L49 24 L44 13 L20 13 Z" fill="#ef4444"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/><path d="M24 44 Q32 52 40 44" stroke="#0f172a" stroke-width="3" fill="none"/></svg>` },
-      { id: "martin", name: "Martin", elo: 250, flag: "🇧🇬", country: "Bulgaria", rewardCoins: 30, blunderChance: 0.65, aggression: 0.15, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1e3a8a"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M15 28 C16 14 48 14 49 28 C44 21 20 21 15 28 Z" fill="#78350f"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/><path d="M24 44 Q32 51 40 44" stroke="#78350f" stroke-width="3" fill="none"/></svg>` },
-      { id: "emir", name: "Emir", elo: 450, flag: "🇹🇷", country: "Turkey", rewardCoins: 40, blunderChance: 0.48, aggression: 0.4, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#b91c1c"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M16 25 C20 15 44 15 48 25 Z" fill="#0f172a"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></svg>` },
-      { id: "bella", name: "Bella", elo: 600, flag: "🇦🇺", country: "Australia", rewardCoins: 50, blunderChance: 0.35, aggression: 0.55, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#065f46"/><path d="M12 46 C12 20 52 20 52 46" fill="#facc15"/><circle cx="32" cy="35" r="17" fill="#fed7aa"/><circle cx="25" cy="33" r="3" fill="#0f172a"/><circle cx="39" cy="33" r="3" fill="#0f172a"/></svg>` },
-      { id: "wally", name: "Wally", elo: 800, flag: "🇬🇧", country: "UK", rewardCoins: 60, blunderChance: 0.25, aggression: 0.2, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3730a3"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></svg>` },
-      { id: "sven", name: "Sven", elo: 1000, flag: "🇸🇪", country: "Sweden", rewardCoins: 75, blunderChance: 0.16, aggression: 0.3, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0369a1"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><circle cx="24.5" cy="34" r="2.5" fill="#0f172a"/><circle cx="39.5" cy="34" r="2.5" fill="#0f172a"/></svg>` },
-      { id: "nelson", name: "Nelson", elo: 1300, flag: "🇺🇸", country: "USA", rewardCoins: 95, blunderChance: 0.08, aggression: 1.45, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#991b1b"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></svg>` },
-      { id: "nadia", name: "Nadia", elo: 1500, flag: "🇮🇳", country: "India", rewardCoins: 115, blunderChance: 0.04, aggression: 0.75, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#c2410c"/><circle cx="32" cy="36" r="18" fill="#f59e0b"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></svg>` },
-      { id: "elena", name: "Elena", elo: 1700, flag: "🇪🇸", country: "Spain", rewardCoins: 140, blunderChance: 0.02, aggression: 0.95, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#6d28d9"/><circle cx="32" cy="36" r="18" fill="#fed7aa"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></svg>` },
-      { id: "li", name: "Li", elo: 1950, flag: "🇨🇳", country: "China", rewardCoins: 175, blunderChance: 0.0, aggression: 0.5, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f766e"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></svg>` },
-      { id: "magnusx", name: "Magnus-X", elo: 2250, flag: "🇳🇴", country: "Norway", rewardCoins: 215, blunderChance: 0.0, aggression: 0.75, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f172a"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><rect x="21" y="32" width="8" height="4" rx="1" fill="#38bdf8"/><rect x="35" y="32" width="8" height="4" rx="1" fill="#38bdf8"/></svg>` },
-      { id: "mittens", name: "Mittens", elo: 2700, flag: "🐱", country: "Cat Realm", rewardCoins: 300, blunderChance: 0.0, aggression: 1.25, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#312e81"/><polygon points="15,28 19,10 30,22" fill="#f8fafc"/><polygon points="49,28 45,10 34,22" fill="#f8fafc"/><circle cx="32" cy="37" r="17" fill="#f8fafc"/><circle cx="25" cy="35" r="4" fill="#10b981"/><circle cx="39" cy="35" r="4" fill="#10b981"/></svg>` }
+      { id: "jimmy", name: "Jimmy", elo: 200, flag: "🇺🇸", country: "USA", rewardCoins: 25, blunderChance: 0.78, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0284c7"/><circle cx="32" cy="36" r="18" fill="#fed7aa"/><path d="M15 24 L49 24 L44 13 L20 13 Z" fill="#ef4444"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/><path d="M24 44 Q32 52 40 44" stroke="#0f172a" stroke-width="3" fill="none"/></svg>` },
+      { id: "martin", name: "Martin", elo: 250, flag: "🇧🇬", country: "Bulgaria", rewardCoins: 30, blunderChance: 0.65, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1e3a8a"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M15 28 C16 14 48 14 49 28 C44 21 20 21 15 28 Z" fill="#78350f"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/><path d="M24 44 Q32 51 40 44" stroke="#78350f" stroke-width="3" fill="none"/></svg>` },
+      { id: "emir", name: "Emir", elo: 450, flag: "🇹🇷", country: "Turkey", rewardCoins: 40, blunderChance: 0.48, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#b91c1c"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><path d="M16 25 C20 15 44 15 48 25 Z" fill="#0f172a"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></svg>` },
+      { id: "bella", name: "Bella", elo: 600, flag: "🇦🇺", country: "Australia", rewardCoins: 50, blunderChance: 0.35, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#065f46"/><path d="M12 46 C12 20 52 20 52 46" fill="#facc15"/><circle cx="32" cy="35" r="17" fill="#fed7aa"/><circle cx="25" cy="33" r="3" fill="#0f172a"/><circle cx="39" cy="33" r="3" fill="#0f172a"/></svg>` },
+      { id: "wally", name: "Wally", elo: 800, flag: "🇬🇧", country: "UK", rewardCoins: 60, blunderChance: 0.25, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#3730a3"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></svg>` },
+      { id: "sven", name: "Sven", elo: 1000, flag: "🇸🇪", country: "Sweden", rewardCoins: 75, blunderChance: 0.16, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0369a1"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><circle cx="24.5" cy="34" r="2.5" fill="#0f172a"/><circle cx="39.5" cy="34" r="2.5" fill="#0f172a"/></svg>` },
+      { id: "nelson", name: "Nelson", elo: 1300, flag: "🇺🇸", country: "USA", rewardCoins: 95, blunderChance: 0.08, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#991b1b"/><circle cx="32" cy="36" r="18" fill="#fdba74"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></svg>` },
+      { id: "nadia", name: "Nadia", elo: 1500, flag: "🇮🇳", country: "India", rewardCoins: 115, blunderChance: 0.04, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#c2410c"/><circle cx="32" cy="36" r="18" fill="#f59e0b"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></svg>` },
+      { id: "elena", name: "Elena", elo: 1700, flag: "🇪🇸", country: "Spain", rewardCoins: 140, blunderChance: 0.02, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#6d28d9"/><circle cx="32" cy="36" r="18" fill="#fed7aa"/><circle cx="25" cy="34" r="3" fill="#0f172a"/><circle cx="39" cy="34" r="3" fill="#0f172a"/></svg>` },
+      { id: "li", name: "Li", elo: 1950, flag: "🇨🇳", country: "China", rewardCoins: 175, blunderChance: 0.0, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0f766e"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><circle cx="25" cy="35" r="3" fill="#0f172a"/><circle cx="39" cy="35" r="3" fill="#0f172a"/></svg>` },
+      { id: "magnusx", name: "Magnus-X", elo: 2250, flag: "🇳🇴", country: "Norway", rewardCoins: 215, blunderChance: 0.0, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0f172a"/><circle cx="32" cy="36" r="18" fill="#fde68a"/><rect x="21" y="32" width="8" height="4" rx="1" fill="#38bdf8"/><rect x="35" y="32" width="8" height="4" rx="1" fill="#38bdf8"/></svg>` },
+      { id: "mittens", name: "Mittens", elo: 2700, flag: "🐱", country: "Cat Realm", rewardCoins: 300, blunderChance: 0.0, avatar: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#312e81"/><polygon points="15,28 19,10 30,22" fill="#f8fafc"/><polygon points="49,28 45,10 34,22" fill="#f8fafc"/><circle cx="32" cy="37" r="17" fill="#f8fafc"/><circle cx="25" cy="35" r="4" fill="#10b981"/><circle cx="39" cy="35" r="4" fill="#10b981"/></svg>` }
     ];
     let activeBot = BOTS[1];
 
+    function renderPlayBotGrid() {
+      const box = document.getElementById("play-bot-grid");
+      box.innerHTML = "";
+      BOTS.forEach((b) => {
+        const card = document.createElement("div");
+        card.className = `bot-mini-card${vsBot && b.id === activeBot.id ? " active" : ""}`;
+        card.innerHTML = `
+          <div style="width:30px; height:30px;">${b.avatar}</div>
+          <div style="font-size:0.66rem; font-weight:900; color:#f8fafc;">${b.name}</div>
+          <div style="font-size:0.6rem; font-weight:800; color:#a3e635;">${b.elo}</div>
+        `;
+        card.addEventListener("click", () => {
+          activeBot = b;
+          vsBot = true;
+          renderPlayBotGrid();
+          startNewMatch();
+        });
+        box.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 4. ELO-ADAPTIVE CHESS.COM LESSONS ROADMAP
+    // =========================================================================
     const LESSONS = [
       {
-        id: "l1", minElo: 0, maxElo: 349, title: "1. Back-Rank Checkmate",
-        goal: "Deliver checkmate in 1 move with your Rook!",
-        coachHint: "Slide your White Rook all the way to the 8th rank (a8) to trap Black's King!",
+        id: "l1", minElo: 0, maxElo: 349, teacher: "IM Danny Rensch",
+        title: "1. New to Chess: Back-Rank Mate",
+        goal: "Checkmate Black's King in 1 move with your Rook!",
+        coachHint: "Slide your Rook from a1 to a8 to deliver an unstoppable back-rank checkmate!",
         setup: [
           [null, null, null, null, null, null, "bK", null],
           [null, null, null, null, null, "bP", "bP", "bP"],
@@ -755,15 +970,17 @@
         ]
       },
       {
-        id: "l2", minElo: 350, maxElo: 549, title: "2. Controlling the Center",
-        goal: "Open with e4 or d4 to claim the center!",
-        coachHint: "Push your King's Pawn (e2 to e4) so your Queen and Bishop diagonals open immediately.",
+        id: "l2", minElo: 350, maxElo: 549, teacher: "IM Levy Rozman",
+        title: "2. Opening Principles: Control the Center",
+        goal: "Play e4 or d4 to dominate the center squares!",
+        coachHint: "Push your King's Pawn (e2 to e4) to open diagonals for your Queen and Bishop.",
         setup: null
       },
       {
-        id: "l3", minElo: 550, maxElo: 799, title: "3. Royal Knight Fork",
-        goal: "Fork Black's King and Queen at the same time!",
-        coachHint: "Jump your Knight from d5 to c7 to attack both the King on e8 and the Queen on a8!",
+        id: "l3", minElo: 550, maxElo: 799, teacher: "IM Levy Rozman",
+        title: "3. Tactics: Royal Knight Fork",
+        goal: "Fork Black's King and Queen with one Knight jump!",
+        coachHint: "Jump your Knight from d5 to c7—attacking both e8 and a8 simultaneously!",
         setup: [
           ["bQ", null, null, null, "bK", null, null, null],
           [null, null, null, null, null, null, null, null],
@@ -776,9 +993,10 @@
         ]
       },
       {
-        id: "l4", minElo: 800, maxElo: 1099, title: "4. Absolute Bishop Pin",
-        goal: "Pin Black's Knight against their King!",
-        coachHint: "Move your Bishop from c4 to b5—Black's Knight on d7 cannot move because their King is behind it!",
+        id: "l4", minElo: 800, maxElo: 1099, teacher: "IM David Pruess",
+        title: "4. Strategy: Absolute Bishop Pin",
+        goal: "Pin Black's Knight to their King!",
+        coachHint: "Move your Bishop from c4 to b5 so Black's Knight on d7 is frozen!",
         setup: [
           [null, null, null, null, "bK", null, null, null],
           [null, null, null, "bN", null, null, null, null],
@@ -791,9 +1009,10 @@
         ]
       },
       {
-        id: "l5", minElo: 1100, maxElo: 1499, title: "5. Queen & Bishop Battery",
+        id: "l5", minElo: 1100, maxElo: 1499, teacher: "IM Levy Rozman",
+        title: "5. Attack: Queen & Bishop Battery",
         goal: "Checkmate on f7 in 1 move!",
-        coachHint: "Your Bishop on c4 protects f7—fly your Queen to f7 for Scholar's Checkmate!",
+        coachHint: "Your Bishop protects f7—capture on f7 with your Queen for Scholar's Mate!",
         setup: [
           ["bR", null, "bB", "bQ", "bK", "bB", "bN", "bR"],
           ["bP", "bP", "bP", "bP", null, "bP", "bP", "bP"],
@@ -806,9 +1025,10 @@
         ]
       },
       {
-        id: "l6", minElo: 1500, maxElo: 3000, title: "6. Grandmaster Endgame",
+        id: "l6", minElo: 1500, maxElo: 3000, teacher: "IM Anna Rudolf",
+        title: "6. Endgame Mastery: Pawn Promotion",
         goal: "Promote your passed pawn to a Queen!",
-        coachHint: "Advance your pawn on c7 to c8 and promote to a Queen to win the endgame!",
+        coachHint: "Advance your pawn on c7 to c8 to promote into a Queen and win the endgame!",
         setup: [
           [null, null, null, null, null, null, "bK", null],
           [null, null, "wP", null, null, null, null, null],
@@ -831,13 +1051,14 @@
         const card = document.createElement("div");
         card.className = `lesson-node${isCurrent ? " current-elo" : ""}${isDone ? " completed" : ""}`;
         card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.82rem; color:${isCurrent ? "#fde047" : "#f8fafc"};">${les.title}</strong>
-            <span style="font-size:0.66rem; font-weight:900; padding:2px 6px; border-radius:999px; background:${isCurrent ? "#facc15" : "#262421"}; color:${isCurrent ? "#0f172a" : "#94a3b8"};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+            <strong style="font-size:0.8rem; color:${isCurrent ? "#fde047" : "#f8fafc"};">${les.title}</strong>
+            <span style="font-size:0.62rem; font-weight:900; padding:2px 6px; border-radius:999px; white-space:nowrap; background:${isCurrent ? "#facc15" : "#262421"}; color:${isCurrent ? "#0f172a" : "#94a3b8"};">
               ${isCurrent ? "📍 YOU ARE HERE" : isDone ? "✅ MASTERED" : `${les.minElo}+ Elo`}
             </span>
           </div>
-          <div style="font-size:0.72rem; color:#cbd5e1;">${les.goal}</div>
+          <div style="font-size:0.68rem; color:#a3e635; font-weight:800;">Instructor: ${les.teacher}</div>
+          <div style="font-size:0.71rem; color:#cbd5e1;">${les.goal}</div>
         `;
         card.addEventListener("click", () => {
           startLesson(les);
@@ -847,32 +1068,8 @@
       });
     }
 
-    function renderBotList() {
-      const box = document.getElementById("bot-list");
-      box.innerHTML = "";
-      BOTS.forEach((b) => {
-        const row = document.createElement("div");
-        row.className = `bot-row${b.id === activeBot.id ? " active" : ""}`;
-        row.innerHTML = `
-          <div class="mini-portrait">${b.avatar}</div>
-          <div style="flex:1;">
-            <div style="font-size:0.8rem; font-weight:800;">${b.name} <span class="rating-tag">${b.elo}</span></div>
-            <div style="font-size:0.68rem; color:#94a3b8;">${b.flag} ${b.country} • Win: +${b.rewardCoins} 🪙</div>
-          </div>
-        `;
-        row.addEventListener("click", () => {
-          activeBot = b;
-          vsBot = true;
-          renderBotList();
-          startNewMatch();
-          switchTab("play");
-        });
-        box.appendChild(row);
-      });
-    }
-
     // =========================================================================
-    // 4. CHESS ENGINE + MOVE CLASSIFICATION + EVALUATION BAR + ACCURACY %
+    // 5. CHESS ENGINE + POST-MATCH EVALUATION BAR & REVIEW SYSTEM
     // =========================================================================
     const PIECE_VALUES = { P: 10, N: 32, B: 33, R: 50, Q: 90, K: 900 };
     const PIECE_NAMES = { P: "Pawn", N: "Knight", B: "Bishop", R: "Rook", Q: "Queen", K: "King" };
@@ -894,6 +1091,8 @@
     let legalMoves = [];
     let lastMove = null;
     let gameOver = false;
+    let reviewUnlocked = false;
+    let showBestArrow = false;
     let checkmateWinnerColor = null;
     let isAnimating = false;
     let castling = { wK: true, wQ: true, bK: true, bQ: true };
@@ -904,7 +1103,6 @@
 
     function cloneBoard(b) { return b.map((r) => r.slice()); }
 
-    // Positive = White advantage in pawns, Negative = Black advantage
     function getWhiteEvalPawns(b) {
       let total = 0;
       for (let r = 0; r < 8; r++) {
@@ -920,6 +1118,11 @@
     }
 
     function updateEvalBar(evalPawns, mateWinner = null) {
+      if (!reviewUnlocked) {
+        evalBarEl.classList.add("hidden");
+        return;
+      }
+      evalBarEl.classList.remove("hidden");
       if (mateWinner === "w") {
         evalFillEl.style.height = "100%";
         evalLabelEl.textContent = "1-0";
@@ -940,33 +1143,50 @@
       evalLabelEl.className = `eval-score-label ${evalPawns >= 0 ? "white-adv" : "black-adv"}`;
     }
 
-    function classifyMove(moverColor, prevEval, newEval, gaveMate, captured) {
-      if (gaveMate) return { label: "Brilliant", acc: 100, note: "Checkmate! An unstoppable finishing blow!" };
-      // Change from the mover's perspective
-      const diff = moverColor === "w" ? (newEval - prevEval) : (prevEval - newEval);
-      if (diff >= 2.6 && captured) return { label: "Brilliant", acc: 100, note: "Brilliant tactical strike! You won major material!" };
-      if (diff >= 1.2) return { label: "Great", acc: 98, note: "Great move! That sharply improved your position." };
-      if (diff >= -0.25) return { label: "Best", acc: 95, note: "Strong, accurate move keeping full control." };
-      if (diff >= -0.8) return { label: "Good", acc: 82, note: "Solid developing move." };
-      if (diff >= -1.6) return { label: "Inaccuracy", acc: 64, note: "Slight inaccuracy—there was a more active square available." };
-      if (diff >= -3.0) return { label: "Mistake", acc: 38, note: "Mistake—that lets your opponent seize the initiative." };
-      return { label: "Blunder", acc: 12, note: "Blunder! Watch out for undefended pieces or tactics." };
-    }
-
-    function setCoachMessage(text, classLabel = null) {
-      const wrap = document.getElementById("coach-tag-wrap");
-      if (classLabel && CLASS_META[classLabel]) {
-        const meta = CLASS_META[classLabel];
-        wrap.innerHTML = `<span class="class-pill" style="background:${meta.color};">${meta.badge} ${classLabel}</span>`;
-      } else {
-        wrap.innerHTML = "";
+    function findBestMoveForColor(b, color, castleRights) {
+      const moves = getAllLegalMoves(b, color, castleRights);
+      if (moves.length === 0) return null;
+      let best = moves[0];
+      let bestScore = color === "w" ? -99999 : 99999;
+      for (const m of moves) {
+        const after = applyMoveToBoard(b, m.fromR, m.fromC, m.move);
+        const ev = getWhiteEvalPawns(after);
+        if (color === "w" && ev > bestScore) { bestScore = ev; best = m; }
+        if (color === "b" && ev < bestScore) { bestScore = ev; best = m; }
       }
-      document.getElementById("coach-text").innerHTML = text;
-      document.getElementById("review-coach-note").innerHTML =
-        (classLabel ? `<strong>${classLabel}:</strong> ` : "") + text;
+      return best;
     }
 
-    function recordSnapshot(coachText, classLabel, evalVal) {
+    function drawArrow(fromR, fromC, toR, toC) {
+      arrowLayer.innerHTML = "";
+      if (!reviewUnlocked || !showBestArrow || fromR == null) return;
+      const x1 = fromC * 100 + 50;
+      const y1 = fromR * 100 + 50;
+      const x2 = toC * 100 + 50;
+      const y2 = toR * 100 + 50;
+      arrowLayer.innerHTML = `
+        <defs>
+          <marker id="arrowhead" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
+            <polygon points="0 0, 4 2, 0 4" fill="#81b64c" />
+          </marker>
+        </defs>
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#81b64c" stroke-width="16" stroke-linecap="round" opacity="0.88" marker-end="url(#arrowhead)" />
+      `;
+    }
+
+    function classifyMove(moverColor, prevEval, newEval, gaveMate, captured) {
+      if (gaveMate) return { label: "Brilliant", acc: 100, note: activeCoach.brilliantLine };
+      const diff = moverColor === "w" ? (newEval - prevEval) : (prevEval - newEval);
+      if (diff >= 2.5 && captured) return { label: "Brilliant", acc: 100, note: activeCoach.brilliantLine };
+      if (diff >= 1.15) return { label: "Great", acc: 98, note: "Great move! You seized a decisive advantage." };
+      if (diff >= -0.25) return { label: "Best", acc: 95, note: "Top engine choice—clean and accurate." };
+      if (diff >= -0.8) return { label: "Good", acc: 83, note: "Solid developing move." };
+      if (diff >= -1.6) return { label: "Inaccuracy", acc: 64, note: "Slight inaccuracy—there was a sharper square available." };
+      if (diff >= -3.0) return { label: "Mistake", acc: 38, note: "Mistake—this gives your opponent counterplay." };
+      return { label: "Blunder", acc: 12, note: activeCoach.blunderLine };
+    }
+
+    function recordSnapshot(coachText, classLabel, evalVal, bestEngineMove) {
       snapshots = snapshots.slice(0, snapshotIndex + 1);
       snapshots.push({
         board: cloneBoard(board),
@@ -978,7 +1198,8 @@
         status: statusPill.textContent,
         coachText,
         classLabel,
-        evalVal
+        evalVal,
+        bestEngineMove
       });
       snapshotIndex = snapshots.length - 1;
       updateDockButtons();
@@ -997,8 +1218,23 @@
       selected = null;
       legalMoves = [];
       statusPill.textContent = snap.status;
-      setCoachMessage(snap.coachText, snap.classLabel);
-      updateEvalBar(snap.evalVal, snap.checkmateWinnerColor);
+
+      if (reviewUnlocked) {
+        const tagWrap = document.getElementById("review-tag-wrap");
+        if (snap.classLabel && CLASS_META[snap.classLabel]) {
+          const m = CLASS_META[snap.classLabel];
+          tagWrap.innerHTML = `<span class="class-pill" style="background:${m.color};">${m.badge} ${snap.classLabel}</span>`;
+        } else {
+          tagWrap.innerHTML = "";
+        }
+        document.getElementById("review-coach-note").innerHTML = snap.coachText;
+        updateEvalBar(snap.evalVal, snap.checkmateWinnerColor);
+        if (snap.bestEngineMove) {
+          drawArrow(snap.bestEngineMove.fromR, snap.bestEngineMove.fromC, snap.bestEngineMove.move.r, snap.bestEngineMove.move.c);
+        } else {
+          arrowLayer.innerHTML = "";
+        }
+      }
       updateDockButtons();
       updateUI();
     }
@@ -1027,13 +1263,55 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function drawEvalGraph() {
+      const c = document.getElementById("eval-graph");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#181715";
+      ctx.fillRect(0, 0, c.width, c.height);
+      const mid = c.height / 2;
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(c.width, mid); ctx.stroke();
+
+      if (snapshots.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(0, mid);
+      snapshots.forEach((s, idx) => {
+        const x = (idx / (snapshots.length - 1)) * c.width;
+        const clamped = Math.max(-8, Math.min(8, s.evalVal));
+        const y = mid - (clamped / 8) * (mid - 4);
+        ctx.lineTo(x, y);
+      });
+      ctx.lineTo(c.width, mid);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+      ctx.fill();
+    }
+
     function computeGameReview() {
+      const lockBox = document.getElementById("review-locked-box");
+      const unlockBox = document.getElementById("review-unlocked-box");
+
+      if (!reviewUnlocked) {
+        lockBox.classList.remove("hidden");
+        unlockBox.classList.add("hidden");
+        return;
+      }
+
+      lockBox.classList.add("hidden");
+      unlockBox.classList.remove("hidden");
+      drawEvalGraph();
+
       const wMoves = moveHistoryLog.filter((m) => m.color === "w");
       const bMoves = moveHistoryLog.filter((m) => m.color === "b");
       const avg = (arr) => arr.length === 0 ? 100 : Math.round(arr.reduce((s, x) => s + x.acc, 0) / arr.length);
 
-      document.getElementById("white-acc").textContent = `${avg(wMoves)}%`;
-      document.getElementById("black-acc").textContent = `${avg(bMoves)}%`;
+      const wAcc = avg(wMoves);
+      const bAcc = avg(bMoves);
+      document.getElementById("white-acc").textContent = `${wAcc}%`;
+      document.getElementById("black-acc").textContent = `${bAcc}%`;
+      document.getElementById("white-perf-elo").textContent = `Game Rating: ${Math.max(150, userElo + (wAcc - 70) * 6)}`;
+      document.getElementById("black-perf-elo").textContent = `Game Rating: ${vsBot ? activeBot.elo : userElo}`;
 
       const counts = { Brilliant: 0, Great: 0, Best: 0, Good: 0, Inaccuracy: 0, Mistake: 0, Blunder: 0 };
       wMoves.forEach((m) => { if (counts[m.label] !== undefined) counts[m.label]++; });
@@ -1050,6 +1328,19 @@
         `;
         breakdown.appendChild(line);
       });
+    }
+
+    function unlockPostGameReview() {
+      gameOver = true;
+      reviewUnlocked = true;
+      showBestArrow = true;
+      document.getElementById("match-modal").classList.add("hidden");
+      document.getElementById("resign-or-review-btn").textContent = "🔍 In Review";
+      document.getElementById("player-captured").textContent = "Post-Game Review Active • Eval Bar Unlocked";
+      updateEvalBar(getWhiteEvalPawns(board), checkmateWinnerColor);
+      computeGameReview();
+      restoreSnapshot(snapshotIndex);
+      switchTab("review");
     }
 
     function startNewMatch() {
@@ -1069,6 +1360,8 @@
       legalMoves = [];
       lastMove = null;
       gameOver = false;
+      reviewUnlocked = false;
+      showBestArrow = false;
       checkmateWinnerColor = null;
       isAnimating = false;
       castling = { wK: true, wQ: true, bK: true, bQ: true };
@@ -1076,26 +1369,30 @@
       snapshotIndex = -1;
       moveHistoryLog = [];
 
+      evalBarEl.classList.add("hidden");
+      arrowLayer.innerHTML = "";
+      document.getElementById("match-modal").classList.add("hidden");
+      document.getElementById("resign-or-review-btn").textContent = "🏳️ Resign";
+
       if (!vsBot) {
         document.getElementById("opp-avatar").innerHTML = "👥";
         document.getElementById("opp-name").textContent = "Local Player 2";
         document.getElementById("opp-elo").textContent = "2P";
-        document.getElementById("opp-sub").textContent = "Pass & Play Mode";
+        document.getElementById("opp-captured").textContent = "Pass & Play Mode";
       } else {
         document.getElementById("opp-avatar").innerHTML = activeBot.avatar;
         document.getElementById("opp-name").textContent = activeBot.name;
         document.getElementById("opp-elo").textContent = activeBot.elo;
-        document.getElementById("opp-sub").textContent = `${activeBot.flag} ${activeBot.country} • Win: +${activeBot.rewardCoins} 🪙`;
+        document.getElementById("opp-captured").textContent = `${activeBot.flag} ${activeBot.country} • Win: +${activeBot.rewardCoins} 🪙`;
       }
 
-      document.getElementById("lesson-banner").textContent = "Rated Match • Playing as White";
+      document.getElementById("player-captured").textContent = "White Pieces • Live Match (Eval Hidden Until End)";
       statusPill.textContent = "White to Move";
-      const intro = `I'm ${activeCoach.name}. Push <strong>e4</strong> or <strong>d4</strong> to grab the center right away!`;
-      setCoachMessage(intro);
-      updateEvalBar(0);
+      document.getElementById("live-coach-msg").textContent = activeCoach.greeting;
+      renderPlayBotGrid();
       renderMovesList();
       computeGameReview();
-      recordSnapshot(intro, null, 0);
+      recordSnapshot(activeCoach.greeting, null, 0, null);
       updateUI();
     }
 
@@ -1117,23 +1414,26 @@
       legalMoves = [];
       lastMove = null;
       gameOver = false;
+      reviewUnlocked = false;
+      showBestArrow = false;
       checkmateWinnerColor = null;
       castling = { wK: false, wQ: false, bK: false, bQ: false };
       snapshots = [];
       snapshotIndex = -1;
       moveHistoryLog = [];
 
+      evalBarEl.classList.add("hidden");
+      arrowLayer.innerHTML = "";
+      document.getElementById("match-modal").classList.add("hidden");
       document.getElementById("opp-avatar").innerHTML = "🎓";
       document.getElementById("opp-name").textContent = les.title;
       document.getElementById("opp-elo").textContent = `${les.minElo}+`;
-      document.getElementById("opp-sub").textContent = les.goal;
-      document.getElementById("lesson-banner").textContent = `Interactive Lesson • ${les.title}`;
-      statusPill.textContent = "Your Turn (Lesson)";
-      setCoachMessage(`<strong>${les.title}:</strong> ${les.coachHint}`);
-      const ev = getWhiteEvalPawns(board);
-      updateEvalBar(ev);
+      document.getElementById("opp-captured").textContent = `Instructor: ${les.teacher}`;
+      document.getElementById("player-captured").textContent = les.goal;
+      statusPill.textContent = "Lesson Challenge";
+      document.getElementById("live-coach-msg").innerHTML = `<strong>${les.teacher}:</strong> ${les.coachHint}`;
       renderMovesList();
-      recordSnapshot(les.coachHint, null, ev);
+      recordSnapshot(les.coachHint, null, getWhiteEvalPawns(board), null);
       updateUI();
     }
 
@@ -1239,14 +1539,23 @@
       const dx = toSq.getBoundingClientRect().left - fromSq.getBoundingClientRect().left;
       const dy = toSq.getBoundingClientRect().top - fromSq.getBoundingClientRect().top;
       fromSq.style.zIndex = "20";
-      pieceSvg.style.transition = "transform 0.21s cubic-bezier(0.22, 1, 0.36, 1)";
-      pieceSvg.style.transform = `translate(${dx}px, ${dy}px) scale(1.07)`;
-      setTimeout(() => { isAnimating = false; onDone(); }, 215);
+      pieceSvg.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+      pieceSvg.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+      setTimeout(() => { isAnimating = false; onDone(); }, 205);
+    }
+
+    function showPostMatchModal(trophy, title, subtitle) {
+      document.getElementById("modal-trophy").textContent = trophy;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-subtitle").textContent = subtitle;
+      document.getElementById("match-modal").classList.remove("hidden");
+      document.getElementById("resign-or-review-btn").textContent = "🔍 Game Review";
     }
 
     function executeMove(fromR, fromC, move) {
       if (isAnimating) return;
       animateSlideMove(fromR, fromC, move, () => {
+        const bestBeforeMove = findBestMoveForColor(board, turn, castling);
         const prevEval = getWhiteEvalPawns(board);
         const piece = board[fromR][fromC];
         const captured = board[move.r][move.c];
@@ -1276,28 +1585,29 @@
         const notation = `${prefix}${captured ? "x" : ""}${coordName(move.r, move.c)}${gaveMate ? "#" : inCheck ? "+" : ""}`;
         moveHistoryLog.push({ color: moverColor, notation, label: cls.label, acc: cls.acc });
         renderMovesList();
-        computeGameReview();
 
         let coachMsg = `${PIECE_NAMES[piece[1]]} to ${coordName(move.r, move.c)} — ${cls.note}`;
         if (activeLesson && moverColor === "w") {
-          coachMsg = gaveMate || newEval - prevEval >= 1.5
-            ? `🎉 Lesson Complete! +25 🪙 Coins & +25 Elo!`
-            : `Keep going! Hint: ${activeLesson.coachHint}`;
           if (gaveMate || newEval - prevEval >= 1.5) {
             coins += 25;
             userElo += 25;
             syncWallet();
             renderLessonsMap();
+            document.getElementById("live-coach-msg").innerHTML = `🎉 <strong>Lesson Passed!</strong> +25 🪙 & +25 Elo!`;
+            showPostMatchModal("🎓", "Lesson Mastered!", "+25 Rating • +25 🪙 Coins");
+            gameOver = true;
+          } else {
+            document.getElementById("live-coach-msg").innerHTML = `Hint: ${activeLesson.coachHint}`;
           }
         }
 
-        if (nextMoves.length === 0) {
+        if (nextMoves.length === 0 && !gameOver) {
           gameOver = true;
           if (inCheck) {
             checkmateWinnerColor = moverColor;
             const winner = checkmateWinnerColor === "w" ? "White" : (vsBot ? activeBot.name : "Black");
             statusPill.textContent = `🏆 Checkmate! ${winner} Wins`;
-            if (checkmateWinnerColor === "w" && !activeLesson) {
+            if (checkmateWinnerColor === "w") {
               const rewardC = vsBot ? activeBot.rewardCoins : 50;
               const eloGain = vsBot ? Math.max(12, Math.round((activeBot.elo - userElo) * 0.08 + 22)) : 15;
               coins += rewardC;
@@ -1305,26 +1615,28 @@
               userElo += eloGain;
               syncWallet();
               renderLessonsMap();
-              coachMsg = `🏆 Checkmate! You beat ${vsBot ? activeBot.name : "Black"} (+${rewardC} 🪙, +${eloGain} Elo)!`;
-            } else if (checkmateWinnerColor === "b" && vsBot && !activeLesson) {
-              userElo = Math.max(150, userElo - 12);
-              syncWallet();
-              renderLessonsMap();
+              showPostMatchModal("🏆", "You Won!", `by Checkmate vs ${vsBot ? activeBot.name : "Black"} • +${eloGain} Elo • +${rewardC} 🪙`);
+            } else {
+              if (vsBot) {
+                userElo = Math.max(150, userElo - 12);
+                syncWallet();
+                renderLessonsMap();
+              }
+              showPostMatchModal("🤖", `${vsBot ? activeBot.name : "Black"} Won`, "by Checkmate • Click Game Review to see why!");
             }
           } else {
             statusPill.textContent = "🤝 Stalemate Draw";
+            showPostMatchModal("🤝", "Draw!", "by Stalemate • Click Game Review to inspect!");
           }
-        } else {
+        } else if (!gameOver) {
           statusPill.textContent = `${turn === "w" ? "White" : (vsBot ? activeBot.name : "Black")} to Move${inCheck ? " (CHECK!)" : ""}`;
         }
 
-        setCoachMessage(coachMsg, cls.label);
-        updateEvalBar(newEval, checkmateWinnerColor);
-        recordSnapshot(coachMsg, cls.label, newEval);
+        recordSnapshot(coachMsg, cls.label, newEval, bestBeforeMove);
         updateUI();
 
         if (!gameOver && vsBot && turn === "b") {
-          setTimeout(makeBotMove, 400);
+          setTimeout(makeBotMove, 380);
         }
       });
     }
@@ -1369,10 +1681,22 @@
     }
 
     function handleSquareClick(r, c) {
-      if (gameOver || isAnimating) return;
-      if (vsBot && turn === "b") return;
+      if (isAnimating) return;
+      if (gameOver && !reviewUnlocked) return;
+      if (!reviewUnlocked && vsBot && turn === "b") return;
+
       const clickedMove = legalMoves.find((m) => m.r === r && m.c === c);
-      if (selected && clickedMove) { executeMove(selected.r, selected.c, clickedMove); return; }
+      if (selected && clickedMove) {
+        if (reviewUnlocked) {
+          // Retry Mistake mode in Game Review!
+          reviewUnlocked = false;
+          gameOver = false;
+          evalBarEl.classList.add("hidden");
+          arrowLayer.innerHTML = "";
+        }
+        executeMove(selected.r, selected.c, clickedMove);
+        return;
+      }
       const piece = board[r][c];
       if (piece && piece[0] === turn) { selected = { r, c }; legalMoves = getLegalMoves(board, r, c, castling); }
       else { selected = null; legalMoves = []; }
@@ -1390,6 +1714,9 @@
           sq.dataset.r = r;
           sq.dataset.c = c;
 
+          if (c === 0) sq.innerHTML += `<span class="coord-rank">${8 - r}</span>`;
+          if (r === 7) sq.innerHTML += `<span class="coord-file">${"abcdefgh"[c]}</span>`;
+
           if (lastMove && ((lastMove.fromR === r && lastMove.fromC === c) || (lastMove.toR === r && lastMove.toC === c))) {
             sq.classList.add("last-move");
           }
@@ -1404,8 +1731,8 @@
             sq.classList.add("in-check");
           }
 
-          // Move classification badge on destination square
-          if (lastMove && lastMove.toR === r && lastMove.toC === c && lastMove.classLabel && !checkmateWinnerColor) {
+          // Move classification badges ONLY appear in Post-Game Review!
+          if (reviewUnlocked && lastMove && lastMove.toR === r && lastMove.toC === c && lastMove.classLabel && !checkmateWinnerColor) {
             const meta = CLASS_META[lastMove.classLabel];
             if (meta) sq.innerHTML += `<span class="move-tag-badge" style="background:${meta.color};">${meta.badge}</span>`;
           }
@@ -1420,7 +1747,7 @@
     }
 
     // =========================================================================
-    // 5. NAVIGATION & CONTROLS
+    // 6. TABS & CONTROLS
     // =========================================================================
     function switchTab(tabName) {
       document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
@@ -1436,24 +1763,53 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById("quick-review-btn").addEventListener("click", () => switchTab("review"));
-    document.getElementById("set-ai-btn").addEventListener("click", () => { vsBot = true; startNewMatch(); switchTab("play"); });
-    document.getElementById("set-2p-btn").addEventListener("click", () => { vsBot = false; startNewMatch(); switchTab("play"); });
+    document.getElementById("toggle-2p-btn").addEventListener("click", () => {
+      vsBot = !vsBot;
+      document.getElementById("toggle-2p-btn").textContent = vsBot ? "👥 2-Player Mode" : "🤖 Play vs Bots";
+      startNewMatch();
+    });
+
+    document.getElementById("resign-or-review-btn").addEventListener("click", () => {
+      if (!gameOver) {
+        gameOver = true;
+        statusPill.textContent = "🏳️ White Resigned";
+        showPostMatchModal("🏳️", "Match Ended", "Click Game Review below to analyze with your Coach!");
+      } else {
+        unlockPostGameReview();
+      }
+    });
+
+    document.getElementById("modal-review-btn").addEventListener("click", unlockPostGameReview);
+    document.getElementById("finish-and-review-btn").addEventListener("click", unlockPostGameReview);
+    document.getElementById("modal-rematch-btn").addEventListener("click", startNewMatch);
+    document.getElementById("modal-newbot-btn").addEventListener("click", () => {
+      const idx = BOTS.findIndex((b) => b.id === activeBot.id);
+      activeBot = BOTS[(idx + 1) % BOTS.length];
+      vsBot = true;
+      startNewMatch();
+    });
+
+    document.getElementById("btn-show-best").addEventListener("click", () => {
+      showBestArrow = !showBestArrow;
+      restoreSnapshot(snapshotIndex);
+    });
+
+    document.getElementById("btn-retry-move").addEventListener("click", () => {
+      if (snapshotIndex > 0) {
+        restoreSnapshot(snapshotIndex - 1);
+        document.getElementById("review-coach-note").innerHTML = "🔄 <strong>Retry Move:</strong> Click a piece on the board to try a better move!";
+      }
+    });
 
     document.getElementById("btn-home").addEventListener("click", () => { window.location.href = "index.html"; });
-    document.getElementById("btn-back").addEventListener("click", () => {
-      if (snapshotIndex <= 0 || isAnimating) return;
-      restoreSnapshot(snapshotIndex - 1);
-    });
-    document.getElementById("btn-forward").addEventListener("click", () => {
-      if (snapshotIndex >= snapshots.length - 1 || isAnimating) return;
-      restoreSnapshot(snapshotIndex + 1);
-    });
+    document.getElementById("btn-back").addEventListener("click", () => { if (snapshotIndex > 0 && !isAnimating) restoreSnapshot(snapshotIndex - 1); });
+    document.getElementById("btn-forward").addEventListener("click", () => { if (snapshotIndex < snapshots.length - 1 && !isAnimating) restoreSnapshot(snapshotIndex + 1); });
     document.getElementById("btn-rematch").addEventListener("click", () => { if (!isAnimating) startNewMatch(); });
 
+    syncCoachUI();
     applyBoardTheme(activeThemeId);
     renderCoachPicker();
-    renderBotList();
+    renderPlayBotGrid();
     renderLessonsMap();
     startNewMatch();
   </script>
