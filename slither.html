@@ -52,35 +52,30 @@
     canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .hud-overlay {
       position: absolute; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; pointer-events: none; gap: 0.5rem; flex-wrap: wrap;
+      display: flex; justify-content: space-between; pointer-events: none; flex-wrap: wrap; gap: 0.4rem;
     }
     .stat-pill {
-      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.8rem; font-weight: 800;
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 0.42rem 0.82rem; border-radius: 12px; font-size: 0.8rem; font-weight: 800;
     }
     .modal {
-      position: absolute; inset: 0; background: rgba(5, 8, 17, 0.86); backdrop-filter: blur(6px);
+      position: absolute; inset: 0; background: rgba(5, 8, 17, 0.88); backdrop-filter: blur(6px);
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       gap: 0.85rem; text-align: center; padding: 1.5rem;
     }
     .modal.hidden { display: none; }
-    .btn-row { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; margin-top: 0.25rem; }
+    .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
     .play-btn {
       background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none;
-      padding: 0.82rem 1.55rem; border-radius: 14px; font-size: 0.95rem; font-weight: 900; cursor: pointer;
+      padding: 0.85rem 1.65rem; border-radius: 14px; font-size: 0.96rem; font-weight: 900; cursor: pointer;
       box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
     }
     .revive-btn {
-      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border: none;
-      padding: 0.82rem 1.55rem; border-radius: 14px; font-size: 0.95rem; font-weight: 900; cursor: pointer;
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+      background: linear-gradient(135deg, #ec4899, #db2777); color: #fff; border: none;
+      padding: 0.85rem 1.65rem; border-radius: 14px; font-size: 0.96rem; font-weight: 900; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.4);
     }
     .revive-btn.hidden { display: none; }
-    .secondary-btn {
-      background: #1e293b; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.35);
-      padding: 0.82rem 1.45rem; border-radius: 14px; font-size: 0.95rem; font-weight: 800; cursor: pointer;
-    }
   </style>
 </head>
 <body>
@@ -96,15 +91,15 @@
       </div>
     </div>
     <div class="canvas-wrap">
-      <canvas id="arena" width="800" height="500"></canvas>
+      <canvas id="arena" width="840" height="525"></canvas>
       <div class="hud-overlay">
-        <div class="stat-pill">🐍 Mass: <span id="mass-val">22</span> • 👑 Best: <span id="best-val">0</span></div>
-        <div class="stat-pill" style="color:#fde047;">🪙 Run Earned: +<span id="run-coins">0</span> • Hold Click / Space to Boost ⚡</div>
+        <div class="stat-pill">🐍 Mass: <span id="mass-val">22</span> • 🪙 Run: +<span id="run-coins-val">0</span></div>
+        <div class="stat-pill" style="color:#fde047;">👑 Best: <span id="best-val">0</span> • Hold Click / Space to Boost ⚡</div>
       </div>
       <div class="modal" id="start-modal">
         <h1 id="modal-title" style="font-size:1.95rem; font-weight:900;">🐍 Neon Slither Arena</h1>
         <p id="modal-desc" style="color:#cbd5e1; max-width:440px; font-size:0.88rem; line-height:1.45;">
-          Steer with your mouse or touch. Every glowing orb you eat grows your scales and adds <strong>🪙 Coins</strong> straight to your wallet!
+          Every orb you eat grows your snake AND adds <strong>🪙 Coins</strong> directly to your wallet! Cut off rival snakes to burst them into giant coin orbs.
         </p>
         <div class="btn-row">
           <button class="revive-btn hidden" id="revive-btn">💖 Free Revive (Keep Mass)</button>
@@ -132,49 +127,25 @@
     const canvas = document.getElementById("arena");
     const ctx = canvas.getContext("2d");
     const WORLD = 2000;
-
-    // Rich snake palettes (primary, stripe accent, glow)
-    const SNAKE_SKINS = [
-      { main: "#22c55e", stripe: "#86efac", dark: "#15803d" },
-      { main: "#f43f5e", stripe: "#fda4af", dark: "#9f1239" },
-      { main: "#38bdf8", stripe: "#bae6fd", dark: "#0369a1" },
-      { main: "#a855f7", stripe: "#e9d5ff", dark: "#6b21a8" },
-      { main: "#f59e0b", stripe: "#fde68a", dark: "#b45309" },
-      { main: "#ec4899", stripe: "#fbcfe8", dark: "#9d174d" }
+    const BOT_STYLES = [
+      { main: "#f43f5e", stripe: "#fda4af" },
+      { main: "#facc15", stripe: "#fef08a" },
+      { main: "#a855f7", stripe: "#e9d5ff" },
+      { main: "#fb923c", stripe: "#fed7aa" },
+      { main: "#38bdf8", stripe: "#bae6fd" },
+      { main: "#ec4899", stripe: "#fbcfe8" }
     ];
-
-    // Pre-render textured hexagonal cyber-floor pattern onto an offscreen tile
-    const tileCanvas = document.createElement("canvas");
-    tileCanvas.width = 160;
-    tileCanvas.height = 160;
-    const tCtx = tileCanvas.getContext("2d");
-    tCtx.fillStyle = "#060b16";
-    tCtx.fillRect(0, 0, 160, 160);
-    tCtx.strokeStyle = "rgba(56, 189, 248, 0.08)";
-    tCtx.lineWidth = 1.5;
-    tCtx.beginPath();
-    tCtx.moveTo(40, 0); tCtx.lineTo(120, 0); tCtx.lineTo(160, 80);
-    tCtx.lineTo(120, 160); tCtx.lineTo(40, 160); tCtx.lineTo(0, 80);
-    tCtx.closePath();
-    tCtx.stroke();
-    // Subtle corner rivets & circuit dots
-    tCtx.fillStyle = "rgba(56, 189, 248, 0.14)";
-    tCtx.beginPath(); tCtx.arc(40, 0, 2.2, 0, Math.PI * 2); tCtx.fill();
-    tCtx.beginPath(); tCtx.arc(120, 0, 2.2, 0, Math.PI * 2); tCtx.fill();
-    tCtx.beginPath(); tCtx.arc(80, 80, 2, 0, Math.PI * 2); tCtx.fill();
-    const floorPattern = ctx.createPattern(tileCanvas, "repeat");
 
     let running = false;
     let player = null;
     let bots = [];
     let orbs = [];
-    let particles = [];
     let popups = [];
     let mouseAngle = 0;
     let boosting = false;
     let runCoins = 0;
-    let freeReviveUsed = false;
-    let frameCount = 0;
+    let reviveUsed = false;
+    let tick = 0;
 
     function spawnOrb(x, y, val = 1, color = null) {
       const palette = ["#38bdf8", "#4ade80", "#facc15", "#f43f5e", "#c084fc", "#fb923c"];
@@ -187,92 +158,51 @@
       });
     }
 
-    function spawnBurst(x, y, color, count = 14) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 1.5 + Math.random() * 4.5;
-        particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          size: 3 + Math.random() * 4,
-          color,
-          life: 28 + Math.random() * 16
-        });
-      }
-    }
-
-    function addPopup(x, y, text, color = "#fde047") {
-      popups.push({ x, y, text, color, life: 36 });
-    }
-
-    function createSnake(isPlayer, name, skin, startLength = 22) {
-      const x = 320 + Math.random() * (WORLD - 640);
-      const y = 320 + Math.random() * (WORLD - 640);
+    function createSnake(isPlayer, name, mainColor, stripeColor, startLength = 22) {
+      const x = 350 + Math.random() * (WORLD - 700);
+      const y = 350 + Math.random() * (WORLD - 700);
+      const angle = Math.random() * Math.PI * 2;
       const segs = [];
-      for (let i = 0; i < startLength; i++) segs.push({ x: x - i * 6, y });
+      for (let i = 0; i < Math.floor(startLength); i++) {
+        segs.push({ x: x - Math.cos(angle) * i * 6, y: y - Math.sin(angle) * i * 6 });
+      }
       return {
-        isPlayer,
-        name,
-        skin,
-        x,
-        y,
-        angle: Math.random() * Math.PI * 2,
+        isPlayer, name,
+        color: mainColor,
+        stripe: stripeColor,
+        x, y, angle,
         segs,
         length: startLength,
         alive: true,
-        shieldTimer: isPlayer ? 150 : 0, // 2.5s spawn protection
-        aiTimer: 0
+        aiTimer: 0,
+        shieldTimer: isPlayer ? 120 : 0
       };
     }
 
-    function startNewGame() {
+    function startGame() {
       orbs = [];
-      particles = [];
       popups = [];
-      runCoins = 0;
-      freeReviveUsed = false;
-      document.getElementById("run-coins").textContent = "0";
-
       for (let i = 0; i < 260; i++) spawnOrb();
-      player = createSnake(true, "You", SNAKE_SKINS[0], 22);
+      player = createSnake(true, "You", "#22c55e", "#86efac", 22);
       bots = [];
       for (let i = 0; i < 9; i++) {
-        bots.push(createSnake(false, "Bot " + (i + 1), SNAKE_SKINS[(i % (SNAKE_SKINS.length - 1)) + 1], 22 + Math.floor(Math.random() * 20)));
+        const st = BOT_STYLES[i % BOT_STYLES.length];
+        bots.push(createSnake(false, "Bot " + (i + 1), st.main, st.stripe, 22 + Math.floor(Math.random() * 18)));
       }
+      runCoins = 0;
+      reviveUsed = false;
+      document.getElementById("run-coins-val").textContent = "0";
+      document.getElementById("revive-btn").classList.add("hidden");
       running = true;
       document.getElementById("start-modal").classList.add("hidden");
     }
 
     function revivePlayer() {
-      const savedLength = player ? Math.max(22, Math.floor(player.length)) : 22;
-
-      if (!freeReviveUsed) {
-        freeReviveUsed = true;
-      } else {
-        if (coins < 50) {
-          alert("You need 50 🪙 Coins to revive!");
-          return;
-        }
-        coins -= 50;
-        syncWallet();
-      }
-
-      // Respawn safely near arena center with 3-second invulnerability shield
-      const safeX = WORLD / 2 + (Math.random() - 0.5) * 300;
-      const safeY = WORLD / 2 + (Math.random() - 0.5) * 300;
-      const segs = [];
-      for (let i = 0; i < savedLength; i++) segs.push({ x: safeX - i * 6, y: safeY });
-
-      player.x = safeX;
-      player.y = safeY;
-      player.segs = segs;
-      player.length = savedLength;
-      player.alive = true;
-      player.shieldTimer = 180; // 3 seconds shield
-      spawnBurst(safeX, safeY, "#4ade80", 24);
-      addPopup(safeX, safeY - 24, "💖 REVIVED!", "#4ade80");
-
+      if (reviveUsed || !player) return;
+      reviveUsed = true;
+      const keepLen = Math.max(22, player.length);
+      player = createSnake(true, "You", "#22c55e", "#86efac", keepLen);
+      player.shieldTimer = 180; // 3 seconds of spawn protection
       running = true;
       document.getElementById("start-modal").classList.add("hidden");
     }
@@ -289,20 +219,15 @@
     window.addEventListener("keyup", (e) => { if (e.code === "Space") boosting = false; });
 
     function killSnake(s) {
-      if (!s.alive) return;
       s.alive = false;
-      spawnBurst(s.x, s.y, s.skin.main, 22);
-
-      // Drop rich high-value orbs along the crashed snake's body
       for (let i = 0; i < s.segs.length; i += 2) {
         spawnOrb(
           s.segs[i].x + (Math.random() - 0.5) * 18,
           s.segs[i].y + (Math.random() - 0.5) * 18,
           3,
-          s.skin.stripe
+          s.color
         );
       }
-
       if (s.isPlayer) {
         running = false;
         const mass = Math.floor(s.length);
@@ -310,22 +235,17 @@
         if (mass >= 120) shards += 1;
         syncWallet();
 
-        document.getElementById("modal-title").textContent = "💥 You Crashed!";
+        document.getElementById("modal-title").textContent = "💥 Crashed!";
         document.getElementById("modal-desc").innerHTML =
-          `Mass Reached: <strong>${mass}</strong> • Run Coins Collected: <strong style="color:#fde047;">+${runCoins} 🪙</strong>`;
+          `Final Mass: <strong>${mass}</strong> • Total Run Coins: <strong style="color:#fde047;">+${runCoins} 🪙</strong>`;
+        document.getElementById("start-btn").textContent = "↻ NEW RUN";
 
         const revBtn = document.getElementById("revive-btn");
-        revBtn.classList.remove("hidden");
-        if (!freeReviveUsed) {
-          revBtn.textContent = "💖 Free Revive (Keep Mass)";
+        if (!reviveUsed) {
+          revBtn.classList.remove("hidden");
         } else {
-          revBtn.textContent = "💖 Revive (50 🪙)";
+          revBtn.classList.add("hidden");
         }
-
-        const startBtn = document.getElementById("start-btn");
-        startBtn.textContent = "↻ New Run";
-        startBtn.className = "secondary-btn";
-
         document.getElementById("start-modal").classList.remove("hidden");
       }
     }
@@ -342,13 +262,276 @@
         s.angle += diff * 0.14;
         if (boosting && s.length > 16) {
           isFast = true;
-          s.length -= 0.055;
-          if (frameCount % 3 === 0) {
-            const tail = s.segs[s.segs.length - 1];
-            spawnBurst(tail.x, tail.y, s.skin.stripe, 1);
-          }
+          s.length -= 0.05;
         }
       } else {
         s.aiTimer--;
         if (s.aiTimer <= 0) {
-          s.aiTimer = 25 + Math.floor(Math.random() * 40);
+          s.aiTimer = 24 + Math.floor(Math.random() * 36);
+          if (s.x < 190 || s.x > WORLD - 190 || s.y < 190 || s.y > WORLD - 190) {
+            s.angle = Math.atan2(WORLD / 2 - s.y, WORLD / 2 - s.x);
+          } else {
+            s.angle += (Math.random() - 0.5) * 1.35;
+          }
+        }
+      }
+
+      const speed = isFast ? 5.7 : 3.35;
+      s.x += Math.cos(s.angle) * speed;
+      s.y += Math.sin(s.angle) * speed;
+
+      if (s.x < 16 || s.x > WORLD - 16 || s.y < 16 || s.y > WORLD - 16) {
+        killSnake(s);
+        return;
+      }
+
+      s.segs.unshift({ x: s.x, y: s.y });
+      while (s.segs.length > Math.floor(s.length)) s.segs.pop();
+
+      const eatDist = Math.min(34, 22 + s.length * 0.03);
+      for (let i = orbs.length - 1; i >= 0; i--) {
+        const o = orbs[i];
+        if (Math.hypot(s.x - o.x, s.y - o.y) < eatDist) {
+          s.length += o.val * 0.95;
+
+          if (s.isPlayer) {
+            const coinGain = o.val >= 3 ? 3 : 1;
+            coins += coinGain;
+            runCoins += coinGain;
+            document.getElementById("run-coins-val").textContent = runCoins.toLocaleString();
+            syncWallet();
+            popups.push({
+              x: s.x,
+              y: s.y - 18,
+              text: `+${coinGain} 🪙`,
+              life: 42
+            });
+          }
+
+          orbs.splice(i, 1);
+          if (orbs.length < 240) spawnOrb();
+        }
+      }
+    }
+
+    function checkCollisions() {
+      const all = [player, ...bots].filter((s) => s && s.alive);
+      for (const a of all) {
+        if (a.shieldTimer > 0) continue;
+        for (const b of all) {
+          if (a === b) continue;
+          for (let i = 3; i < b.segs.length; i += 2) {
+            if (Math.hypot(a.x - b.segs[i].x, a.y - b.segs[i].y) < 14) {
+              killSnake(a);
+              break;
+            }
+          }
+          if (!a.alive) break;
+        }
+      }
+      for (let i = 0; i < bots.length; i++) {
+        if (!bots[i].alive) {
+          const st = BOT_STYLES[i % BOT_STYLES.length];
+          bots[i] = createSnake(false, "Bot", st.main, st.stripe, 22 + Math.floor(Math.random() * 18));
+        }
+      }
+    }
+
+    // Textured Honeycomb Arena Floor
+    function drawHexGrid(camX, camY) {
+      const r = 46;
+      const dx = r * 1.5;
+      const dy = r * Math.sqrt(3);
+      const startCol = Math.floor(camX / dx) - 1;
+      const endCol = Math.ceil((camX + canvas.width) / dx) + 1;
+      const startRow = Math.floor(camY / dy) - 1;
+      const endRow = Math.ceil((camY + canvas.height) / dy) + 1;
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.085)";
+      ctx.lineWidth = 1.2;
+
+      for (let col = startCol; col <= endCol; col++) {
+        for (let row = startRow; row <= endRow; row++) {
+          const cx = col * dx - camX;
+          const cy = row * dy + (col % 2 === 0 ? 0 : dy / 2) - camY;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI / 3) * k;
+            const px = cx + r * Math.cos(a);
+            const py = cy + r * Math.sin(a);
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Textured 3D-Shaded Scales, Eyes & Forked Tongue
+    function drawSnake(s, camX, camY) {
+      if (!s.alive) return;
+      const radius = Math.min(20, 10 + s.length * 0.032);
+      const blinkShield = s.shieldTimer > 0 && Math.floor(tick / 4) % 2 === 0;
+
+      ctx.save();
+      if (blinkShield) ctx.globalAlpha = 0.55;
+
+      // Body segments from tail to head
+      for (let i = s.segs.length - 1; i >= 0; i--) {
+        const seg = s.segs[i];
+        const sx = seg.x - camX;
+        const sy = seg.y - camY;
+        const segR = radius * (i === 0 ? 1.18 : 0.94 - (i / s.segs.length) * 0.16);
+
+        // Outer dark rim for depth
+        ctx.beginPath();
+        ctx.arc(sx, sy, segR + 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#030712";
+        ctx.fill();
+
+        // Main scale band color
+        ctx.beginPath();
+        ctx.arc(sx, sy, segR, 0, Math.PI * 2);
+        ctx.fillStyle = (Math.floor(i / 3) % 2 === 0) ? s.color : s.stripe;
+        ctx.fill();
+
+        // Dorsal diamond scale pattern
+        if (i > 0 && i % 3 === 0) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, segR * 0.45, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.32)";
+          ctx.fill();
+        }
+
+        // Glossy top-left highlight
+        ctx.beginPath();
+        ctx.arc(sx - segR * 0.28, sy - segR * 0.28, segR * 0.34, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+        ctx.fill();
+      }
+
+      // Animated Forked Tongue on Head
+      const hx = s.x - camX;
+      const hy = s.y - camY;
+      const tongueLen = 10 + Math.sin(tick * 0.25) * 4;
+      if (tongueLen > 7) {
+        const tx = hx + Math.cos(s.angle) * (radius + tongueLen);
+        const ty = hy + Math.sin(s.angle) * (radius + tongueLen);
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(hx + Math.cos(s.angle) * radius, hy + Math.sin(s.angle) * radius);
+        ctx.lineTo(tx, ty);
+        ctx.lineTo(tx + Math.cos(s.angle + 0.45) * 5, ty + Math.sin(s.angle + 0.45) * 5);
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + Math.cos(s.angle - 0.45) * 5, ty + Math.sin(s.angle - 0.45) * 5);
+        ctx.stroke();
+      }
+
+      // Expressive Eyes
+      const eyeOffset = radius * 0.56;
+      const eyeForward = radius * 0.42;
+      for (const side of [-1, 1]) {
+        const ex = hx + Math.cos(s.angle) * eyeForward - Math.sin(s.angle) * eyeOffset * side;
+        const ey = hy + Math.sin(s.angle) * eyeForward + Math.cos(s.angle) * eyeOffset * side;
+        ctx.beginPath();
+        ctx.arc(ex, ey, radius * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(ex + Math.cos(s.angle) * 1.6, ey + Math.sin(s.angle) * 1.6, radius * 0.17, 0, Math.PI * 2);
+        ctx.fillStyle = "#090d18";
+        ctx.fill();
+      }
+
+      // Shield Ring if Invulnerable
+      if (s.shieldTimer > 0) {
+        ctx.beginPath();
+        ctx.arc(hx, hy, radius + 10, 0, Math.PI * 2);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function loop() {
+      requestAnimationFrame(loop);
+      tick++;
+      ctx.fillStyle = "#04070f";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!player) return;
+      if (running) {
+        updateSnake(player);
+        bots.forEach(updateSnake);
+        checkCollisions();
+        const m = Math.floor(player.length);
+        document.getElementById("mass-val").textContent = m;
+        if (m > bestMass) { bestMass = m; syncWallet(); }
+      }
+
+      const camX = player.x - canvas.width / 2;
+      const camY = player.y - canvas.height / 2;
+
+      drawHexGrid(camX, camY);
+
+      // Glowing Arena Laser Border
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(-camX, -camY, WORLD, WORLD);
+
+      // Pulsing Energy Orbs
+      for (const o of orbs) {
+        const ox = o.x - camX;
+        const oy = o.y - camY;
+        const pulse = 1 + Math.sin(tick * 0.1 + o.phase) * 0.18;
+        const baseR = (o.val > 1 ? 8 : 5) * pulse;
+
+        ctx.beginPath();
+        ctx.arc(ox, oy, baseR * 1.75, 0, Math.PI * 2);
+        ctx.fillStyle = o.color + "33";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(ox, oy, baseR, 0, Math.PI * 2);
+        ctx.fillStyle = o.color;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(ox, oy, baseR * 0.42, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+      }
+
+      bots.forEach((b) => drawSnake(b, camX, camY));
+      drawSnake(player, camX, camY);
+
+      // Floating +Coin Popups
+      ctx.font = "900 14px Inter, sans-serif";
+      ctx.textAlign = "center";
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 0.9;
+        pop.life--;
+        if (pop.life <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = Math.min(1, pop.life / 18);
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(pop.text, pop.x - camX, pop.y - camY);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startGame);
+    document.getElementById("revive-btn").addEventListener("click", revivePlayer);
+    requestAnimationFrame(loop);
+  </script>
+  <script src="fullscreen.js"></script>
+</body>
+</html>
