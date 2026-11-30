@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Neon Slither Arena 🐍 | Popular Games</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: "Inter", sans-serif;
+      background: #050811;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 820px;
+      background: #0b1120;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+    }
+    .top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 1rem;
+      background: #090d18;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .hud-group { display: flex; align-items: center; gap: 0.45rem; }
+    .hud-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.72rem; border-radius: 10px; font-size: 0.76rem; font-weight: 800;
+      cursor: pointer; text-decoration: none;
+    }
+    .hud-btn:hover { border-color: #38bdf8; }
+    .badge {
+      padding: 0.38rem 0.68rem; border-radius: 10px; font-size: 0.76rem; font-weight: 800;
+    }
+    .coin-badge { background: rgba(234, 179, 8, 0.16); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047; }
+    .shard-badge { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #04070f; }
+    canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .hud-overlay {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; pointer-events: none;
+    }
+    .stat-pill {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.8rem; font-weight: 800;
+    }
+    .modal {
+      position: absolute; inset: 0; background: rgba(5, 8, 17, 0.86); backdrop-filter: blur(5px);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 0.9rem; text-align: center; padding: 1.5rem;
+    }
+    .modal.hidden { display: none; }
+    .play-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none;
+      padding: 0.85rem 1.8rem; border-radius: 14px; font-size: 1rem; font-weight: 900; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="top-hud">
+      <div class="hud-group">
+        <a href="index.html" class="hud-btn">🎮 Popular Games</a>
+        <a href="updates.html" class="hud-btn">📢 Updates</a>
+      </div>
+      <div class="hud-group">
+        <div class="badge shard-badge">💠 <span id="shards">0</span></div>
+        <div class="badge coin-badge">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="arena" width="800" height="500"></canvas>
+      <div class="hud-overlay">
+        <div class="stat-pill">🐍 Mass: <span id="mass-val">20</span> • 👑 Best: <span id="best-val">0</span></div>
+        <div class="stat-pill" style="color:#4ade80;">Hold Click / Space to Boost ⚡</div>
+      </div>
+      <div class="modal" id="start-modal">
+        <h1 style="font-size:1.9rem; font-weight:900;">🐍 Neon Slither Arena</h1>
+        <p style="color:#94a3b8; max-width:420px; font-size:0.88rem;">
+          Steer with your mouse or touch. Cut off rival cyber-snakes so they explode into glowing orb trails!
+        </p>
+        <button class="play-btn" id="start-btn">▶ ENTER ARENA</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    let bestMass = parseInt(localStorage.getItem("ns_best") || "0", 10);
+
+    function syncWallet() {
+      localStorage.setItem("rb_coins", coins);
+      localStorage.setItem("os_shards", shards);
+      localStorage.setItem("ns_best", bestMass);
+      document.getElementById("coins").textContent = coins.toLocaleString();
+      document.getElementById("shards").textContent = shards.toLocaleString();
+      document.getElementById("best-val").textContent = bestMass.toLocaleString();
+    }
+    syncWallet();
+
+    const canvas = document.getElementById("arena");
+    const ctx = canvas.getContext("2d");
+    const WORLD = 2000;
+    const BOT_COLORS = ["#f43f5e", "#facc15", "#c084fc", "#fb923c", "#38bdf8", "#ec4899"];
+
+    let running = false;
+    let player = null;
+    let bots = [];
+    let orbs = [];
+    let mouseAngle = 0;
+    let boosting = false;
+
+    function spawnOrb(x, y, val = 1, color = null) {
+      const palette = ["#38bdf8", "#4ade80", "#facc15", "#f43f5e", "#c084fc"];
+      orbs.push({
+        x: x ?? Math.random() * WORLD,
+        y: y ?? Math.random() * WORLD,
+        val,
+        color: color || palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+
+    function createSnake(isPlayer, name, color) {
+      const x = 300 + Math.random() * (WORLD - 600);
+      const y = 300 + Math.random() * (WORLD - 600);
+      const segs = [];
+      for (let i = 0; i < 22; i++) segs.push({ x: x - i * 6, y });
+      return {
+        isPlayer, name, color,
+        x, y, angle: Math.random() * Math.PI * 2,
+        segs, length: 22, alive: true, aiTimer: 0
+      };
+    }
+
+    function startGame() {
+      orbs = [];
+      for (let i = 0; i < 240; i++) spawnOrb();
+      player = createSnake(true, "You", "#4ade80");
+      bots = [];
+      for (let i = 0; i < 9; i++) {
+        bots.push(createSnake(false, "Bot " + (i + 1), BOT_COLORS[i % BOT_COLORS.length]));
+      }
+      running = true;
+      document.getElementById("start-modal").classList.add("hidden");
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) - rect.width / 2;
+      const cy = (e.clientY - rect.top) - rect.height / 2;
+      mouseAngle = Math.atan2(cy, cx);
+    });
+    window.addEventListener("pointerdown", () => { boosting = true; });
+    window.addEventListener("pointerup", () => { boosting = false; });
+    window.addEventListener("keydown", (e) => { if (e.code === "Space") boosting = true; });
+    window.addEventListener("keyup", (e) => { if (e.code === "Space") boosting = false; });
+
+    function killSnake(s) {
+      s.alive = false;
+      for (let i = 0; i < s.segs.length; i += 2) {
+        spawnOrb(s.segs[i].x + (Math.random() - 0.5) * 16, s.segs[i].y + (Math.random() - 0.5) * 16, 3, s.color);
+      }
+      if (s.isPlayer) {
+        running = false;
+        const mass = Math.floor(s.length);
+        const earned = Math.max(10, Math.floor(mass / 3));
+        coins += earned;
+        if (mass > bestMass) bestMass = mass;
+        if (mass >= 120) shards += 1;
+        syncWallet();
+        const modal = document.getElementById("start-modal");
+        modal.querySelector("h1").textContent = "💥 Crashed!";
+        modal.querySelector("p").textContent = `Final Mass: ${mass} • Earned +${earned} 🪙 Coins!`;
+        document.getElementById("start-btn").textContent = "↻ PLAY AGAIN";
+        modal.classList.remove("hidden");
+      }
+    }
+
+    function updateSnake(s) {
+      if (!s.alive) return;
+      let isFast = false;
+
+      if (s.isPlayer) {
+        let diff = mouseAngle - s.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        s.angle += diff * 0.14;
+        if (boosting && s.length > 15) {
+          isFast = true;
+          s.length -= 0.06;
+        }
+      } else {
+        s.aiTimer--;
+        if (s.aiTimer <= 0) {
+          s.aiTimer = 25 + Math.floor(Math.random() * 40);
+          if (s.x < 180 || s.x > WORLD - 180 || s.y < 180 || s.y > WORLD - 180) {
+            s.angle = Math.atan2(WORLD / 2 - s.y, WORLD / 2 - s.x);
+          } else {
+            s.angle += (Math.random() - 0.5) * 1.4;
+          }
+        }
+      }
+
+      const speed = isFast ? 5.6 : 3.3;
+      s.x += Math.cos(s.angle) * speed;
+      s.y += Math.sin(s.angle) * speed;
+
+      if (s.x < 15 || s.x > WORLD - 15 || s.y < 15 || s.y > WORLD - 15) {
+        killSnake(s);
+        return;
+      }
+
+      s.segs.unshift({ x: s.x, y: s.y });
+      while (s.segs.length > Math.floor(s.length)) s.segs.pop();
+
+      for (let i = orbs.length - 1; i >= 0; i--) {
+        const o = orbs[i];
+        if (Math.hypot(s.x - o.x, s.y - o.y) < 22) {
+          s.length += o.val * 0.85;
+          orbs.splice(i, 1);
+          if (orbs.length < 220) spawnOrb();
+        }
+      }
+    }
+
+    function checkCollisions() {
+      const all = [player, ...bots].filter((s) => s && s.alive);
+      for (const a of all) {
+        for (const b of all) {
+          if (a === b) continue;
+          for (let i = 3; i < b.segs.length; i += 2) {
+            if (Math.hypot(a.x - b.segs[i].x, a.y - b.segs[i].y) < 13) {
+              killSnake(a);
+              break;
+            }
+          }
+          if (!a.alive) break;
+        }
+      }
+      for (let i = 0; i < bots.length; i++) {
+        if (!bots[i].alive) bots[i] = createSnake(false, "Bot", BOT_COLORS[i % BOT_COLORS.length]);
+      }
+    }
+
+    function drawSnake(s, camX, camY) {
+      if (!s.alive) return;
+      const radius = Math.min(18, 9 + s.length * 0.03);
+      for (let i = s.segs.length - 1; i >= 0; i--) {
+        const seg = s.segs[i];
+        ctx.beginPath();
+        ctx.arc(seg.x - camX, seg.y - camY, radius * (i === 0 ? 1.15 : 0.92), 0, Math.PI * 2);
+        ctx.fillStyle = i % 4 === 0 ? "#ffffff" : s.color;
+        ctx.fill();
+      }
+    }
+
+    function loop() {
+      requestAnimationFrame(loop);
+      ctx.fillStyle = "#04070f";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!player) return;
+      if (running) {
+        updateSnake(player);
+        bots.forEach(updateSnake);
+        checkCollisions();
+        const m = Math.floor(player.length);
+        document.getElementById("mass-val").textContent = m;
+        if (m > bestMass) { bestMass = m; syncWallet(); }
+      }
+
+      const camX = player.x - canvas.width / 2;
+      const camY = player.y - canvas.height / 2;
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx <= WORLD; gx += 80) {
+        ctx.beginPath(); ctx.moveTo(gx - camX, -camY); ctx.lineTo(gx - camX, WORLD - camY); ctx.stroke();
+      }
+      for (let gy = 0; gy <= WORLD; gy += 80) {
+        ctx.beginPath(); ctx.moveTo(-camX, gy - camY); ctx.lineTo(WORLD - camX, gy - camY); ctx.stroke();
+      }
+
+      // Arena border
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(-camX, -camY, WORLD, WORLD);
+
+      // Orbs
+      for (const o of orbs) {
+        ctx.beginPath();
+        ctx.arc(o.x - camX, o.y - camY, o.val > 1 ? 7 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = o.color;
+        ctx.fill();
+      }
+
+      bots.forEach((b) => drawSnake(b, camX, camY));
+      drawSnake(player, camX, camY);
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startGame);
+    requestAnimationFrame(loop);
+  </script>
+  <script src="fullscreen.js"></script>
+</body>
+</html>

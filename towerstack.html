@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Sky Tower Stacker 🏗️ | Popular Games</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: "Inter", sans-serif;
+      background: #050811; color: #f8fafc; min-height: 100vh;
+      display: flex; justify-content: center; align-items: center; padding: 0.75rem;
+    }
+    .game-shell {
+      width: 100%; max-width: 560px; background: #0b1120;
+      border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 24px;
+      overflow: hidden; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+    }
+    .top-hud {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.65rem 1rem; background: #090d18;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16); flex-wrap: wrap; gap: 0.5rem;
+    }
+    .hud-group { display: flex; align-items: center; gap: 0.45rem; }
+    .hud-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.72rem; border-radius: 10px; font-size: 0.76rem; font-weight: 800;
+      cursor: pointer; text-decoration: none;
+    }
+    .badge { padding: 0.38rem 0.68rem; border-radius: 10px; font-size: 0.76rem; font-weight: 800; }
+    .coin-badge { background: rgba(234, 179, 8, 0.16); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047; }
+    .shard-badge { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+    .stage { position: relative; width: 100%; height: 520px; background: linear-gradient(180deg, #0f172a 0%, #050811 100%); }
+    canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .score-float {
+      position: absolute; top: 18px; left: 0; right: 0; text-align: center; pointer-events: none;
+    }
+    .big-num { font-size: 3rem; font-weight: 900; color: #f8fafc; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+    .sub-num { font-size: 0.82rem; font-weight: 800; color: #fde047; }
+    .overlay {
+      position: absolute; inset: 0; background: rgba(5, 8, 17, 0.85); backdrop-filter: blur(5px);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      gap: 0.9rem; text-align: center; padding: 1.5rem;
+    }
+    .overlay.hidden { display: none; }
+    .tap-btn {
+      background: linear-gradient(135deg, #facc15, #f59e0b); color: #0f172a; border: none;
+      padding: 0.85rem 1.8rem; border-radius: 14px; font-size: 1rem; font-weight: 900; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="top-hud">
+      <div class="hud-group">
+        <a href="index.html" class="hud-btn">🎮 Popular Games</a>
+        <a href="updates.html" class="hud-btn">📢 Updates</a>
+      </div>
+      <div class="hud-group">
+        <div class="badge shard-badge">💠 <span id="shards">0</span></div>
+        <div class="badge coin-badge">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="tower" width="560" height="520"></canvas>
+      <div class="score-float">
+        <div class="big-num" id="floors-val">0</div>
+        <div class="sub-num" id="combo-val">👑 Best: 0 Floors</div>
+      </div>
+      <div class="overlay" id="overlay">
+        <h1 style="font-size:1.85rem; font-weight:900;">🏗️ Sky Tower Stacker</h1>
+        <p style="color:#94a3b8; max-width:360px; font-size:0.86rem;">
+          Click or press Space to drop each sliding block. Stack 3 Perfect drops in a row to widen your platform!
+        </p>
+        <button class="tap-btn" id="start-btn">▶ START STACKING</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    let bestFloors = parseInt(localStorage.getItem("ts_best") || "0", 10);
+
+    function syncWallet() {
+      localStorage.setItem("rb_coins", coins);
+      localStorage.setItem("os_shards", shards);
+      localStorage.setItem("ts_best", bestFloors);
+      document.getElementById("coins").textContent = coins.toLocaleString();
+      document.getElementById("shards").textContent = shards.toLocaleString();
+    }
+    syncWallet();
+
+    const canvas = document.getElementById("tower");
+    const ctx = canvas.getContext("2d");
+    const COLORS = ["#38bdf8", "#818cf8", "#c084fc", "#f43f5e", "#fb923c", "#facc15", "#4ade80"];
+
+    let stack = [];
+    let active = null;
+    let debris = [];
+    let perfectStreak = 0;
+    let playing = false;
+
+    function startTower() {
+      stack = [{ x: 170, w: 220, y: 470, color: COLORS[0] }];
+      debris = [];
+      perfectStreak = 0;
+      playing = true;
+      document.getElementById("floors-val").textContent = "0";
+      document.getElementById("combo-val").textContent = `👑 Best: ${bestFloors} Floors`;
+      document.getElementById("overlay").classList.add("hidden");
+      spawnNextBlock();
+    }
+
+    function spawnNextBlock() {
+      const top = stack[stack.length - 1];
+      const floor = stack.length;
+      const fromLeft = floor % 2 === 1;
+      active = {
+        x: fromLeft ? 20 : 540 - top.w,
+        w: top.w,
+        y: top.y - 26,
+        vx: (fromLeft ? 1 : -1) * Math.min(8.5, 3.4 + floor * 0.14),
+        color: COLORS[floor % COLORS.length]
+      };
+    }
+
+    function dropBlock() {
+      if (!playing || !active) return;
+      const top = stack[stack.length - 1];
+      const delta = active.x - top.x;
+
+      if (Math.abs(delta) <= 7) {
+        // Perfect drop!
+        perfectStreak++;
+        let newW = top.w;
+        if (perfectStreak >= 3) newW = Math.min(240, newW + 16);
+        stack.push({ x: top.x - (newW - top.w) / 2, w: newW, y: active.y, color: active.color });
+        document.getElementById("combo-val").textContent = `✨ PERFECT ×${perfectStreak}!`;
+      } else {
+        perfectStreak = 0;
+        const overlap = top.w - Math.abs(delta);
+        if (overlap <= 0) {
+          // Missed tower completely -> Game Over
+          debris.push({ x: active.x, y: active.y, w: active.w, vy: 2, color: active.color });
+          active = null;
+          playing = false;
+          const floors = stack.length - 1;
+          const earned = Math.max(8, floors * 2);
+          coins += earned;
+          if (floors > bestFloors) bestFloors = floors;
+          if (floors >= 25) shards += 1;
+          syncWallet();
+          const ov = document.getElementById("overlay");
+          ov.querySelector("h1").textContent = "🏢 Tower Toppled!";
+          ov.querySelector("p").textContent = `Height: ${floors} Floors • Earned +${earned} 🪙 Coins!`;
+          document.getElementById("start-btn").textContent = "↻ BUILD AGAIN";
+          ov.classList.remove("hidden");
+          return;
+        }
+
+        const newX = Math.max(top.x, active.x);
+        const cutW = active.w - overlap;
+        const cutX = delta > 0 ? newX + overlap : active.x;
+        debris.push({ x: cutX, y: active.y, w: cutW, vy: 2, color: active.color });
+        stack.push({ x: newX, w: overlap, y: active.y, color: active.color });
+        document.getElementById("combo-val").textContent = `👑 Best: ${bestFloors} Floors`;
+      }
+
+      const floors = stack.length - 1;
+      document.getElementById("floors-val").textContent = floors;
+      if (floors > bestFloors) { bestFloors = floors; syncWallet(); }
+      spawnNextBlock();
+    }
+
+    canvas.addEventListener("pointerdown", dropBlock);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); dropBlock(); }
+    });
+
+    function loop() {
+      requestAnimationFrame(loop);
+      ctx.clearRect(0, 0, 560, 520);
+
+      const camOffset = Math.max(0, (stack.length - 10) * 26);
+
+      if (playing && active) {
+        active.x += active.vx;
+        if (active.x <= 10 || active.x + active.w >= 550) active.vx *= -1;
+      }
+
+      for (const b of stack) {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y + camOffset, b.w, 24);
+        ctx.fillStyle = "rgba(255,255,255,0.25)";
+        ctx.fillRect(b.x, b.y + camOffset, b.w, 4);
+      }
+
+      if (active) {
+        ctx.fillStyle = active.color;
+        ctx.fillRect(active.x, active.y + camOffset, active.w, 24);
+      }
+
+      for (let i = debris.length - 1; i >= 0; i--) {
+        const d = debris[i];
+        d.y += d.vy;
+        d.vy += 0.45;
+        ctx.fillStyle = d.color;
+        ctx.fillRect(d.x, d.y + camOffset, d.w, 24);
+        if (d.y + camOffset > 560) debris.splice(i, 1);
+      }
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startTower);
+    requestAnimationFrame(loop);
+  </script>
+  <script src="fullscreen.js"></script>
+</body>
+</html>

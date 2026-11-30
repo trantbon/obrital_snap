@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinite Alchemy Craft 🧪 | Popular Games</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: "Inter", sans-serif;
+      background: #050811;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem;
+    }
+    .game-shell {
+      width: 100%; max-width: 820px; background: #0b1120;
+      border: 1px solid rgba(192, 132, 252, 0.35); border-radius: 24px;
+      overflow: hidden; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+    }
+    .top-hud {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.65rem 1rem; background: #090d18;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16); flex-wrap: wrap; gap: 0.5rem;
+    }
+    .hud-group { display: flex; align-items: center; gap: 0.45rem; }
+    .hud-btn {
+      background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0.4rem 0.72rem; border-radius: 10px; font-size: 0.76rem; font-weight: 800;
+      cursor: pointer; text-decoration: none;
+    }
+    .badge { padding: 0.38rem 0.68rem; border-radius: 10px; font-size: 0.76rem; font-weight: 800; }
+    .coin-badge { background: rgba(234, 179, 8, 0.16); border: 1px solid rgba(250, 204, 21, 0.45); color: #fde047; }
+    .shard-badge { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+
+    .craft-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
+    .mixer-stage {
+      background: #0f172a; border: 2px dashed rgba(192, 132, 252, 0.4); border-radius: 18px;
+      padding: 1.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+    }
+    .slots-row { display: flex; align-items: center; gap: 0.85rem; flex-wrap: wrap; justify-content: center; }
+    .mix-slot {
+      min-width: 140px; height: 54px; background: #1e293b; border: 2px solid rgba(148, 163, 184, 0.3);
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer; padding: 0 0.8rem;
+    }
+    .mix-slot.filled { border-color: #c084fc; background: rgba(192, 132, 252, 0.16); }
+    .result-banner {
+      font-size: 1rem; font-weight: 900; color: #fde047; min-height: 24px; text-align: center;
+    }
+    .elements-grid {
+      display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 260px; overflow-y: auto;
+      background: #090d18; padding: 0.85rem; border-radius: 16px; border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .el-chip {
+      background: #1e293b; border: 1px solid rgba(148, 163, 184, 0.25); color: #f8fafc;
+      padding: 0.48rem 0.78rem; border-radius: 11px; font-size: 0.82rem; font-weight: 800;
+      cursor: pointer; transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+    .el-chip:hover { border-color: #c084fc; transform: translateY(-2px); }
+    .hint-btn {
+      background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff; border: none;
+      padding: 0.5rem 1rem; border-radius: 11px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="top-hud">
+      <div class="hud-group">
+        <a href="index.html" class="hud-btn">🎮 Popular Games</a>
+        <a href="updates.html" class="hud-btn">📢 Updates</a>
+        <button class="hud-btn" id="reset-btn">↻ Reset Book</button>
+      </div>
+      <div class="hud-group">
+        <div class="badge shard-badge">💠 <span id="shards">0</span></div>
+        <div class="badge coin-badge">🪙 <span id="coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="craft-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h1 style="font-size:1.35rem; font-weight:900;">🧪 Infinite Alchemy Craft</h1>
+          <p style="font-size:0.78rem; color:#94a3b8;">Click two elements to combine them (+15 🪙 per new discovery!)</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <span style="font-size:0.82rem; font-weight:800; color:#c084fc;">📖 Discovered: <span id="disc-count">4</span> / <span id="total-count">0</span></span>
+          <button class="hint-btn" id="hint-btn">💡 Hint (25 🪙)</button>
+        </div>
+      </div>
+
+      <div class="mixer-stage">
+        <div class="slots-row">
+          <div class="mix-slot" id="slot-a">Select Element 1</div>
+          <span style="font-size:1.3rem; font-weight:900; color:#c084fc;">+</span>
+          <div class="mix-slot" id="slot-b">Select Element 2</div>
+        </div>
+        <div class="result-banner" id="result-msg">Tap any two elements below to fuse them!</div>
+      </div>
+
+      <div class="elements-grid" id="elements-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    let coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+
+    function syncWallet() {
+      localStorage.setItem("rb_coins", coins);
+      localStorage.setItem("os_shards", shards);
+      document.getElementById("coins").textContent = coins.toLocaleString();
+      document.getElementById("shards").textContent = shards.toLocaleString();
+    }
+    syncWallet();
+
+    const RECIPES = [
+      ["🔥 Fire", "💧 Water", "💨 Steam"],
+      ["🌍 Earth", "💧 Water", "🌱 Plant"],
+      ["🌍 Earth", "🔥 Fire", "🌋 Lava"],
+      ["🌬️ Wind", "🌍 Earth", "🌪️ Dust"],
+      ["🌬️ Wind", "💧 Water", "🌧️ Rain"],
+      ["🌧️ Rain", "🌱 Plant", "🌳 Tree"],
+      ["🌋 Lava", "💧 Water", "🪨 Stone"],
+      ["🪨 Stone", "🔥 Fire", "⚙️ Metal"],
+      ["🌬️ Wind", "🔥 Fire", "⚡ Energy"],
+      ["⚙️ Metal", "⚡ Energy", "🤖 Robot"],
+      ["🌱 Plant", "🔥 Fire", "💨 Smoke"],
+      ["🌳 Tree", "🌳 Tree", "🌲 Forest"],
+      ["🌍 Earth", "🌍 Earth", "⛰️ Mountain"],
+      ["⛰️ Mountain", "🔥 Fire", "🌋 Volcano"],
+      ["💧 Water", "💧 Water", "🌊 Ocean"],
+      ["🌊 Ocean", "🌍 Earth", "🏝️ Island"],
+      ["🌬️ Wind", "🪨 Stone", "🏖️ Sand"],
+      ["🏖️ Sand", "🔥 Fire", "🪟 Glass"],
+      ["🪟 Glass", "⚡ Energy", "📺 Screen"],
+      ["📺 Screen", "🤖 Robot", "💻 Computer"],
+      ["💻 Computer", "⚡ Energy", "🌐 Internet"],
+      ["🌱 Plant", "🌍 Earth", "🌾 Wheat"],
+      ["🌾 Wheat", "🔥 Fire", "🍞 Bread"],
+      ["🍞 Bread", "🔥 Fire", "🍕 Pizza"],
+      ["⚡ Energy", "🌊 Ocean", "🧬 Life"],
+      ["🧬 Life", "🌍 Earth", "🧑 Human"],
+      ["🧑 Human", "🤖 Robot", "🦾 Cyborg"],
+      ["🧑 Human", "💻 Computer", "🕹️ Gamer"],
+      ["⭐ Star", "🔥 Fire", "☀️ Sun"],
+      ["⚡ Energy", "💨 Steam", "☁️ Cloud"],
+      ["☁️ Cloud", "⚡ Energy", "⛈️ Storm"],
+      ["⛈️ Storm", "🌊 Ocean", "🌀 Hurricane"],
+      ["🪨 Stone", "🌬️ Wind", "💎 Diamond"],
+      ["💎 Diamond", "⚙️ Metal", "👑 Crown"],
+      ["🕹️ Gamer", "👑 Crown", "🏆 Champion"]
+    ];
+
+    const STARTERS = ["🔥 Fire", "💧 Water", "🌍 Earth", "🌬️ Wind"];
+    let discovered = JSON.parse(localStorage.getItem("ia_discovered") || "null") || [...STARTERS];
+    let pickA = null;
+    let pickB = null;
+
+    const allUniqueTargets = new Set([...STARTERS, ...RECIPES.map((r) => r[2])]);
+    document.getElementById("total-count").textContent = allUniqueTargets.size;
+
+    function saveProgress() {
+      localStorage.setItem("ia_discovered", JSON.stringify(discovered));
+      document.getElementById("disc-count").textContent = discovered.length;
+    }
+
+    function updateSlots() {
+      const sA = document.getElementById("slot-a");
+      const sB = document.getElementById("slot-b");
+      sA.textContent = pickA || "Select Element 1";
+      sB.textContent = pickB || "Select Element 2";
+      sA.classList.toggle("filled", !!pickA);
+      sB.classList.toggle("filled", !!pickB);
+    }
+
+    function combine(a, b) {
+      const match = RECIPES.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+      const msg = document.getElementById("result-msg");
+      if (match) {
+        const created = match[2];
+        if (!discovered.includes(created)) {
+          discovered.push(created);
+          coins += 15;
+          if (discovered.length % 10 === 0) shards += 1;
+          syncWallet();
+          saveProgress();
+          msg.textContent = `✨ NEW DISCOVERY: ${created}! (+15 🪙)`;
+        } else {
+          msg.textContent = `Fused ${created} (Already in your book)`;
+        }
+      } else {
+        msg.textContent = `💨 ${a} + ${b} fizzled out — try another combo!`;
+      }
+      pickA = null;
+      pickB = null;
+      updateSlots();
+      renderElements();
+    }
+
+    function renderElements() {
+      const grid = document.getElementById("elements-grid");
+      grid.innerHTML = "";
+      discovered.forEach((el) => {
+        const btn = document.createElement("button");
+        btn.className = "el-chip";
+        btn.textContent = el;
+        btn.addEventListener("click", () => {
+          if (!pickA) {
+            pickA = el;
+            updateSlots();
+          } else {
+            pickB = el;
+            updateSlots();
+            setTimeout(() => combine(pickA, pickB), 160);
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("slot-a").addEventListener("click", () => { pickA = null; updateSlots(); });
+    document.getElementById("slot-b").addEventListener("click", () => { pickB = null; updateSlots(); });
+
+    document.getElementById("hint-btn").addEventListener("click", () => {
+      const possible = RECIPES.filter(([a, b, res]) => discovered.includes(a) && discovered.includes(b) && !discovered.includes(res));
+      if (possible.length === 0) {
+        document.getElementById("result-msg").textContent = "🎉 You discovered every element in the book!";
+        return;
+      }
+      if (coins < 25) {
+        document.getElementById("result-msg").textContent = "Need 25 🪙 Coins for a hint!";
+        return;
+      }
+      coins -= 25;
+      syncWallet();
+      const hint = possible[Math.floor(Math.random() * possible.length)];
+      document.getElementById("result-msg").textContent = `💡 Hint: Try combining ${hint[0]} + ${hint[1]}!`;
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      discovered = [...STARTERS];
+      pickA = null;
+      pickB = null;
+      saveProgress();
+      updateSlots();
+      renderElements();
+    });
+
+    saveProgress();
+    renderElements();
+  </script>
+  <script src="fullscreen.js"></script>
+</body>
+</html>
