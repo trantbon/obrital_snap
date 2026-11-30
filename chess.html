@@ -107,7 +107,7 @@
       font-weight: 800;
     }
 
-    /* SETUP VIEW (CHOOSE BOT + BOARD COLOR, THEN PRESS GO!) */
+    /* SETUP VIEW */
     .setup-view {
       padding: 1.25rem;
       display: flex;
@@ -254,7 +254,7 @@
       transform: translateY(-1px);
     }
 
-    /* ACTIVE MATCH VIEW (NO SIDEBAR — FULL FOCUS BOARD + BOTTOM ACTION BAR) */
+    /* ACTIVE MATCH VIEW */
     .play-view {
       padding: 1rem 1.25rem 1.25rem;
       display: flex;
@@ -367,6 +367,7 @@
       overflow: hidden;
       border: 4px solid #1e293b;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+      position: relative;
     }
 
     .sq {
@@ -386,17 +387,67 @@
       background: var(--sq-dark);
     }
 
-    .sq.selected {
-      box-shadow: inset 0 0 0 4px #38bdf8;
-      filter: brightness(1.1);
+    /* CHESS.COM-STYLE WARM YELLOW LAST-MOVE HIGHLIGHT (FROM + TO SQUARES) */
+    .sq.last-move::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 235, 59, 0.48);
+      pointer-events: none;
+      z-index: 1;
     }
 
-    .sq.last-move {
-      box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.85);
+    .sq.selected::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 189, 248, 0.42);
+      box-shadow: inset 0 0 0 3px #0284c7;
+      pointer-events: none;
+      z-index: 1;
     }
 
+    /* CHECK & CHECKMATE KING HIGHLIGHTS */
     .sq.in-check {
-      background: #ef4444 !important;
+      background: radial-gradient(circle, #ef4444 35%, #b91c1c 100%) !important;
+    }
+
+    .sq.mate-loser {
+      background: radial-gradient(circle, #ef4444 40%, #991b1b 100%) !important;
+      box-shadow: inset 0 0 0 3px #fecaca;
+    }
+
+    .sq.mate-winner {
+      background: radial-gradient(circle, #22c55e 40%, #15803d 100%) !important;
+      box-shadow: inset 0 0 0 3px #bbf7d0;
+    }
+
+    .mate-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      font-size: 0.65rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      z-index: 6;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .mate-badge.win {
+      background: #16a34a;
+      border: 1.5px solid #dcfce7;
+    }
+
+    .mate-badge.lose {
+      background: #dc2626;
+      border: 1.5px solid #fee2e2;
     }
 
     .sq.valid-dot::after {
@@ -405,8 +456,9 @@
       width: 28%;
       height: 28%;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.38);
+      background: rgba(15, 23, 42, 0.36);
       pointer-events: none;
+      z-index: 4;
     }
 
     .sq.valid-capture::after {
@@ -416,6 +468,7 @@
       border-radius: 50%;
       border: 4px solid rgba(220, 38, 38, 0.85);
       pointer-events: none;
+      z-index: 4;
     }
 
     .piece-svg {
@@ -423,6 +476,8 @@
       height: 100%;
       filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
       pointer-events: none;
+      position: relative;
+      z-index: 3;
       transition: transform 0.12s ease;
     }
 
@@ -485,9 +540,7 @@
       </div>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- 1. PRE-GAME SETUP SCREEN (CHOOSE BOT/2P + BOARD COLOR, THEN PRESS GO) -->
-    <!-- =================================================================== -->
+    <!-- 1. PRE-GAME SETUP SCREEN -->
     <div class="setup-view" id="setup-view">
       <div class="setup-header">
         <div>
@@ -517,9 +570,7 @@
       <button class="go-btn" id="go-play-btn">▶ GO! START MATCH</button>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- 2. ACTIVE MATCH VIEW (NO SIDEBAR — BOARD + 4 BOTTOM BUTTONS)        -->
-    <!-- =================================================================== -->
+    <!-- 2. ACTIVE MATCH VIEW -->
     <div class="play-view hidden" id="play-view">
       <div class="opponent-bar">
         <div class="avatar-box" id="active-bot-avatar"></div>
@@ -540,7 +591,6 @@
 
       <div class="chess-board" id="board"></div>
 
-      <!-- BOTTOM 4-BUTTON BAR: HOME, GO BACK, GO FORWARD, REMATCH -->
       <div class="bottom-dock">
         <button class="dock-btn" id="btn-home">🏠 Home</button>
         <button class="dock-btn" id="btn-back" disabled>◀ Go Back</button>
@@ -744,7 +794,7 @@
       }
     ];
 
-    let activeBot = BOTS[1]; // Default: Martin
+    let activeBot = BOTS[1];
 
     function setBotSpeech(text, animClass = "") {
       botChatEl.textContent = `"${text}"`;
@@ -755,7 +805,6 @@
       }
     }
 
-    // Generates contextual Chess.com-style commentary specifically reacting to YOUR move!
     function reactToPlayerMove(pieceCode, fromR, fromC, move, capturedPiece, gaveCheck, moveNum) {
       if (!vsBot) {
         botChatEl.textContent = `Black's turn — White just played ${PIECE_NAMES[pieceCode[1]]} to ${coordName(move.r, move.c)}.`;
@@ -866,7 +915,7 @@
     }
 
     // =========================================================================
-    // 4. FULL CHESS ENGINE + TIMELINE HISTORY (GO BACK / GO FORWARD)
+    // 4. FULL CHESS ENGINE + SMOOTH PIECE GLIDE ANIMATION + CHECKMATE COLORS
     // =========================================================================
     const PIECE_VALUES = { P: 10, N: 32, B: 33, R: 50, Q: 90, K: 900 };
     const PIECE_NAMES = { P: "Pawn", N: "Knight", B: "Bishop", R: "Rook", Q: "Queen", K: "King" };
@@ -878,9 +927,10 @@
     let legalMoves = [];
     let lastMove = null;
     let gameOver = false;
+    let checkmateWinnerColor = null; // "w" or "b" when checkmate occurs
+    let isAnimating = false;
     let castling = { wK: true, wQ: true, bK: true, bQ: true };
 
-    // Timeline snapshots for Go Back / Go Forward
     let snapshots = [];
     let snapshotIndex = 0;
 
@@ -889,7 +939,6 @@
     }
 
     function recordSnapshot(speechText) {
-      // If user went back and made a new move, trim future redo states
       snapshots = snapshots.slice(0, snapshotIndex + 1);
       snapshots.push({
         board: cloneBoard(board),
@@ -897,6 +946,7 @@
         lastMove: lastMove ? { ...lastMove } : null,
         castling: { ...castling },
         gameOver,
+        checkmateWinnerColor,
         status: statusBanner.textContent,
         speech: speechText
       });
@@ -905,7 +955,7 @@
     }
 
     function restoreSnapshot(idx) {
-      if (idx < 0 || idx >= snapshots.length) return;
+      if (isAnimating || idx < 0 || idx >= snapshots.length) return;
       snapshotIndex = idx;
       const snap = snapshots[snapshotIndex];
       board = cloneBoard(snap.board);
@@ -913,6 +963,7 @@
       lastMove = snap.lastMove ? { ...snap.lastMove } : null;
       castling = { ...snap.castling };
       gameOver = snap.gameOver;
+      checkmateWinnerColor = snap.checkmateWinnerColor || null;
       selected = null;
       legalMoves = [];
       statusBanner.textContent = snap.status;
@@ -943,6 +994,8 @@
       legalMoves = [];
       lastMove = null;
       gameOver = false;
+      checkmateWinnerColor = null;
+      isAnimating = false;
       castling = { wK: true, wQ: true, bK: true, bQ: true };
       snapshots = [];
       snapshotIndex = -1;
@@ -1112,70 +1165,124 @@
       return "abcdefgh"[c] + (8 - r);
     }
 
-    function executeMove(fromR, fromC, move) {
-      const piece = board[fromR][fromC];
-      const captured = board[move.r][move.c];
+    // Smoothly slides the piece SVG from (fromR, fromC) to (move.r, move.c) before committing state!
+    function animateSlideMove(fromR, fromC, move, onDone) {
+      const fromSq = boardEl.querySelector(`.sq[data-r="${fromR}"][data-c="${fromC}"]`);
+      const toSq = boardEl.querySelector(`.sq[data-r="${move.r}"][data-c="${move.c}"]`);
+      const pieceSvg = fromSq ? fromSq.querySelector(".piece-svg") : null;
 
-      if (piece === "wK") { castling.wK = false; castling.wQ = false; }
-      if (piece === "bK") { castling.bK = false; castling.bQ = false; }
-      if (fromR === 7 && fromC === 0) castling.wQ = false;
-      if (fromR === 7 && fromC === 7) castling.wK = false;
-      if (fromR === 0 && fromC === 0) castling.bQ = false;
-      if (fromR === 0 && fromC === 7) castling.bK = false;
+      if (!fromSq || !toSq || !pieceSvg) {
+        onDone();
+        return;
+      }
 
-      board = applyMoveToBoard(board, fromR, fromC, move);
-      lastMove = { fromR, fromC, toR: move.r, toC: move.c };
-
-      const moverWasWhite = turn === "w";
-      turn = turn === "w" ? "b" : "w";
+      isAnimating = true;
       selected = null;
       legalMoves = [];
+      // Clear selection dots immediately while sliding
+      boardEl.querySelectorAll(".sq").forEach((el) => {
+        el.classList.remove("selected", "valid-dot", "valid-capture");
+      });
 
-      const nextMoves = getAllLegalMoves(board, turn, castling);
-      const inCheck = isKingInCheck(board, turn);
+      const fromRect = fromSq.getBoundingClientRect();
+      const toRect = toSq.getBoundingClientRect();
+      const dx = toRect.left - fromRect.left;
+      const dy = toRect.top - fromRect.top;
 
-      // Bot talks about YOUR move right when you move!
-      if (moverWasWhite) {
-        reactToPlayerMove(piece, fromR, fromC, move, captured, inCheck, Math.floor((snapshotIndex + 2) / 2));
-      } else if (vsBot) {
-        if (captured) {
-          setBotSpeech(`Got your ${PIECE_NAMES[captured[1]]} on ${coordName(move.r, move.c)}!`, "happy");
-        } else if (inCheck) {
-          setBotSpeech(`Check on ${coordName(move.r, move.c)}! Where is your King going?`, "happy");
-        } else {
-          setBotSpeech(`I played ${PIECE_NAMES[piece[1]]} to ${coordName(move.r, move.c)}. Your turn!`);
+      fromSq.style.zIndex = "20";
+      pieceSvg.style.zIndex = "30";
+      pieceSvg.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+      pieceSvg.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+
+      // Also slide the Rook smoothly during Castling!
+      if (move.castle) {
+        const rookFromC = move.castle === "K" ? 7 : 0;
+        const rookToC = move.castle === "K" ? 5 : 3;
+        const rFromSq = boardEl.querySelector(`.sq[data-r="${fromR}"][data-c="${rookFromC}"]`);
+        const rToSq = boardEl.querySelector(`.sq[data-r="${fromR}"][data-c="${rookToC}"]`);
+        const rSvg = rFromSq ? rFromSq.querySelector(".piece-svg") : null;
+        if (rFromSq && rToSq && rSvg) {
+          const rDx = rToSq.getBoundingClientRect().left - rFromSq.getBoundingClientRect().left;
+          rFromSq.style.zIndex = "19";
+          rSvg.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+          rSvg.style.transform = `translate(${rDx}px, 0px)`;
         }
       }
 
-      if (nextMoves.length === 0) {
-        gameOver = true;
-        if (inCheck) {
-          const winner = turn === "w" ? (vsBot ? activeBot.name : "Black") : "White";
-          statusBanner.textContent = `🏆 Checkmate! ${winner} Wins!`;
-          if (turn === "b") {
-            const rewardC = vsBot ? activeBot.rewardCoins : 50;
-            const rewardS = vsBot ? activeBot.rewardShards : 1;
-            coins += rewardC;
-            starShards += rewardS;
-            syncWallet();
-            if (vsBot) setBotSpeech(`Checkmate! GG—you earned +${rewardC} Coins!`);
-          } else if (vsBot) {
-            setBotSpeech(`Checkmate! Good game—press Rematch whenever you're ready!`, "happy");
+      setTimeout(() => {
+        isAnimating = false;
+        onDone();
+      }, 225);
+    }
+
+    function executeMove(fromR, fromC, move) {
+      if (isAnimating) return;
+
+      animateSlideMove(fromR, fromC, move, () => {
+        const piece = board[fromR][fromC];
+        const captured = board[move.r][move.c];
+
+        if (piece === "wK") { castling.wK = false; castling.wQ = false; }
+        if (piece === "bK") { castling.bK = false; castling.bQ = false; }
+        if (fromR === 7 && fromC === 0) castling.wQ = false;
+        if (fromR === 7 && fromC === 7) castling.wK = false;
+        if (fromR === 0 && fromC === 0) castling.bQ = false;
+        if (fromR === 0 && fromC === 7) castling.bK = false;
+
+        board = applyMoveToBoard(board, fromR, fromC, move);
+        lastMove = { fromR, fromC, toR: move.r, toC: move.c };
+
+        const moverWasWhite = turn === "w";
+        turn = turn === "w" ? "b" : "w";
+        selected = null;
+        legalMoves = [];
+
+        const nextMoves = getAllLegalMoves(board, turn, castling);
+        const inCheck = isKingInCheck(board, turn);
+
+        if (moverWasWhite) {
+          reactToPlayerMove(piece, fromR, fromC, move, captured, inCheck, Math.floor((snapshotIndex + 2) / 2));
+        } else if (vsBot) {
+          if (captured) {
+            setBotSpeech(`Got your ${PIECE_NAMES[captured[1]]} on ${coordName(move.r, move.c)}!`, "happy");
+          } else if (inCheck) {
+            setBotSpeech(`Check on ${coordName(move.r, move.c)}! Where is your King going?`, "happy");
+          } else {
+            setBotSpeech(`I played ${PIECE_NAMES[piece[1]]} to ${coordName(move.r, move.c)}. Your turn!`);
+          }
+        }
+
+        if (nextMoves.length === 0) {
+          gameOver = true;
+          if (inCheck) {
+            checkmateWinnerColor = turn === "w" ? "b" : "w";
+            const winner = checkmateWinnerColor === "w" ? "White" : (vsBot ? activeBot.name : "Black");
+            statusBanner.textContent = `🏆 Checkmate! ${winner} Wins!`;
+            if (checkmateWinnerColor === "w") {
+              const rewardC = vsBot ? activeBot.rewardCoins : 50;
+              const rewardS = vsBot ? activeBot.rewardShards : 1;
+              coins += rewardC;
+              starShards += rewardS;
+              syncWallet();
+              if (vsBot) setBotSpeech(`Checkmate! GG—you earned +${rewardC} Coins!`);
+            } else if (vsBot) {
+              setBotSpeech(`Checkmate! Good game—press Rematch whenever you're ready!`, "happy");
+            }
+          } else {
+            statusBanner.textContent = "🤝 Stalemate! Draw Game.";
           }
         } else {
-          statusBanner.textContent = "🤝 Stalemate! Draw Game.";
+          const turnName = turn === "w" ? "White" : (vsBot ? activeBot.name : "Black");
+          statusBanner.textContent = `${turnName}'s Turn${inCheck ? " (CHECK!)" : ""}`;
         }
-      } else {
-        const turnName = turn === "w" ? "White" : (vsBot ? activeBot.name : "Black");
-        statusBanner.textContent = `${turnName}'s Turn${inCheck ? " (CHECK!)" : ""}`;
-      }
 
-      recordSnapshot(botChatEl.textContent.replace(/^"|"$/g, ""));
-      updateUI();
+        recordSnapshot(botChatEl.textContent.replace(/^"|"$/g, ""));
+        updateUI();
 
-      if (!gameOver && vsBot && turn === "b") {
-        setTimeout(makeBotMove, 520);
-      }
+        if (!gameOver && vsBot && turn === "b") {
+          setTimeout(makeBotMove, 380);
+        }
+      });
     }
 
     function evaluateBoard(b) {
@@ -1194,7 +1301,7 @@
 
     function makeBotMove() {
       activeBotAvatarEl.classList.remove("thinking");
-      if (gameOver || turn !== "b") return;
+      if (gameOver || turn !== "b" || isAnimating) return;
       const allBlack = getAllLegalMoves(board, "b", castling);
       if (allBlack.length === 0) return;
 
@@ -1241,7 +1348,7 @@
     }
 
     function handleSquareClick(r, c) {
-      if (gameOver) return;
+      if (gameOver || isAnimating) return;
       if (vsBot && turn === "b") return;
 
       const clickedMove = legalMoves.find((m) => m.r === r && m.c === c);
@@ -1271,19 +1378,38 @@
           const sq = document.createElement("div");
           const isLight = (r + c) % 2 === 0;
           sq.className = `sq ${isLight ? "light" : "dark"}`;
+          sq.dataset.r = r;
+          sq.dataset.c = c;
 
-          if (selected && selected.r === r && selected.c === c) sq.classList.add("selected");
+          // Highlight both origin (fromR, fromC) and destination (toR, toC) squares of last move
           if (lastMove && ((lastMove.fromR === r && lastMove.fromC === c) || (lastMove.toR === r && lastMove.toC === c))) {
             sq.classList.add("last-move");
           }
 
+          if (selected && selected.r === r && selected.c === c) {
+            sq.classList.add("selected");
+          }
+
           const piece = board[r][c];
-          if ((piece === "wK" && wCheck) || (piece === "bK" && bCheck)) sq.classList.add("in-check");
+
+          // Checkmate Winner King (Green + Crown) vs Loser King (Red + #)
+          if (checkmateWinnerColor && (piece === "wK" || piece === "bK")) {
+            const kingColor = piece[0];
+            if (kingColor === checkmateWinnerColor) {
+              sq.classList.add("mate-winner");
+              sq.innerHTML += `<span class="mate-badge win">👑</span>`;
+            } else {
+              sq.classList.add("mate-loser");
+              sq.innerHTML += `<span class="mate-badge lose">#</span>`;
+            }
+          } else if ((piece === "wK" && wCheck) || (piece === "bK" && bCheck)) {
+            sq.classList.add("in-check");
+          }
 
           const isTarget = legalMoves.some((m) => m.r === r && m.c === c);
           if (isTarget) sq.classList.add(piece ? "valid-capture" : "valid-dot");
 
-          if (piece) sq.innerHTML = getSolidPieceSVG(piece);
+          if (piece) sq.innerHTML += getSolidPieceSVG(piece);
 
           sq.addEventListener("click", () => handleSquareClick(r, c));
           boardEl.appendChild(sq);
@@ -1292,9 +1418,10 @@
     }
 
     // =========================================================================
-    // 5. SETUP VIEW <-> FULL-BOARD PLAY VIEW NAVIGATION + BOTTOM DOCK
+    // 5. SETUP VIEW <-> PLAY VIEW NAVIGATION + BOTTOM DOCK
     // =========================================================================
     function showSetupScreen() {
+      if (isAnimating) return;
       document.getElementById("play-view").classList.add("hidden");
       document.getElementById("setup-view").classList.remove("hidden");
     }
@@ -1322,25 +1449,25 @@
     document.getElementById("go-play-btn").addEventListener("click", launchMatchFromSetup);
     document.getElementById("open-setup-btn").addEventListener("click", showSetupScreen);
 
-    // Bottom 4-Button Bar Actions
     document.getElementById("btn-home").addEventListener("click", () => {
       window.location.href = "index.html";
     });
 
     document.getElementById("btn-back").addEventListener("click", () => {
-      if (snapshotIndex <= 0) return;
-      // In vsBot mode, step back 2 plies so it returns to White's turn (or 1 if bot hasn't moved yet)
+      if (snapshotIndex <= 0 || isAnimating) return;
       const step = (vsBot && turn === "w" && snapshotIndex >= 2) ? 2 : 1;
       restoreSnapshot(Math.max(0, snapshotIndex - step));
     });
 
     document.getElementById("btn-forward").addEventListener("click", () => {
-      if (snapshotIndex >= snapshots.length - 1) return;
+      if (snapshotIndex >= snapshots.length - 1 || isAnimating) return;
       const step = (vsBot && turn === "w" && snapshotIndex + 2 < snapshots.length) ? 2 : 1;
       restoreSnapshot(Math.min(snapshots.length - 1, snapshotIndex + step));
     });
 
-    document.getElementById("btn-rematch").addEventListener("click", startNewMatch);
+    document.getElementById("btn-rematch").addEventListener("click", () => {
+      if (!isAnimating) startNewMatch();
+    });
 
     applyBoardTheme(activeThemeId);
     renderBotGrid();
