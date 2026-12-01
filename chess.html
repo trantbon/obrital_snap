@@ -1173,15 +1173,16 @@
       });
     }
 
-    function unlockPostGameReview() {
+   function unlockPostGameReview() {
       gameOver = true; reviewUnlocked = true; showBestArrow = true;
       clearInterval(clockInterval);
       document.getElementById("match-modal").classList.add("hidden");
       document.getElementById("resign-or-review-btn").textContent = "🔍 In Review";
       updateEvalBar(getWhiteEvalPawns(board), checkmateWinnerColor);
       computeGameReview();
-      restoreSnapshot(snapshotIndex);
+      restoreSnapshot(0);
       switchTab("review");
+    
     }
 
     function syncPlayerBars() {
