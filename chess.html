@@ -1257,6 +1257,160 @@
       }
     }
 
+    function getBotThinkDelayMs() {
+      // Lower-rated bots move faster (~650ms); higher-rated bots think longer (~1,750ms)
+      const base = 600 + Math.round((activeBot.elo / 2700) * 1100);
+      const variance = Math.floor(Math.random() * 350);
+      return base + variance;
+    }
+
+    function executeMove(fromR, fromC, move, promoOverride = null, fromRemote = false) {
+      const movingPiece = board[fromR][fromC];
+      const isHumanTurn = (!vsBot && !vsFriendOnline) || turn === playerSide;
+
+      if (movingPiece && movingPiece[1] === "P" && (move.r === 0 || move.r === 7) && !promoOverride && isHumanTurn && !fromRemote) {
+        askPromotionPiece(movingPiece[0], (chosenType) => executeMove(fromR, fromC, move, chosenType, false));
+        return;
+      }
+
+      const promoType = promoOverride || "Q";
+
+      if (vsFriendOnline && !fromRemote && friendConn && friendConn.open) {
+        friendConn.send({ type: "move", fromR, fromC, move, promo: promoType });
+      }
+
+      const bestBeforeMove = findBestMoveForColor(board, turn, castling, enPassantTarget);
+      const prevEval = getWhiteEvalPawns(board);
+      const piece = board[fromR][fromC];
+      const captured = move.enPassant ? board[fromR][move.c] : board[move.r][move.c];
+
+      if (captured) {
+        if (turn === "w") capturedByWhite.push(captured);
+        else capturedByBlack.push(captured);
+        updateCapturedBars();
+      }
+
+      if (piece === "wK") { castling.wK = false; castling.wQ = false; }
+      if (piece === "bK") { castling.bK = false; castling.bQ = false; }
+      if (fromR === 7 && fromC === 0) castling.wQ = false;
+      if (fromR === 7 && fromC === 7) castling.wK = false;
+      if (fromR === 0 && fromC === 0) castling.bQ = false;
+      if (fromR === 0 && fromC === 7) castling.bK = false;
+
+      board = applyMoveToBoard(board, fromR, fromC, move, promoType);
+      enPassantTarget = (piece[1] === "P" && move.doublePush) ? { r: (fromR + move.r) / 2, c: fromC } : null;
+      if (piece[1] === "P" || captured) halfMoveClock = 0; else halfMoveClock++;
+
+      if (baseTimeSec > 0 && incrementSec > 0 && !activeLesson && !activePuzzle) {
+        if (turn === "w") whiteTime += incrementSec; else blackTime += incrementSec;
+      }
+
+      const newEval = getWhiteEvalPawns(board);
+      const moverColor = turn;
+      turn = turn === "w" ? "b" : "w";
+      selected = null; legalMoves = [];
+
+      const posKey = board.map((r) => r.join(",")).join("|") + ":" + turn;
+      positionCounts[posKey] = (positionCounts[posKey] || 0) + 1;
+
+      const nextMoves = getAllLegalMoves(board, turn, castling, enPassantTarget);
+      const inCheck = isKingInCheck(board, turn);
+      const gaveMate = nextMoves.length === 0 && inCheck;
+
+      if (gaveMate) playChessSound("win");
+      else if (inCheck) playChessSound("check");
+      else if (captured) playChessSound("capture");
+      else playChessSound("move");
+
+      const cls = classifyMove(moverColor, prevEval, newEval, gaveMate, captured);
+      lastMove = { fromR, fromC, toR: move.r, toC: move.c, classLabel: cls.label };
+
+      let notation = "";
+      if (move.castle === "K") notation = "O-O";
+      else if (move.castle === "Q") notation = "O-O-O";
+      else {
+        const prefix = piece[1] === "P" ? (captured ? "abcdefgh"[fromC] : "") : piece[1];
+        const promoSuffix = (piece[1] === "P" && (move.r === 0 || move.r === 7)) ? `=${promoType}` : "";
+        notation = `${prefix}${captured ? "x" : ""}${coordName(move.r, move.c)}${promoSuffix}${gaveMate ? "#" : inCheck ? "+" : ""}`;
+      }
+
+      moveHistoryLog.push({ color: moverColor, notation, label: cls.label, acc: cls.acc });
+      renderMovesList();
+
+      if (activePuzzle && moverColor === "w") {
+        if (fromR === activePuzzle.fromR && fromC === activePuzzle.fromC && move.r === activePuzzle.toR && move.c === activePuzzle.toC) {
+          puzzleElo += 15; coins += 20; syncWallet(); playChessSound("win");
+          document.getElementById("puzzle-coach-msg").innerHTML = `🎉 <strong>Solved!</strong> +15 Puzzle Elo & +20 🪙 Coins!`;
+          gameOver = true;
+        } else {
+          document.getElementById("puzzle-coach-msg").innerHTML = `❌ Not quite! Click <strong>◀ Back</strong> to try again.`;
+        }
+        updateUI();
+        return;
+      }
+
+      if (activeLesson && moverColor === "w") {
+        if (gaveMate || newEval - prevEval >= 1.5 || (piece[1] === "P" && move.r === 0)) {
+          coins += 25; userElo += 25; syncWallet(); renderLessonsMap(); playChessSound("win");
+          showPostMatchModal("🎓", "Lesson Mastered!", "+25 Match Elo • +25 🪙 Coins");
+          gameOver = true;
+        }
+      }
+
+      let coachMsg = `${PIECE_NAMES[piece[1]]} to ${coordName(move.r, move.c)} — ${cls.note}`;
+
+      if (!gameOver) {
+        if (nextMoves.length === 0) {
+          gameOver = true; clearInterval(clockInterval);
+          if (inCheck) {
+            checkmateWinnerColor = moverColor;
+            const humanWon = checkmateWinnerColor === playerSide;
+            const winnerName = checkmateWinnerColor === "w" ? "White" : "Black";
+            statusPill.textContent = `🏆 Checkmate! ${winnerName} Wins`;
+            if (humanWon) {
+              const rewardC = vsFriendOnline ? 60 : vsBot ? activeBot.rewardCoins : 50;
+              const eloGain = vsFriendOnline ? 25 : vsBot ? Math.max(12, Math.round((activeBot.elo - userElo) * 0.08 + 22)) : 15;
+              coins += rewardC; starShards += 1; userElo += eloGain; syncWallet(); renderLessonsMap();
+              showPostMatchModal("🏆", "You Won!", `by Checkmate • +${eloGain} Elo • +${rewardC} 🪙`);
+            } else {
+              showPostMatchModal("👑", `${winnerName} Won`, "by Checkmate • Click Game Review to inspect!");
+            }
+          } else {
+            statusPill.textContent = "🤝 Stalemate Draw";
+            showPostMatchModal("🤝", "Draw!", "by Stalemate");
+          }
+        } else {
+          statusPill.textContent = `${turn === "w" ? "White" : "Black"} to Move${inCheck ? " (CHECK!)" : ""}`;
+        }
+      }
+
+      recordSnapshot(coachMsg, cls.label, newEval, bestBeforeMove);
+      updateClocksUI();
+      updateUI();
+
+      // FIRE QUEUED PRE-MOVE IMMEDIATELY WHEN IT BECOMES PLAYER'S TURN
+      if (!gameOver && turn === playerSide && premove) {
+        const queued = { ...premove };
+        premove = null;
+        const movingP = board[queued.fromR][queued.fromC];
+        if (movingP && movingP[0] === playerSide) {
+          const validNow = getLegalMoves(board, queued.fromR, queued.fromC, castling, enPassantTarget);
+          const matchedMove = validNow.find((m) => m.r === queued.toR && m.c === queued.toC);
+          if (matchedMove) {
+            setTimeout(() => executeMove(queued.fromR, queued.fromC, matchedMove, "Q"), 90);
+            return;
+          }
+        }
+        updateUI();
+      }
+
+      // BOT THINKING DELAY
+      if (!gameOver && !vsFriendOnline && vsBot && turn !== playerSide) {
+        statusPill.textContent = `🤔 ${activeBot.name} is thinking...`;
+        setTimeout(makeBotMove, getBotThinkDelayMs());
+      }
+    }
+
     function startLesson(les) {
       vsFriendOnline = false;
       activeLesson = les; activePuzzle = null; vsBot = true; playerSide = "w"; flipped = false;

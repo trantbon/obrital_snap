@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Devil's Run 🔥 | Wasteland Highway Combat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #120907;
+      color: #f8fafc;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* HUD */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-box {
+      background: rgba(24, 12, 9, 0.88);
+      border: 1px solid rgba(251, 146, 60, 0.32);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 145px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #090504;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.12s;
+    }
+
+    .progress-pill {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 12, 9, 0.9);
+      border: 1px solid rgba(251, 146, 60, 0.35);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    /* OVERLAYS */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 6, 4, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 1rem;
+    }
+    .overlay.hidden { display: none; }
+
+    .card {
+      background: #1c100c;
+      border: 1px solid rgba(251, 146, 60, 0.35);
+      border-radius: 20px;
+      padding: 1.4rem;
+      width: 100%;
+      max-width: 720px;
+      max-height: 94vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.88);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .rig-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+    }
+    @media (max-width: 680px) { .rig-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .rig-card {
+      background: #120907;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      padding: 0.65rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: 0.14s;
+    }
+    .rig-card:hover { border-color: rgba(251, 146, 60, 0.65); transform: translateY(-2px); }
+    .rig-card.selected { border-color: #f97316; background: rgba(249, 115, 22, 0.16); }
+
+    .upg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+    }
+    @media (max-width: 640px) { .upg-grid { grid-template-columns: 1fr; } }
+
+    .upg-box {
+      background: #120907;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .btn {
+      background: #291812;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 0.68rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.14s;
+    }
+    .btn:hover:not(:disabled) { background: #3d241b; }
+    .btn.fire { background: linear-gradient(135deg, #ea580c, #dc2626); color: #fff; border: none; font-size: 1.05rem; }
+    .btn.fire:hover { filter: brightness(1.1); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <canvas id="runCanvas"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-box">
+      <a href="index.html" style="color:#fdba74; text-decoration:none;">🏠 Arcade</a>
+      <span>•</span>
+      <div class="bar-group">
+        <div style="display:flex; justify-content:space-between; font-size:0.72rem;">
+          <span style="color:#ef4444;">❤️ ARMOR</span>
+          <span id="hud-hp-txt">100/100</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="hud-hp-bar" style="width:100%; background:#ef4444;"></div></div>
+      </div>
+      <div class="bar-group">
+        <div style="display:flex; justify-content:space-between; font-size:0.72rem;">
+          <span style="color:#38bdf8;">🔥 NITRO</span>
+          <span id="hud-nitro-txt">100%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="hud-nitro-bar" style="width:100%; background:#38bdf8;"></div></div>
+      </div>
+    </div>
+
+    <div class="hud-box">
+      <span style="color:#fde047;">🪙 <span id="hud-coins">0</span></span>
+      <span>•</span>
+      <span style="color:#fb923c;">💥 Wrecks: <span id="hud-kills">0</span></span>
+      <span>•</span>
+      <span style="color:#a3e635;">🏁 Distance: <span id="hud-dist">0</span> / 5,000m</span>
+    </div>
+  </div>
+
+  <div class="progress-pill">
+    <span>⬅️➡️ / <strong>A D</strong> Steer</span>
+    <span>•</span>
+    <span><strong>SPACE</strong> Autocannon</span>
+    <span>•</span>
+    <span><strong>SHIFT / W</strong> Nitro Boost</span>
+    <span>•</span>
+    <span>Side-swipe cars to <strong>SLAM</strong>!</span>
+  </div>
+
+  <!-- GARAGE / START OVERLAY -->
+  <div class="overlay" id="garage-overlay">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h1 style="font-size:1.6rem; font-weight:900; color:#fb923c;">🔥 DEVIL'S RUN</h1>
+          <p style="font-size:0.78rem; color:#cbd5e1;">Survive 5,000m of wasteland highway warfare. Ram raiders, dodge mines, blast roadblocks!</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <span class="hud-box" style="padding:6px 12px;">🪙 <span id="menu-coins">0</span></span>
+          <a href="index.html" class="btn" style="padding:0.5rem 0.8rem; font-size:0.8rem;">🏠 Home</a>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.8rem; font-weight:900; color:#fdba74; margin-bottom:0.4rem;">🚗 Choose Your War Rig:</div>
+        <div class="rig-grid" id="rig-grid"></div>
+      </div>
+
+      <div>
+        <div style="font-size:0.8rem; font-weight:900; color:#fde047; margin-bottom:0.4rem;">🔧 Permanent Garage Upgrades:</div>
+        <div class="upg-grid" id="upg-grid"></div>
+      </div>
+
+      <button class="btn fire" id="launch-run-btn">🔥 Hit the Devil's Run</button>
+    </div>
+  </div>
+
+  <!-- END OF RUN OVERLAY -->
+  <div class="overlay hidden" id="end-overlay">
+    <div class="card" style="max-width:420px; text-align:center;">
+      <div style="font-size:2.7rem;" id="end-icon">💥</div>
+      <h2 style="font-size:1.5rem; font-weight:900;" id="end-title">Rig Wrecked!</h2>
+      <p style="font-size:0.84rem; color:#cbd5e1;" id="end-summary">Distance: 2,410m • 4 Wrecks • +45 🪙</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.3rem;">
+        <button class="btn" id="open-garage-btn">🔧 Garage</button>
+        <button class="btn fire" id="retry-run-btn">↻ Run Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("runCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // SHARED ARCADE WALLET & SAVED UPGRADES
+    let coins = parseInt(localStorage.getItem("rb_coins") || "120", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    const savedUpg = JSON.parse(localStorage.getItem("devilsrun_upgrades") || "{}");
+    const upg = {
+      armor: savedUpg.armor || 0,
+      cannon: savedUpg.cannon || 0,
+      nitro: savedUpg.nitro || 0
+    };
+
+    const RIGS = [
+      { id: "interceptor", name: "V8 Interceptor", icon: "🏎️", color: "#ea580c", hp: 100, speed: 540, ram: 28, desc: "Balanced muscle & roof cannon" },
+      { id: "warbuggy", name: "Dune Raider", icon: "🛻", color: "#eab308", hp: 85, speed: 610, ram: 22, desc: "Ultra-fast nitro & sharp steering" },
+      { id: "juggernaut", name: "Iron War-Rig", icon: "🚛", color: "#dc2626", hp: 155, speed: 465, ram: 52, desc: "Heavy armor—crushes raiders on impact" },
+      { id: "chopper", name: "Hellfire Bike", icon: "🏍️", color: "#38bdf8", hp: 70, speed: 660, ram: 16, desc: "Tiny hitbox & rapid twin-blasters" }
+    ];
+    let selectedRig = RIGS.find(r => r.id === localStorage.getItem("devilsrun_rig")) || RIGS[0];
+
+    const UPG_DEFS = [
+      { key: "armor", icon: "🛡️", name: "Plated Hull", desc: "+25 Max Armor", cost: 50, max: 5 },
+      { key: "cannon", icon: "🔫", name: "Twin Autocannon", desc: "+25% Firepower", cost: 55, max: 5 },
+      { key: "nitro", icon: "🔥", name: "Supercharger", desc: "+20% Nitro Cap & Speed", cost: 50, max: 5 }
+    ];
+
+    function syncSave() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", shards.toString());
+      localStorage.setItem("devilsrun_upgrades", JSON.stringify(upg));
+      localStorage.setItem("devilsrun_rig", selectedRig.id);
+      document.getElementById("hud-coins").textContent = coins.toLocaleString();
+      document.getElementById("menu-coins").textContent = coins.toLocaleString();
+      renderGarage();
+    }
+
+    function renderGarage() {
+      const rigGrid = document.getElementById("rig-grid");
+      rigGrid.innerHTML = "";
+      RIGS.forEach((r) => {
+        const div = document.createElement("div");
+        div.className = `rig-card${r.id === selectedRig.id ? " selected" : ""}`;
+        div.innerHTML = `
+          <div style="font-size:1.5rem;">${r.icon}</div>
+          <div style="font-size:0.8rem; font-weight:900; color:#fff;">${r.name}</div>
+          <div style="font-size:0.67rem; color:#fdba74; font-weight:700;">HP ${r.hp} • Ram ${r.ram}</div>
+          <div style="font-size:0.66rem; color:#94a3b8;">${r.desc}</div>
+        `;
+        div.addEventListener("click", () => { selectedRig = r; syncSave(); });
+        rigGrid.appendChild(div);
+      });
+
+      const upgGrid = document.getElementById("upg-grid");
+      upgGrid.innerHTML = "";
+      UPG_DEFS.forEach((u) => {
+        const lvl = upg[u.key];
+        const maxed = lvl >= u.max;
+        const price = u.cost * (lvl + 1);
+        const box = document.createElement("div");
+        box.className = "upg-box";
+        box.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:900;">
+              <span>${u.icon} ${u.name}</span>
+              <span style="color:#fb923c;">Lv.${lvl}/${u.max}</span>
+            </div>
+            <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">${u.desc}</div>
+          </div>
+          <button class="btn" style="padding:0.42rem; font-size:0.74rem; color:#fde047;" ${maxed || coins < price ? "disabled" : ""}>
+            ${maxed ? "✅ MAXED" : `Upgrade (${price} 🪙)`}
+          </button>
+        `;
+        box.querySelector("button").addEventListener("click", () => {
+          if (maxed || coins < price) return;
+          coins -= price;
+          upg[u.key]++;
+          syncSave();
+        });
+        upgGrid.appendChild(box);
+      });
+    }
+    syncSave();
+
+    // GAME STATE
+    const GOAL_DISTANCE = 5000;
+    let running = false;
+    let distance = 0;
+    let kills = 0;
+    let roadScroll = 0;
+    let shake = 0;
+
+    let player = null;
+    let bullets = [];
+    let enemies = [];
+    let hazards = [];
+    let pickups = [];
+    let particles = [];
+    let keys = {};
+
+    window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    function startRun() {
+      const maxHp = selectedRig.hp + upg.armor * 25;
+      const maxNitro = 100 + upg.nitro * 20;
+      player = {
+        x: canvas.width / 2,
+        y: canvas.height - 135,
+        w: selectedRig.id === "juggernaut" ? 46 : selectedRig.id === "chopper" ? 26 : 36,
+        h: selectedRig.id === "juggernaut" ? 84 : selectedRig.id === "chopper" ? 56 : 68,
+        vx: 0,
+        hp: maxHp,
+        maxHp,
+        nitro: maxNitro,
+        maxNitro,
+        fireCooldown: 0,
+        invuln: 1.0
+      };
+
+      distance = 0;
+      kills = 0;
+      bullets = [];
+      enemies = [];
+      hazards = [];
+      pickups = [];
+      particles = [];
+
+      document.getElementById("garage-overlay").classList.add("hidden");
+      document.getElementById("end-overlay").classList.add("hidden");
+      running = true;
+    }
+
+    function spawnExplosion(x, y, color = "#f97316", count = 18) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 260;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 0.45 + Math.random() * 0.35,
+          color,
+          size: 3 + Math.random() * 5
+        });
+      }
+    }
+
+    function finishRun(won) {
+      running = false;
+      const distCoins = Math.floor(distance / 85);
+      const killCoins = kills * 8;
+      const winBonus = won ? 100 : 0;
+      const totalEarned = Math.max(10, distCoins + killCoins + winBonus);
+      coins += totalEarned;
+      if (won) shards += 2;
+      syncSave();
+      const prevBest = parseInt(localStorage.getItem("devilsrun_best") || "0", 10); if (Math.floor(distance) > prevBest) localStorage.setItem("devilsrun_best", Math.floor(distance).toString());
+
+      document.getElementById("end-icon").textContent = won ? "🏆" : "💥";
+      document.getElementById("end-title").textContent = won ? "DEVIL'S RUN CONQUERED!" : "Rig Wrecked!";
+      document.getElementById("end-summary").textContent =
+        `Distance: ${Math.floor(distance).toLocaleString()}m • ${kills} Wrecks • +${totalEarned} 🪙${won ? " • +2 💠" : ""}`;
+      document.getElementById("end-overlay").classList.remove("hidden");
+    }
+
+    document.getElementById("launch-run-btn").addEventListener("click", startRun);
+    document.getElementById("retry-run-btn").addEventListener("click", startRun);
+    document.getElementById("open-garage-btn").addEventListener("click", () => {
+      document.getElementById("end-overlay").classList.add("hidden");
+      document.getElementById("garage-overlay").classList.remove("hidden");
+    });
+
+    function getRoadBounds() {
+      const roadW = Math.min(680, canvas.width - 40);
+      const left = (canvas.width - roadW) / 2;
+      return { left, right: left + roadW, width: roadW };
+    }
+
+    let spawnTimer = 0;
+    let lastTime = performance.now();
+
+    function update(dt) {
+      if (!running || !player) return;
+
+      const road = getRoadBounds();
+      const boosting = (keys["ShiftLeft"] || keys["ShiftRight"] || keys["KeyW"] || keys["ArrowUp"]) && player.nitro > 2;
+      const baseSpeed = selectedRig.speed * (1 + upg.nitro * 0.04);
+      const speed = boosting ? baseSpeed * 1.48 : baseSpeed;
+
+      if (boosting) {
+        player.nitro = Math.max(0, player.nitro - dt * 34);
+      } else {
+        player.nitro = Math.min(player.maxNitro, player.nitro + dt * 14);
+      }
+
+      if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+      if (shake > 0) shake = Math.max(0, shake - dt * 28);
+
+      // Steering
+      const steerDir = (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) - (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
+      const steerAccel = selectedRig.id === "warbuggy" || selectedRig.id === "chopper" ? 2100 : 1650;
+      player.vx += steerDir * steerAccel * dt;
+      player.vx *= Math.pow(0.0015, dt);
+      player.x += player.vx * dt;
+
+      // Clamp to highway shoulders
+      const minX = road.left + player.w / 2 + 8;
+      const maxX = road.right - player.w / 2 - 8;
+      if (player.x < minX) { player.x = minX; player.vx = 0; }
+      if (player.x > maxX) { player.x = maxX; player.vx = 0; }
+
+      // Autocannon firing
+      player.fireCooldown -= dt;
+      if (keys["Space"] && player.fireCooldown <= 0) {
+        player.fireCooldown = selectedRig.id === "chopper" ? 0.13 : 0.18;
+        const dmg = 16 * (1 + upg.cannon * 0.25);
+        bullets.push({ x: player.x - 8, y: player.y - player.h / 2, vy: -950, dmg });
+        bullets.push({ x: player.x + 8, y: player.y - player.h / 2, vy: -950, dmg });
+      }
+
+      // Advance distance
+      distance += (speed * dt) * 0.14;
+      roadScroll = (roadScroll + speed * dt) % 80;
+      if (distance >= GOAL_DISTANCE) {
+        distance = GOAL_DISTANCE;
+        finishRun(true);
+        return;
+      }
+
+      // Spawn raiders, hazards, and road pickups
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnTimer = Math.max(0.32, 0.78 - (distance / GOAL_DISTANCE) * 0.35);
+        const laneX = road.left + 45 + Math.random() * (road.width - 90);
+        const roll = Math.random();
+
+        if (roll < 0.52) {
+          const isHeavy = Math.random() < 0.25;
+          enemies.push({
+            x: laneX,
+            y: -80,
+            w: isHeavy ? 44 : 34,
+            h: isHeavy ? 78 : 64,
+            hp: isHeavy ? 75 : 36,
+            maxHp: isHeavy ? 75 : 36,
+            vy: speed * (0.35 + Math.random() * 0.25),
+            vx: (Math.random() - 0.5) * 90,
+            color: isHeavy ? "#991b1b" : "#b91c1c"
+          });
+        } else if (roll < 0.8) {
+          const type = Math.random() < 0.5 ? "mine" : "oil";
+          hazards.push({ x: laneX, y: -50, r: type === "mine" ? 18 : 24, type });
+        } else {
+          const pType = Math.random() < 0.45 ? "scrap" : Math.random() < 0.5 ? "repair" : "nitro";
+          pickups.push({ x: laneX, y: -40, r: 16, type: pType });
+        }
+      }
+
+      // Update bullets
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.y += b.vy * dt;
+        if (b.y < -30) { bullets.splice(i, 1); continue; }
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const e = enemies[j];
+          if (Math.abs(b.x - e.x) < e.w / 2 + 6 && Math.abs(b.y - e.y) < e.h / 2 + 8) {
+            e.hp -= b.dmg;
+            bullets.splice(i, 1);
+            spawnExplosion(b.x, b.y, "#fde047", 5);
+            if (e.hp <= 0) {
+              kills++;
+              coins += 5;
+              spawnExplosion(e.x, e.y, "#f97316", 22);
+              enemies.splice(j, 1);
+              shake = 7;
+            }
+            break;
+          }
+        }
+      }
+
+      // Update enemies & RAMMING / SLAMMING
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.y += (speed - e.vy) * dt;
+        e.x += e.vx * dt;
+        if (e.x < road.left + 25 || e.x > road.right - 25) e.vx *= -1;
+
+        if (e.y > canvas.height + 100) { enemies.splice(i, 1); continue; }
+
+        if (Math.abs(player.x - e.x) < (player.w + e.w) * 0.46 && Math.abs(player.y - e.y) < (player.h + e.h) * 0.46) {
+          // Player slams enemy!
+          e.hp -= selectedRig.ram + (boosting ? 25 : 0);
+          player.vx = (player.x < e.x ? -1 : 1) * 280;
+          e.vx = (e.x < player.x ? -1 : 1) * 320;
+          shake = 9;
+          spawnExplosion((player.x + e.x) / 2, (player.y + e.y) / 2, "#fb923c", 12);
+
+          if (e.hp <= 0) {
+            kills++;
+            coins += 6;
+            spawnExplosion(e.x, e.y, "#ef4444", 24);
+            enemies.splice(i, 1);
+          } else if (player.invuln <= 0) {
+            player.hp -= 14;
+            player.invuln = 0.45;
+          }
+        }
+      }
+
+      // Update hazards
+      for (let i = hazards.length - 1; i >= 0; i--) {
+        const h = hazards[i];
+        h.y += speed * dt;
+        if (h.y > canvas.height + 60) { hazards.splice(i, 1); continue; }
+
+        if (Math.hypot(player.x - h.x, player.y - h.y) < player.w * 0.48 + h.r) {
+          if (h.type === "mine") {
+            if (player.invuln <= 0) {
+              player.hp -= 26;
+              player.invuln = 0.6;
+              shake = 12;
+            }
+            spawnExplosion(h.x, h.y, "#ef4444", 22);
+          } else {
+            // Oil slick spin-out
+            player.vx += (Math.random() < 0.5 ? -1 : 1) * 520;
+          }
+          hazards.splice(i, 1);
+        }
+      }
+
+      // Update pickups
+      for (let i = pickups.length - 1; i >= 0; i--) {
+        const p = pickups[i];
+        p.y += speed * dt;
+        if (p.y > canvas.height + 60) { pickups.splice(i, 1); continue; }
+
+        if (Math.hypot(player.x - p.x, player.y - p.y) < player.w * 0.55 + p.r) {
+          if (p.type === "scrap") coins += 10;
+          else if (p.type === "repair") player.hp = Math.min(player.maxHp, player.hp + 25);
+          else if (p.type === "nitro") player.nitro = Math.min(player.maxNitro, player.nitro + 40);
+          pickups.splice(i, 1);
+        }
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      if (player.hp <= 0) {
+        player.hp = 0;
+        spawnExplosion(player.x, player.y, "#ef4444", 35);
+        finishRun(false);
+      }
+
+      // Sync HUD
+      document.getElementById("hud-hp-txt").textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
+      document.getElementById("hud-hp-bar").style.width = `${(player.hp / player.maxHp) * 100}%`;
+      document.getElementById("hud-nitro-txt").textContent = `${Math.round((player.nitro / player.maxNitro) * 100)}%`;
+      document.getElementById("hud-nitro-bar").style.width = `${(player.nitro / player.maxNitro) * 100}%`;
+      document.getElementById("hud-coins").textContent = coins.toLocaleString();
+      document.getElementById("hud-kills").textContent = kills;
+      document.getElementById("hud-dist").textContent = Math.floor(distance).toLocaleString();
+    }
+
+    function drawCar(x, y, w, h, bodyColor, isPlayer = false) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Tires
+      ctx.fillStyle = "#090504";
+      ctx.fillRect(-w / 2 - 4, -h * 0.34, 5, h * 0.22);
+      ctx.fillRect(w / 2 - 1, -h * 0.34, 5, h * 0.22);
+      ctx.fillRect(-w / 2 - 4, h * 0.14, 5, h * 0.22);
+      ctx.fillRect(w / 2 - 1, h * 0.14, 5, h * 0.22);
+
+      // Chassis
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, 8);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Windshield
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-w * 0.34, -h * 0.22, w * 0.68, h * 0.2);
+
+      // Roof autocannon turret
+      ctx.fillStyle = isPlayer ? "#fde047" : "#94a3b8";
+      ctx.fillRect(-4, -h * 0.05, 8, 16);
+      ctx.fillRect(-2, -h * 0.45, 4, 24);
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.save();
+      if (shake > 0) {
+        ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      }
+
+      // Scorched desert background
+      ctx.fillStyle = "#29150c";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const road = getRoadBounds();
+
+      // Asphalt Highway
+      ctx.fillStyle = "#1c1917";
+      ctx.fillRect(road.left, 0, road.width, canvas.height);
+
+      // Hazard Yellow/Orange Shoulders
+      ctx.fillStyle = "#ea580c";
+      ctx.fillRect(road.left - 8, 0, 8, canvas.height);
+      ctx.fillRect(road.right, 0, 8, canvas.height);
+
+      // Dashed Lane Dividers
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([36, 44]);
+      ctx.lineDashOffset = -roadScroll;
+      for (let lane = 1; lane <= 3; lane++) {
+        const lx = road.left + (road.width / 4) * lane;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, canvas.height);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Hazards
+      hazards.forEach((h) => {
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+        if (h.type === "mine") {
+          ctx.fillStyle = "#dc2626";
+          ctx.fill();
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#090504";
+          ctx.fill();
+        }
+      });
+
+      // Pickups
+      pickups.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.type === "scrap" ? "#eab308" : p.type === "repair" ? "#22c55e" : "#38bdf8";
+        ctx.fill();
+        ctx.font = "900 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#090504";
+        ctx.fillText(p.type === "scrap" ? "🪙" : p.type === "repair" ? "+" : "⚡", p.x, p.y + 4);
+      });
+
+      // Bullets
+      ctx.fillStyle = "#fde047";
+      bullets.forEach((b) => ctx.fillRect(b.x - 2.5, b.y - 10, 5, 16));
+
+      // Raiders
+      enemies.forEach((e) => {
+        drawCar(e.x, e.y, e.w, e.h, e.color, false);
+        // Mini HP bar
+        ctx.fillStyle = "#090504";
+        ctx.fillRect(e.x - 18, e.y - e.h / 2 - 10, 36, 5);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(e.x - 18, e.y - e.h / 2 - 10, 36 * Math.max(0, e.hp / e.maxHp), 5);
+      });
+
+      // Player Rig
+      if (player) {
+        if (player.invuln <= 0 || Math.floor(performance.now() / 60) % 2 === 0) {
+          drawCar(player.x, player.y, player.w, player.h, selectedRig.color, true);
+        }
+      }
+
+      // Particles
+      particles.forEach((pt) => {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
