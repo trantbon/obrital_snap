@@ -3,775 +3,654 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Devil's Run 🔥 | Wasteland Highway Combat</title>
+  <title>Level Devil 😈 | Troll Platformer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #120907;
-      color: #f8fafc;
+      background: #1c1206;
+      color: #fef08a;
+      height: 100vh;
+      width: 100vw;
       overflow: hidden;
-      height: 100vh;
-      width: 100vw;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
     }
 
-    canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    /* HUD */
-    .hud-top {
+    .hud {
       position: fixed;
       top: 14px;
       left: 14px;
       right: 14px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
+      z-index: 20;
       pointer-events: none;
-      z-index: 10;
-      gap: 10px;
-      flex-wrap: wrap;
     }
 
-    .hud-box {
-      background: rgba(24, 12, 9, 0.88);
-      border: 1px solid rgba(251, 146, 60, 0.32);
-      backdrop-filter: blur(8px);
-      border-radius: 14px;
-      padding: 10px 14px;
+    .pill {
+      background: rgba(28, 16, 6, 0.9);
+      border: 2px solid #c2410c;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 900;
       display: flex;
       align-items: center;
       gap: 12px;
       pointer-events: auto;
-      font-size: 0.84rem;
-      font-weight: 800;
+      color: #fde047;
     }
 
-    .bar-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 145px;
+    .pill a, .pill button {
+      background: #c2410c;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .pill a:hover, .pill button:hover { background: #ea580c; }
+
+    canvas {
+      border: 4px solid #c2410c;
+      border-radius: 14px;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.85);
+      max-width: 96vw;
+      max-height: 82vh;
+      background: #e5c317;
     }
 
-    .bar-track {
-      width: 100%;
-      height: 10px;
-      background: #090504;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .bar-fill {
-      height: 100%;
-      transition: width 0.12s;
-    }
-
-    .progress-pill {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(24, 12, 9, 0.9);
-      border: 1px solid rgba(251, 146, 60, 0.35);
-      padding: 8px 18px;
-      border-radius: 999px;
+    .controls-hint {
+      margin-top: 10px;
       font-size: 0.8rem;
       font-weight: 800;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      white-space: nowrap;
+      color: #fde047;
+      opacity: 0.9;
     }
 
-    /* OVERLAYS */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(12, 6, 4, 0.86);
-      backdrop-filter: blur(8px);
+      background: rgba(18, 10, 3, 0.84);
+      backdrop-filter: blur(5px);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 30;
-      padding: 1rem;
     }
     .overlay.hidden { display: none; }
 
-    .card {
-      background: #1c100c;
-      border: 1px solid rgba(251, 146, 60, 0.35);
-      border-radius: 20px;
-      padding: 1.4rem;
-      width: 100%;
-      max-width: 720px;
-      max-height: 94vh;
-      overflow-y: auto;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.88);
+    .modal {
+      background: #291709;
+      border: 3px solid #c2410c;
+      border-radius: 18px;
+      padding: 1.6rem;
+      text-align: center;
+      max-width: 420px;
+      width: 92%;
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.9rem;
     }
 
-    .rig-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.55rem;
-    }
-    @media (max-width: 680px) { .rig-grid { grid-template-columns: repeat(2, 1fr); } }
-
-    .rig-card {
-      background: #120907;
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      border-radius: 13px;
-      padding: 0.65rem;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: 0.14s;
-    }
-    .rig-card:hover { border-color: rgba(251, 146, 60, 0.65); transform: translateY(-2px); }
-    .rig-card.selected { border-color: #f97316; background: rgba(249, 115, 22, 0.16); }
-
-    .upg-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.55rem;
-    }
-    @media (max-width: 640px) { .upg-grid { grid-template-columns: 1fr; } }
-
-    .upg-box {
-      background: #120907;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 0.65rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.45rem;
-    }
-
-    .btn {
-      background: #291812;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 0.68rem 1rem;
-      font-size: 0.88rem;
+    .btn-main {
+      background: #eab308;
+      color: #1c0a00;
+      border: none;
+      border-radius: 11px;
+      padding: 0.75rem 1.2rem;
+      font-size: 1rem;
       font-weight: 900;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: 0.14s;
     }
-    .btn:hover:not(:disabled) { background: #3d241b; }
-    .btn.fire { background: linear-gradient(135deg, #ea580c, #dc2626); color: #fff; border: none; font-size: 1.05rem; }
-    .btn.fire:hover { filter: brightness(1.1); }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-main:hover { background: #facc15; }
   </style>
 </head>
 <body>
-  <canvas id="runCanvas"></canvas>
-
-  <div class="hud-top">
-    <div class="hud-box">
-      <a href="index.html" style="color:#fdba74; text-decoration:none;">🏠 Arcade</a>
-      <span>•</span>
-      <div class="bar-group">
-        <div style="display:flex; justify-content:space-between; font-size:0.72rem;">
-          <span style="color:#ef4444;">❤️ ARMOR</span>
-          <span id="hud-hp-txt">100/100</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" id="hud-hp-bar" style="width:100%; background:#ef4444;"></div></div>
-      </div>
-      <div class="bar-group">
-        <div style="display:flex; justify-content:space-between; font-size:0.72rem;">
-          <span style="color:#38bdf8;">🔥 NITRO</span>
-          <span id="hud-nitro-txt">100%</span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" id="hud-nitro-bar" style="width:100%; background:#38bdf8;"></div></div>
-      </div>
+  <div class="hud">
+    <div class="pill">
+      <a href="index.html">🏠 Arcade</a>
+      <span>😈 LEVEL <span id="lvl-num">1</span> / 10</span>
+      <span id="lvl-title" style="color:#fdba74;">Nothing Suspicious</span>
     </div>
-
-    <div class="hud-box">
-      <span style="color:#fde047;">🪙 <span id="hud-coins">0</span></span>
-      <span>•</span>
-      <span style="color:#fb923c;">💥 Wrecks: <span id="hud-kills">0</span></span>
-      <span>•</span>
-      <span style="color:#a3e635;">🏁 Distance: <span id="hud-dist">0</span> / 5,000m</span>
+    <div class="pill">
+      <span>💀 Deaths: <span id="death-count">0</span></span>
+      <span>🪙 <span id="coin-count">0</span></span>
+      <button id="skip-btn" title="Skip level for 25 Coins">⏭️ Skip (25 🪙)</button>
     </div>
   </div>
 
-  <div class="progress-pill">
-    <span>⬅️➡️ / <strong>A D</strong> Steer</span>
-    <span>•</span>
-    <span><strong>SPACE</strong> Autocannon</span>
-    <span>•</span>
-    <span><strong>SHIFT / W</strong> Nitro Boost</span>
-    <span>•</span>
-    <span>Side-swipe cars to <strong>SLAM</strong>!</span>
+  <canvas id="game" width="900" height="500"></canvas>
+
+  <div class="controls-hint">
+    ⬅️➡️ / <strong>A D</strong> Move • ⬆️ / <strong>W / SPACE</strong> Jump • <strong>R</strong> Instant Retry
   </div>
 
-  <!-- GARAGE / START OVERLAY -->
-  <div class="overlay" id="garage-overlay">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-        <div>
-          <h1 style="font-size:1.6rem; font-weight:900; color:#fb923c;">🔥 DEVIL'S RUN</h1>
-          <p style="font-size:0.78rem; color:#cbd5e1;">Survive 5,000m of wasteland highway warfare. Ram raiders, dodge mines, blast roadblocks!</p>
-        </div>
-        <div style="display:flex; gap:0.5rem; align-items:center;">
-          <span class="hud-box" style="padding:6px 12px;">🪙 <span id="menu-coins">0</span></span>
-          <a href="index.html" class="btn" style="padding:0.5rem 0.8rem; font-size:0.8rem;">🏠 Home</a>
-        </div>
-      </div>
-
-      <div>
-        <div style="font-size:0.8rem; font-weight:900; color:#fdba74; margin-bottom:0.4rem;">🚗 Choose Your War Rig:</div>
-        <div class="rig-grid" id="rig-grid"></div>
-      </div>
-
-      <div>
-        <div style="font-size:0.8rem; font-weight:900; color:#fde047; margin-bottom:0.4rem;">🔧 Permanent Garage Upgrades:</div>
-        <div class="upg-grid" id="upg-grid"></div>
-      </div>
-
-      <button class="btn fire" id="launch-run-btn">🔥 Hit the Devil's Run</button>
-    </div>
-  </div>
-
-  <!-- END OF RUN OVERLAY -->
-  <div class="overlay hidden" id="end-overlay">
-    <div class="card" style="max-width:420px; text-align:center;">
-      <div style="font-size:2.7rem;" id="end-icon">💥</div>
-      <h2 style="font-size:1.5rem; font-weight:900;" id="end-title">Rig Wrecked!</h2>
-      <p style="font-size:0.84rem; color:#cbd5e1;" id="end-summary">Distance: 2,410m • 4 Wrecks • +45 🪙</p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.3rem;">
-        <button class="btn" id="open-garage-btn">🔧 Garage</button>
-        <button class="btn fire" id="retry-run-btn">↻ Run Again</button>
-      </div>
+  <div class="overlay hidden" id="win-overlay">
+    <div class="modal">
+      <div style="font-size:2.8rem;">👑</div>
+      <h2 style="font-size:1.55rem; font-weight:900; color:#facc15;">YOU BEAT LEVEL DEVIL!</h2>
+      <p style="font-size:0.86rem; color:#fde68a;" id="win-stats">All 10 Troll Levels Cleared • +150 🪙 & +3 💠!</p>
+      <button class="btn-main" id="play-again-btn">↻ Play From Level 1</button>
     </div>
   </div>
 
   <script>
-    const canvas = document.getElementById("runCanvas");
+    const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resize);
-    resize();
-
-    // SHARED ARCADE WALLET & SAVED UPGRADES
-    let coins = parseInt(localStorage.getItem("rb_coins") || "120", 10);
+    // Shared Arcade Wallet
+    let coins = parseInt(localStorage.getItem("rb_coins") || "100", 10);
     let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
-    const savedUpg = JSON.parse(localStorage.getItem("devilsrun_upgrades") || "{}");
-    const upg = {
-      armor: savedUpg.armor || 0,
-      cannon: savedUpg.cannon || 0,
-      nitro: savedUpg.nitro || 0
-    };
+    let bestStage = parseInt(localStorage.getItem("leveldevil_best") || "1", 10);
 
-    const RIGS = [
-      { id: "interceptor", name: "V8 Interceptor", icon: "🏎️", color: "#ea580c", hp: 100, speed: 540, ram: 28, desc: "Balanced muscle & roof cannon" },
-      { id: "warbuggy", name: "Dune Raider", icon: "🛻", color: "#eab308", hp: 85, speed: 610, ram: 22, desc: "Ultra-fast nitro & sharp steering" },
-      { id: "juggernaut", name: "Iron War-Rig", icon: "🚛", color: "#dc2626", hp: 155, speed: 465, ram: 52, desc: "Heavy armor—crushes raiders on impact" },
-      { id: "chopper", name: "Hellfire Bike", icon: "🏍️", color: "#38bdf8", hp: 70, speed: 660, ram: 16, desc: "Tiny hitbox & rapid twin-blasters" }
-    ];
-    let selectedRig = RIGS.find(r => r.id === localStorage.getItem("devilsrun_rig")) || RIGS[0];
-
-    const UPG_DEFS = [
-      { key: "armor", icon: "🛡️", name: "Plated Hull", desc: "+25 Max Armor", cost: 50, max: 5 },
-      { key: "cannon", icon: "🔫", name: "Twin Autocannon", desc: "+25% Firepower", cost: 55, max: 5 },
-      { key: "nitro", icon: "🔥", name: "Supercharger", desc: "+20% Nitro Cap & Speed", cost: 50, max: 5 }
-    ];
-
-    function syncSave() {
+    function syncWallet() {
       localStorage.setItem("rb_coins", coins.toString());
       localStorage.setItem("os_shards", shards.toString());
-      localStorage.setItem("devilsrun_upgrades", JSON.stringify(upg));
-      localStorage.setItem("devilsrun_rig", selectedRig.id);
-      document.getElementById("hud-coins").textContent = coins.toLocaleString();
-      document.getElementById("menu-coins").textContent = coins.toLocaleString();
-      renderGarage();
+      localStorage.setItem("leveldevil_best", bestStage.toString());
+      document.getElementById("coin-count").textContent = coins.toLocaleString();
     }
+    syncWallet();
 
-    function renderGarage() {
-      const rigGrid = document.getElementById("rig-grid");
-      rigGrid.innerHTML = "";
-      RIGS.forEach((r) => {
-        const div = document.createElement("div");
-        div.className = `rig-card${r.id === selectedRig.id ? " selected" : ""}`;
-        div.innerHTML = `
-          <div style="font-size:1.5rem;">${r.icon}</div>
-          <div style="font-size:0.8rem; font-weight:900; color:#fff;">${r.name}</div>
-          <div style="font-size:0.67rem; color:#fdba74; font-weight:700;">HP ${r.hp} • Ram ${r.ram}</div>
-          <div style="font-size:0.66rem; color:#94a3b8;">${r.desc}</div>
-        `;
-        div.addEventListener("click", () => { selectedRig = r; syncSave(); });
-        rigGrid.appendChild(div);
-      });
+    const THEME = {
+      bg: "#e6c619",
+      bgArch: "#d8b612",
+      solid: "#c24424",
+      player: "#09090b",
+      shadow: "rgba(166, 128, 8, 0.42)"
+    };
 
-      const upgGrid = document.getElementById("upg-grid");
-      upgGrid.innerHTML = "";
-      UPG_DEFS.forEach((u) => {
-        const lvl = upg[u.key];
-        const maxed = lvl >= u.max;
-        const price = u.cost * (lvl + 1);
-        const box = document.createElement("div");
-        box.className = "upg-box";
-        box.innerHTML = `
-          <div>
-            <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:900;">
-              <span>${u.icon} ${u.name}</span>
-              <span style="color:#fb923c;">Lv.${lvl}/${u.max}</span>
-            </div>
-            <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">${u.desc}</div>
-          </div>
-          <button class="btn" style="padding:0.42rem; font-size:0.74rem; color:#fde047;" ${maxed || coins < price ? "disabled" : ""}>
-            ${maxed ? "✅ MAXED" : `Upgrade (${price} 🪙)`}
-          </button>
-        `;
-        box.querySelector("button").addEventListener("click", () => {
-          if (maxed || coins < price) return;
-          coins -= price;
-          upg[u.key]++;
-          syncSave();
-        });
-        upgGrid.appendChild(box);
-      });
-    }
-    syncSave();
+    let currentLevel = 0;
+    let deaths = 0;
+    let levelBannerTimer = 1.6;
+    let shakeTimer = 0;
 
-    // GAME STATE
-    const GOAL_DISTANCE = 5000;
-    let running = false;
-    let distance = 0;
-    let kills = 0;
-    let roadScroll = 0;
-    let shake = 0;
-
-    let player = null;
-    let bullets = [];
-    let enemies = [];
-    let hazards = [];
-    let pickups = [];
+    let player = { x: 80, y: 340, w: 28, h: 36, vx: 0, vy: 0, onGround: false, dead: false, deadTimer: 0 };
+    let platforms = [];
+    let spikes = [];
+    let door = { x: 790, y: 326, w: 36, h: 54 };
     let particles = [];
     let keys = {};
 
-    window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (e.code === "KeyR") loadLevel(currentLevel);
+    });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-    function startRun() {
-      const maxHp = selectedRig.hp + upg.armor * 25;
-      const maxNitro = 100 + upg.nitro * 20;
+    // 10 HANDCRAFTED TROLL LEVELS
+    const LEVELS = [
+      {
+        name: "Nothing Suspicious",
+        spawn: { x: 75, y: 340 },
+        door: { x: 795, y: 326 },
+        platforms: [
+          { x: 0, y: 380, w: 360, h: 120 },
+          // Troll gap opens when player approaches x = 330
+          { x: 360, y: 380, w: 130, h: 120, triggerX: 325, onTrigger: (p) => { p.vy = 620; } },
+          { x: 490, y: 380, w: 410, h: 120 }
+        ],
+        spikes: []
+      },
+      {
+        name: "Watch Your Step",
+        spawn: { x: 75, y: 340 },
+        door: { x: 795, y: 326 },
+        platforms: [
+          { x: 0, y: 380, w: 900, h: 120 }
+        ],
+        spikes: [
+          // Hidden floor spikes pop up right under your feet!
+          { x: 310, y: 380, w: 72, h: 24, dir: "up", hidden: true, triggerX: 280, popY: 356 },
+          { x: 560, y: 380, w: 72, h: 24, dir: "up", hidden: true, triggerX: 530, popY: 356 }
+        ]
+      },
+      {
+        name: "The Door Is Shy",
+        spawn: { x: 75, y: 340 },
+        door: { x: 785, y: 326, dodged: false },
+        platforms: [
+          { x: 0, y: 380, w: 900, h: 120 },
+          { x: 330, y: 285, w: 120, h: 22 }
+        ],
+        spikes: [
+          { x: 480, y: 356, w: 48, h: 24, dir: "up" }
+        ],
+        updateCustom: () => {
+          // When player gets near the door, the door slides across the room!
+          if (!door.dodged && player.x > 710) {
+            door.dodged = true;
+            door.targetX = 140;
+          }
+          if (door.targetX !== undefined) {
+            door.x += (door.targetX - door.x) * 0.14;
+          }
+        }
+      },
+      {
+        name: "Heavy Ceiling",
+        spawn: { x: 75, y: 340 },
+        door: { x: 800, y: 326 },
+        platforms: [
+          { x: 0, y: 380, w: 900, h: 120 },
+          // Crushing ceiling drops when player passes x = 230
+          { x: 240, y: 0, w: 380, h: 130, crusher: true, triggerX: 230, targetY: 225 }
+        ],
+        spikes: []
+      },
+      {
+        name: "Leap of Faith",
+        spawn: { x: 75, y: 340 },
+        door: { x: 800, y: 246 },
+        platforms: [
+          { x: 0, y: 380, w: 230, h: 120 },
+          { x: 320, y: 340, w: 110, h: 24, triggerX: 300, onTrigger: (p) => { p.vx = 280; } },
+          { x: 640, y: 300, w: 260, h: 200 }
+        ],
+        spikes: [
+          { x: 640, y: 300, w: 56, h: 24, dir: "up", hidden: true, triggerX: 605, popY: 276 }
+        ]
+      },
+      {
+        name: "Reverse Psychology",
+        spawn: { x: 430, y: 340 },
+        door: { x: 790, y: 326, fake: true },
+        platforms: [
+          { x: 0, y: 380, w: 900, h: 120 }
+        ],
+        spikes: [
+          { x: 760, y: 380, w: 110, h: 26, dir: "up", hidden: true, triggerX: 720, popY: 354 }
+        ],
+        updateCustom: () => {
+          // Real door spawns behind you on the far left once you walk right!
+          if (door.fake && player.x > 650) {
+            door.fake = false;
+            door.x = 55;
+          }
+        }
+      },
+      {
+        name: "Ceiling Spikes",
+        spawn: { x: 75, y: 340 },
+        door: { x: 800, y: 326 },
+        platforms: [
+          { x: 0, y: 380, w: 900, h: 120 },
+          { x: 220, y: 175, w: 460, h: 35 }
+        ],
+        spikes: [
+          { x: 250, y: 210, w: 80, h: 24, dir: "down" },
+          { x: 420, y: 356, w: 60, h: 24, dir: "up" },
+          { x: 560, y: 210, w: 80, h: 24, dir: "down" }
+        ]
+      },
+      {
+        name: "Bridge Collapse",
+        spawn: { x: 65, y: 340 },
+        door: { x: 810, y: 326 },
+        platforms: [
+          { x: 0, y: 380, w: 170, h: 120 },
+          { x: 210, y: 380, w: 95, h: 22, collapseOnTouch: true, touchTimer: 0 },
+          { x: 350, y: 380, w: 95, h: 22, collapseOnTouch: true, touchTimer: 0 },
+          { x: 490, y: 380, w: 95, h: 22, collapseOnTouch: true, touchTimer: 0 },
+          { x: 630, y: 380, w: 270, h: 120 }
+        ],
+        spikes: []
+      },
+      {
+        name: "Elevator Express",
+        spawn: { x: 75, y: 340 },
+        door: { x: 790, y: 116 },
+        platforms: [
+          { x: 0, y: 380, w: 300, h: 120 },
+          { x: 360, y: 360, w: 110, h: 22, elevator: true },
+          { x: 560, y: 170, w: 340, h: 330 }
+        ],
+        spikes: [
+          { x: 560, y: 170, w: 48, h: 24, dir: "up", hidden: true, triggerX: 525, popY: 146 }
+        ]
+      },
+      {
+        name: "Devil's Finale",
+        spawn: { x: 65, y: 340 },
+        door: { x: 815, y: 326, dodged: false },
+        platforms: [
+          { x: 0, y: 380, w: 240, h: 120 },
+          { x: 240, y: 380, w: 110, h: 120, triggerX: 210, onTrigger: (p) => { p.vy = 650; } },
+          { x: 350, y: 380, w: 550, h: 120 },
+          { x: 430, y: 0, w: 180, h: 120, crusher: true, triggerX: 415, targetY: 235 }
+        ],
+        spikes: [
+          { x: 670, y: 380, w: 60, h: 24, dir: "up", hidden: true, triggerX: 640, popY: 356 }
+        ],
+        updateCustom: () => {
+          if (!door.dodged && player.x > 755) {
+            door.dodged = true;
+            door.targetX = 520;
+          }
+          if (door.targetX !== undefined) {
+            door.x += (door.targetX - door.x) * 0.16;
+          }
+        }
+      }
+    ];
+
+    function loadLevel(idx) {
+      currentLevel = idx;
+      const def = LEVELS[currentLevel];
+      document.getElementById("lvl-num").textContent = currentLevel + 1;
+      document.getElementById("lvl-title").textContent = def.name;
+
       player = {
-        x: canvas.width / 2,
-        y: canvas.height - 135,
-        w: selectedRig.id === "juggernaut" ? 46 : selectedRig.id === "chopper" ? 26 : 36,
-        h: selectedRig.id === "juggernaut" ? 84 : selectedRig.id === "chopper" ? 56 : 68,
+        x: def.spawn.x,
+        y: def.spawn.y,
+        w: 28,
+        h: 36,
         vx: 0,
-        hp: maxHp,
-        maxHp,
-        nitro: maxNitro,
-        maxNitro,
-        fireCooldown: 0,
-        invuln: 1.0
+        vy: 0,
+        onGround: false,
+        dead: false,
+        deadTimer: 0
       };
 
-      distance = 0;
-      kills = 0;
-      bullets = [];
-      enemies = [];
-      hazards = [];
-      pickups = [];
+      platforms = def.platforms.map((p) => ({ ...p, vx: 0, vy: 0, triggered: false, touched: false }));
+      spikes = def.spikes.map((s) => ({ ...s, triggered: false }));
+      door = { ...def.door, w: 36, h: 54 };
       particles = [];
-
-      document.getElementById("garage-overlay").classList.add("hidden");
-      document.getElementById("end-overlay").classList.add("hidden");
-      running = true;
+      levelBannerTimer = 1.4;
     }
 
-    function spawnExplosion(x, y, color = "#f97316", count = 18) {
-      for (let i = 0; i < count; i++) {
+    function killPlayer() {
+      if (player.dead) return;
+      player.dead = true;
+      player.deadTimer = 0.55;
+      deaths++;
+      shakeTimer = 0.25;
+      document.getElementById("death-count").textContent = deaths;
+
+      for (let i = 0; i < 24; i++) {
         const a = Math.random() * Math.PI * 2;
-        const spd = 60 + Math.random() * 260;
+        const spd = 90 + Math.random() * 280;
         particles.push({
-          x, y,
+          x: player.x + player.w / 2,
+          y: player.y + player.h / 2,
           vx: Math.cos(a) * spd,
-          vy: Math.sin(a) * spd,
-          life: 0.45 + Math.random() * 0.35,
-          color,
-          size: 3 + Math.random() * 5
+          vy: Math.sin(a) * spd - 80,
+          size: 5 + Math.random() * 6,
+          life: 0.55
         });
       }
     }
 
-    function finishRun(won) {
-      running = false;
-      const distCoins = Math.floor(distance / 85);
-      const killCoins = kills * 8;
-      const winBonus = won ? 100 : 0;
-      const totalEarned = Math.max(10, distCoins + killCoins + winBonus);
-      coins += totalEarned;
-      if (won) shards += 2;
-      syncSave();
-      const prevBest = parseInt(localStorage.getItem("devilsrun_best") || "0", 10); if (Math.floor(distance) > prevBest) localStorage.setItem("devilsrun_best", Math.floor(distance).toString());
-
-      document.getElementById("end-icon").textContent = won ? "🏆" : "💥";
-      document.getElementById("end-title").textContent = won ? "DEVIL'S RUN CONQUERED!" : "Rig Wrecked!";
-      document.getElementById("end-summary").textContent =
-        `Distance: ${Math.floor(distance).toLocaleString()}m • ${kills} Wrecks • +${totalEarned} 🪙${won ? " • +2 💠" : ""}`;
-      document.getElementById("end-overlay").classList.remove("hidden");
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     }
 
-    document.getElementById("launch-run-btn").addEventListener("click", startRun);
-    document.getElementById("retry-run-btn").addEventListener("click", startRun);
-    document.getElementById("open-garage-btn").addEventListener("click", () => {
-      document.getElementById("end-overlay").classList.add("hidden");
-      document.getElementById("garage-overlay").classList.remove("hidden");
+    document.getElementById("skip-btn").addEventListener("click", () => {
+      if (coins < 25) return;
+      coins -= 25;
+      syncWallet();
+      advanceLevel();
     });
 
-    function getRoadBounds() {
-      const roadW = Math.min(680, canvas.width - 40);
-      const left = (canvas.width - roadW) / 2;
-      return { left, right: left + roadW, width: roadW };
+    document.getElementById("play-again-btn").addEventListener("click", () => {
+      deaths = 0;
+      document.getElementById("death-count").textContent = "0";
+      document.getElementById("win-overlay").classList.add("hidden");
+      loadLevel(0);
+    });
+
+    function advanceLevel() {
+      coins += 15;
+      if (currentLevel + 2 > bestStage && currentLevel + 1 < LEVELS.length) {
+        bestStage = currentLevel + 2;
+      }
+      syncWallet();
+
+      if (currentLevel + 1 < LEVELS.length) {
+        loadLevel(currentLevel + 1);
+      } else {
+        bestStage = 10;
+        coins += 150;
+        shards += 3;
+        syncWallet();
+        document.getElementById("win-stats").textContent = `All 10 Troll Levels Cleared in ${deaths} Deaths • +150 🪙 & +3 💠!`;
+        document.getElementById("win-overlay").classList.remove("hidden");
+      }
     }
 
-    let spawnTimer = 0;
     let lastTime = performance.now();
-
     function update(dt) {
-      if (!running || !player) return;
+      if (levelBannerTimer > 0) levelBannerTimer -= dt;
+      if (shakeTimer > 0) shakeTimer -= dt;
 
-      const road = getRoadBounds();
-      const boosting = (keys["ShiftLeft"] || keys["ShiftRight"] || keys["KeyW"] || keys["ArrowUp"]) && player.nitro > 2;
-      const baseSpeed = selectedRig.speed * (1 + upg.nitro * 0.04);
-      const speed = boosting ? baseSpeed * 1.48 : baseSpeed;
-
-      if (boosting) {
-        player.nitro = Math.max(0, player.nitro - dt * 34);
-      } else {
-        player.nitro = Math.min(player.maxNitro, player.nitro + dt * 14);
-      }
-
-      if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
-      if (shake > 0) shake = Math.max(0, shake - dt * 28);
-
-      // Steering
-      const steerDir = (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) - (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
-      const steerAccel = selectedRig.id === "warbuggy" || selectedRig.id === "chopper" ? 2100 : 1650;
-      player.vx += steerDir * steerAccel * dt;
-      player.vx *= Math.pow(0.0015, dt);
-      player.x += player.vx * dt;
-
-      // Clamp to highway shoulders
-      const minX = road.left + player.w / 2 + 8;
-      const maxX = road.right - player.w / 2 - 8;
-      if (player.x < minX) { player.x = minX; player.vx = 0; }
-      if (player.x > maxX) { player.x = maxX; player.vx = 0; }
-
-      // Autocannon firing
-      player.fireCooldown -= dt;
-      if (keys["Space"] && player.fireCooldown <= 0) {
-        player.fireCooldown = selectedRig.id === "chopper" ? 0.13 : 0.18;
-        const dmg = 16 * (1 + upg.cannon * 0.25);
-        bullets.push({ x: player.x - 8, y: player.y - player.h / 2, vy: -950, dmg });
-        bullets.push({ x: player.x + 8, y: player.y - player.h / 2, vy: -950, dmg });
-      }
-
-      // Advance distance
-      distance += (speed * dt) * 0.14;
-      roadScroll = (roadScroll + speed * dt) % 80;
-      if (distance >= GOAL_DISTANCE) {
-        distance = GOAL_DISTANCE;
-        finishRun(true);
-        return;
-      }
-
-      // Spawn raiders, hazards, and road pickups
-      spawnTimer -= dt;
-      if (spawnTimer <= 0) {
-        spawnTimer = Math.max(0.32, 0.78 - (distance / GOAL_DISTANCE) * 0.35);
-        const laneX = road.left + 45 + Math.random() * (road.width - 90);
-        const roll = Math.random();
-
-        if (roll < 0.52) {
-          const isHeavy = Math.random() < 0.25;
-          enemies.push({
-            x: laneX,
-            y: -80,
-            w: isHeavy ? 44 : 34,
-            h: isHeavy ? 78 : 64,
-            hp: isHeavy ? 75 : 36,
-            maxHp: isHeavy ? 75 : 36,
-            vy: speed * (0.35 + Math.random() * 0.25),
-            vx: (Math.random() - 0.5) * 90,
-            color: isHeavy ? "#991b1b" : "#b91c1c"
-          });
-        } else if (roll < 0.8) {
-          const type = Math.random() < 0.5 ? "mine" : "oil";
-          hazards.push({ x: laneX, y: -50, r: type === "mine" ? 18 : 24, type });
-        } else {
-          const pType = Math.random() < 0.45 ? "scrap" : Math.random() < 0.5 ? "repair" : "nitro";
-          pickups.push({ x: laneX, y: -40, r: 16, type: pType });
-        }
-      }
-
-      // Update bullets
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        b.y += b.vy * dt;
-        if (b.y < -30) { bullets.splice(i, 1); continue; }
-
-        for (let j = enemies.length - 1; j >= 0; j--) {
-          const e = enemies[j];
-          if (Math.abs(b.x - e.x) < e.w / 2 + 6 && Math.abs(b.y - e.y) < e.h / 2 + 8) {
-            e.hp -= b.dmg;
-            bullets.splice(i, 1);
-            spawnExplosion(b.x, b.y, "#fde047", 5);
-            if (e.hp <= 0) {
-              kills++;
-              coins += 5;
-              spawnExplosion(e.x, e.y, "#f97316", 22);
-              enemies.splice(j, 1);
-              shake = 7;
-            }
-            break;
-          }
-        }
-      }
-
-      // Update enemies & RAMMING / SLAMMING
-      for (let i = enemies.length - 1; i >= 0; i--) {
-        const e = enemies[i];
-        e.y += (speed - e.vy) * dt;
-        e.x += e.vx * dt;
-        if (e.x < road.left + 25 || e.x > road.right - 25) e.vx *= -1;
-
-        if (e.y > canvas.height + 100) { enemies.splice(i, 1); continue; }
-
-        if (Math.abs(player.x - e.x) < (player.w + e.w) * 0.46 && Math.abs(player.y - e.y) < (player.h + e.h) * 0.46) {
-          // Player slams enemy!
-          e.hp -= selectedRig.ram + (boosting ? 25 : 0);
-          player.vx = (player.x < e.x ? -1 : 1) * 280;
-          e.vx = (e.x < player.x ? -1 : 1) * 320;
-          shake = 9;
-          spawnExplosion((player.x + e.x) / 2, (player.y + e.y) / 2, "#fb923c", 12);
-
-          if (e.hp <= 0) {
-            kills++;
-            coins += 6;
-            spawnExplosion(e.x, e.y, "#ef4444", 24);
-            enemies.splice(i, 1);
-          } else if (player.invuln <= 0) {
-            player.hp -= 14;
-            player.invuln = 0.45;
-          }
-        }
-      }
-
-      // Update hazards
-      for (let i = hazards.length - 1; i >= 0; i--) {
-        const h = hazards[i];
-        h.y += speed * dt;
-        if (h.y > canvas.height + 60) { hazards.splice(i, 1); continue; }
-
-        if (Math.hypot(player.x - h.x, player.y - h.y) < player.w * 0.48 + h.r) {
-          if (h.type === "mine") {
-            if (player.invuln <= 0) {
-              player.hp -= 26;
-              player.invuln = 0.6;
-              shake = 12;
-            }
-            spawnExplosion(h.x, h.y, "#ef4444", 22);
-          } else {
-            // Oil slick spin-out
-            player.vx += (Math.random() < 0.5 ? -1 : 1) * 520;
-          }
-          hazards.splice(i, 1);
-        }
-      }
-
-      // Update pickups
-      for (let i = pickups.length - 1; i >= 0; i--) {
-        const p = pickups[i];
-        p.y += speed * dt;
-        if (p.y > canvas.height + 60) { pickups.splice(i, 1); continue; }
-
-        if (Math.hypot(player.x - p.x, player.y - p.y) < player.w * 0.55 + p.r) {
-          if (p.type === "scrap") coins += 10;
-          else if (p.type === "repair") player.hp = Math.min(player.maxHp, player.hp + 25);
-          else if (p.type === "nitro") player.nitro = Math.min(player.maxNitro, player.nitro + 40);
-          pickups.splice(i, 1);
-        }
-      }
-
-      // Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
+        pt.vy += 650 * dt;
         pt.life -= dt;
         if (pt.life <= 0) particles.splice(i, 1);
       }
 
-      if (player.hp <= 0) {
-        player.hp = 0;
-        spawnExplosion(player.x, player.y, "#ef4444", 35);
-        finishRun(false);
+      if (player.dead) {
+        player.deadTimer -= dt;
+        if (player.deadTimer <= 0) loadLevel(currentLevel);
+        return;
       }
 
-      // Sync HUD
-      document.getElementById("hud-hp-txt").textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
-      document.getElementById("hud-hp-bar").style.width = `${(player.hp / player.maxHp) * 100}%`;
-      document.getElementById("hud-nitro-txt").textContent = `${Math.round((player.nitro / player.maxNitro) * 100)}%`;
-      document.getElementById("hud-nitro-bar").style.width = `${(player.nitro / player.maxNitro) * 100}%`;
-      document.getElementById("hud-coins").textContent = coins.toLocaleString();
-      document.getElementById("hud-kills").textContent = kills;
-      document.getElementById("hud-dist").textContent = Math.floor(distance).toLocaleString();
-    }
+      const def = LEVELS[currentLevel];
+      if (def.updateCustom) def.updateCustom();
 
-    function drawCar(x, y, w, h, bodyColor, isPlayer = false) {
-      ctx.save();
-      ctx.translate(x, y);
+      // Update platforms & troll triggers
+      platforms.forEach((p) => {
+        if (p.triggerX !== undefined && !p.triggered && player.x + player.w > p.triggerX) {
+          p.triggered = true;
+          if (p.onTrigger) p.onTrigger(p);
+        }
+        if (p.crusher && p.triggered) {
+          p.y += (p.targetY - p.y) * Math.min(1, dt * 11);
+        }
+        if (p.collapseOnTouch && p.touched) {
+          p.touchTimer += dt;
+          if (p.touchTimer > 0.16) p.vy += 900 * dt;
+        }
+        if (p.elevator && p.touched) {
+          p.vy = -210;
+          if (p.y < 170) { p.y = 170; p.vy = 0; }
+        }
+        p.x += (p.vx || 0) * dt;
+        p.y += (p.vy || 0) * dt;
+      });
 
-      // Tires
-      ctx.fillStyle = "#090504";
-      ctx.fillRect(-w / 2 - 4, -h * 0.34, 5, h * 0.22);
-      ctx.fillRect(w / 2 - 1, -h * 0.34, 5, h * 0.22);
-      ctx.fillRect(-w / 2 - 4, h * 0.14, 5, h * 0.22);
-      ctx.fillRect(w / 2 - 1, h * 0.14, 5, h * 0.22);
+      // Update pop-up spikes
+      spikes.forEach((s) => {
+        if (s.hidden && !s.triggered && player.x + player.w > s.triggerX) {
+          s.triggered = true;
+        }
+        if (s.triggered && s.popY !== undefined) {
+          s.y += (s.popY - s.y) * Math.min(1, dt * 22);
+        }
+      });
 
-      // Chassis
-      ctx.fillStyle = bodyColor;
-      ctx.beginPath();
-      ctx.roundRect(-w / 2, -h / 2, w, h, 8);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Player horizontal movement
+      const moveDir = (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) - (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
+      player.vx = moveDir * 310;
+      player.x += player.vx * dt;
 
-      // Windshield
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(-w * 0.34, -h * 0.22, w * 0.68, h * 0.2);
+      if (player.x < 0) player.x = 0;
+      if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
 
-      // Roof autocannon turret
-      ctx.fillStyle = isPlayer ? "#fde047" : "#94a3b8";
-      ctx.fillRect(-4, -h * 0.05, 8, 16);
-      ctx.fillRect(-2, -h * 0.45, 4, 24);
+      platforms.forEach((p) => {
+        if (rectsOverlap(player, p)) {
+          if (player.vx > 0) player.x = p.x - player.w;
+          else if (player.vx < 0) player.x = p.x + p.w;
+        }
+      });
 
-      ctx.restore();
+      // Jump & Gravity
+      if ((keys["ArrowUp"] || keys["KeyW"] || keys["Space"]) && player.onGround) {
+        player.vy = -560;
+        player.onGround = false;
+      }
+      player.vy += 1480 * dt;
+      player.y += player.vy * dt;
+      player.onGround = false;
+
+      platforms.forEach((p) => {
+        if (rectsOverlap(player, p)) {
+          if (player.vy > 0) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+            p.touched = true;
+            if (p.vx) player.x += p.vx * dt;
+          } else if (player.vy < 0) {
+            player.y = p.y + p.h;
+            player.vy = 0;
+            // Crushed by falling ceiling!
+            if (p.crusher && p.triggered && player.onGround) killPlayer();
+          }
+        }
+      });
+
+      // Pit fall death
+      if (player.y > canvas.height + 30) {
+        killPlayer();
+        return;
+      }
+
+      // Spike death
+      for (const s of spikes) {
+        const hitBox = { x: s.x + 4, y: s.y + 4, w: s.w - 8, h: s.h - 6 };
+        if (rectsOverlap(player, hitBox)) {
+          killPlayer();
+          return;
+        }
+      }
+
+      // Reach Exit Door
+      if (rectsOverlap(player, door)) {
+        advanceLevel();
+      }
     }
 
     function render() {
       ctx.save();
-      if (shake > 0) {
-        ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+      if (shakeTimer > 0) {
+        ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
       }
 
-      // Scorched desert background
-      ctx.fillStyle = "#29150c";
+      // Iconic Yellow Level Devil Backdrop
+      ctx.fillStyle = THEME.bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const road = getRoadBounds();
-
-      // Asphalt Highway
-      ctx.fillStyle = "#1c1917";
-      ctx.fillRect(road.left, 0, road.width, canvas.height);
-
-      // Hazard Yellow/Orange Shoulders
-      ctx.fillStyle = "#ea580c";
-      ctx.fillRect(road.left - 8, 0, 8, canvas.height);
-      ctx.fillRect(road.right, 0, 8, canvas.height);
-
-      // Dashed Lane Dividers
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
-      ctx.lineWidth = 4;
-      ctx.setLineDash([36, 44]);
-      ctx.lineDashOffset = -roadScroll;
-      for (let lane = 1; lane <= 3; lane++) {
-        const lx = road.left + (road.width / 4) * lane;
+      // Background subtle arches matching screenshot aesthetic
+      ctx.fillStyle = THEME.bgArch;
+      const archPositions = [90, 290, 510, 730];
+      archPositions.forEach((ax, i) => {
+        const ay = 130 + (i % 2) * 75;
         ctx.beginPath();
-        ctx.moveTo(lx, 0);
-        ctx.lineTo(lx, canvas.height);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-
-      // Hazards
-      hazards.forEach((h) => {
-        ctx.beginPath();
-        ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
-        if (h.type === "mine") {
-          ctx.fillStyle = "#dc2626";
-          ctx.fill();
-          ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = "#090504";
-          ctx.fill();
-        }
-      });
-
-      // Pickups
-      pickups.forEach((p) => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.type === "scrap" ? "#eab308" : p.type === "repair" ? "#22c55e" : "#38bdf8";
+        ctx.arc(ax + 24, ay + 24, 24, Math.PI, 0);
+        ctx.fillRect(ax, ay + 24, 48, 42);
         ctx.fill();
-        ctx.font = "900 13px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#090504";
-        ctx.fillText(p.type === "scrap" ? "🪙" : p.type === "repair" ? "+" : "⚡", p.x, p.y + 4);
       });
 
-      // Bullets
-      ctx.fillStyle = "#fde047";
-      bullets.forEach((b) => ctx.fillRect(b.x - 2.5, b.y - 10, 5, 16));
-
-      // Raiders
-      enemies.forEach((e) => {
-        drawCar(e.x, e.y, e.w, e.h, e.color, false);
-        // Mini HP bar
-        ctx.fillStyle = "#090504";
-        ctx.fillRect(e.x - 18, e.y - e.h / 2 - 10, 36, 5);
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(e.x - 18, e.y - e.h / 2 - 10, 36 * Math.max(0, e.hp / e.maxHp), 5);
+      // Diagonal cast shadows behind platforms & player
+      ctx.fillStyle = THEME.shadow;
+      platforms.forEach((p) => {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + p.w, p.y);
+        ctx.lineTo(p.x + p.w - 45, p.y + p.h + 45);
+        ctx.lineTo(p.x - 45, p.y + p.h + 45);
+        ctx.closePath();
+        ctx.fill();
       });
 
-      // Player Rig
-      if (player) {
-        if (player.invuln <= 0 || Math.floor(performance.now() / 60) % 2 === 0) {
-          drawCar(player.x, player.y, player.w, player.h, selectedRig.color, true);
+      // Spikes
+      spikes.forEach((s) => {
+        const count = Math.max(1, Math.floor(s.w / 24));
+        const step = s.w / count;
+        ctx.fillStyle = THEME.solid;
+        for (let i = 0; i < count; i++) {
+          const sx = s.x + i * step;
+          ctx.beginPath();
+          if (s.dir === "down") {
+            ctx.moveTo(sx, s.y);
+            ctx.lineTo(sx + step, s.y);
+            ctx.lineTo(sx + step / 2, s.y + s.h);
+          } else {
+            ctx.moveTo(sx, s.y + s.h);
+            ctx.lineTo(sx + step, s.y + s.h);
+            ctx.lineTo(sx + step / 2, s.y);
+          }
+          ctx.closePath();
+          ctx.fill();
         }
+      });
+
+      // Platforms & Walls
+      ctx.fillStyle = THEME.solid;
+      platforms.forEach((p) => {
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+      });
+
+      // Exit Door
+      ctx.fillStyle = "#1c0a00";
+      ctx.beginPath();
+      ctx.arc(door.x + door.w / 2, door.y + 18, door.w / 2, Math.PI, 0);
+      ctx.fillRect(door.x, door.y + 18, door.w, door.h - 18);
+      ctx.fill();
+      ctx.strokeStyle = THEME.solid;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Player Character (Blocky Devil Runner Silhouette)
+      if (!player.dead) {
+        // Long diagonal shadow
+        ctx.fillStyle = THEME.shadow;
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y);
+        ctx.lineTo(player.x + player.w, player.y + player.h);
+        ctx.lineTo(player.x - 36, player.y + player.h + 26);
+        ctx.lineTo(player.x - 36, player.y + 26);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = THEME.player;
+        // Head + Torso + Stride Legs
+        ctx.fillRect(player.x + 6, player.y, 16, 13);
+        ctx.fillRect(player.x + 3, player.y + 12, 22, 15);
+        const stride = Math.sin(performance.now() * 0.02) * (Math.abs(player.vx) > 10 ? 5 : 0);
+        ctx.fillRect(player.x + 2 - stride, player.y + 26, 9, 10);
+        ctx.fillRect(player.x + 17 + stride, player.y + 26, 9, 10);
       }
 
-      // Particles
+      // Death Particles
+      ctx.fillStyle = THEME.player;
       particles.forEach((pt) => {
-        ctx.fillStyle = pt.color;
-        ctx.globalAlpha = Math.max(0, pt.life);
         ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
       });
-      ctx.globalAlpha = 1;
+
+      // Level Name Banner
+      if (levelBannerTimer > 0) {
+        ctx.fillStyle = "rgba(28, 10, 0, 0.85)";
+        ctx.fillRect(0, 62, canvas.width, 44);
+        ctx.font = "900 20px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(`LEVEL ${currentLevel + 1}: ${LEVELS[currentLevel].name.toUpperCase()}`, canvas.width / 2, 91);
+      }
 
       ctx.restore();
     }
@@ -783,6 +662,8 @@
       render();
       requestAnimationFrame(loop);
     }
+
+    loadLevel(0);
     requestAnimationFrame(loop);
   </script>
 </body>

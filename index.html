@@ -491,26 +491,25 @@
     </main>
   </div>
 
-  <!-- 13. DEVIL'S RUN -->
-      <a href="devilsrun.html" class="game-card">
+  <!-- 13. LEVEL DEVIL -->
+      <a href="leveldevil.html" class="game-card">
         <div>
           <div class="card-top">
-            <div class="game-icon" style="background: linear-gradient(135deg, #f97316, #dc2626);">🔥</div>
+            <div class="game-icon" style="background: linear-gradient(135deg, #eab308, #c2410c);">😈</div>
             <span class="tag-pill new">● NEW</span>
           </div>
           <div class="card-info" style="margin-top:0.85rem;">
-            <h3>Devil's Run</h3>
-            <p>Wasteland highway combat! Ram raiders, dodge mines, fire roof cannons & upgrade war rigs across 5,000m.</p>
+            <h3>Level Devil</h3>
+            <p>Devious troll platformer! Floors vanish, spikes ambush you, ceilings drop, and the exit door runs away.</p>
           </div>
           <div class="card-stats">
-            <span>🏁 Best: <span id="dr-best">0</span>m</span>
-            <span style="color:#fb923c;">• 💥 Highway Combat</span>
+            <span>🚪 Stage: <span id="ld-best">1</span> / 10</span>
+            <span style="color:#facc15;">• 💀 Troll Traps</span>
           </div>
         </div>
-        <div class="play-cta" style="background: linear-gradient(90deg, #ea580c, #dc2626);">▶ Play Devil's Run</div>
+        <div class="play-cta" style="background: linear-gradient(90deg, #eab308, #c2410c); color:#1c0a00;">▶ Play Level Devil</div>
       </a>
-      document.getElementById("dr-best").textContent = parseInt(localStorage.getItem("devilsrun_best") || "0", 10).toLocaleString();
-
+      document.getElementById("ld-best").textContent = localStorage.getItem("leveldevil_best") || "1";
   <script>
     const coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     const shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
