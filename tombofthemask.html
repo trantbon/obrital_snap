@@ -173,7 +173,7 @@
     <div class="pill">
       <a href="index.html">🏠 Arcade</a>
       <button class="gold" id="open-menu-btn">🎮 Modes & Masks</button>
-      <span id="mode-label">🎭 STAGE <span id="stage-num">1</span></span>
+      <span id="mode-label">🏛️ STAGE <span id="stage-num">1</span></span>
     </div>
     <div class="pill">
       <span id="score-label">⭐ Dots: <span id="dots-left">0</span></span>
@@ -190,7 +190,7 @@
   </div>
 
   <!-- MODE & MASK SELECTOR OVERLAY -->
-  <div class="overlay" id="menu-overlay">
+  <div class="overlay hidden" id="menu-overlay">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
@@ -306,7 +306,7 @@
     const TILE = canvas.width / COLS; // 36px per tile
     // Cell types: 0 = empty, 1 = neon wall, 2 = dot, 3 = star, 4 = spike wall, 5 = exit portal, 6 = powerup
 
-    let gameMode = "stages"; // "stages" or "arcade"
+    let gameMode = "stages";
     let running = false;
     let grid = [];
     let totalRows = 19;
@@ -330,13 +330,12 @@
     let combo = 1;
     let comboTimer = 0;
     let particles = [];
-    let bats = []; // Moving patrol enemies
+    let bats = [];
 
     function activeMask() {
       return MASKS.find((m) => m.id === equippedMaskId) || MASKS[0];
     }
 
-    // PROCEDURAL SOLVABLE MAZE CARVER (guarantees every corridor is connected via wall-to-wall dashes!)
     function generateChamber(rows, isArcadeChunk = false, startCol = 7) {
       const g = Array.from({ length: rows }, () => Array(COLS).fill(1));
       bats = [];
@@ -345,7 +344,6 @@
       let cy = rows - 3;
       g[cy][cx] = 0;
 
-      // Carve a guaranteed continuous path from bottom to top using perpendicular wall-to-wall segments
       let horizontal = true;
       while (cy > 2) {
         if (horizontal) {
@@ -365,7 +363,6 @@
         horizontal = !horizontal;
       }
 
-      // Add extra side rooms & loops filled with dots and stars
       const extraBranches = Math.floor(rows * 0.65);
       for (let b = 0; b < extraBranches; b++) {
         let bx = 2 + Math.floor(Math.random() * (COLS - 4));
@@ -385,7 +382,6 @@
         }
       }
 
-      // Place power-ups (Magnet, Freeze, Shield)
       for (let r = 3; r < rows - 3; r++) {
         for (let c = 2; c < COLS - 2; c++) {
           if (g[r][c] === 2 && Math.random() < 0.025) {
@@ -394,13 +390,11 @@
         }
       }
 
-      // Place occasional safe spike traps on dead-end walls (never blocking the main path)
       const spikeCount = Math.min(8, Math.floor(rows / 6));
       for (let s = 0; s < spikeCount; s++) {
         const sr = 3 + Math.floor(Math.random() * (rows - 7));
         const sc = 2 + Math.floor(Math.random() * (COLS - 4));
         if (g[sr][sc] === 1) {
-          // Only turn into spike wall if adjacent to an open tile on one side and not trapping start
           const openNeighbors = [
             g[sr - 1][sc] !== 1,
             g[sr + 1][sc] !== 1,
@@ -413,7 +407,6 @@
         }
       }
 
-      // Add 1-3 horizontal patrol bats on open rows
       const batCount = isArcadeChunk ? 3 : Math.min(3, Math.floor(stageLevel / 2));
       for (let r = 4; r < rows - 5; r += 5) {
         if (bats.length >= batCount) break;
@@ -441,7 +434,6 @@
       }
 
       if (!isArcadeChunk) {
-        // Place Exit Portal at the top carved spot
         g[cy][cx] = 5;
       }
 
@@ -463,7 +455,7 @@
       }
 
       resetPlayer(chamber.spawnX, chamber.spawnY);
-      lavaY = totalRows * TILE + 80; // Rising lava starts below stage
+      lavaY = totalRows * TILE + 80;
       document.getElementById("mode-label").innerHTML = `🏛️ STAGE <span id="stage-num">${stageLevel}</span>`;
       document.getElementById("score-label").innerHTML = `⭐ Dots: <span id="dots-left">${dotsRemaining}</span>`;
       document.getElementById("menu-overlay").classList.add("hidden");
@@ -598,7 +590,6 @@
       if (player.freeze > 0) player.freeze = Math.max(0, player.freeze - dt);
       if (player.magnet > 0 && activeMask().id !== "vampire") player.magnet = Math.max(0, player.magnet - dt);
 
-      // Start next dash if stationary and queued
       if (!player.moving && inputQueue.length > 0) {
         const next = inputQueue.shift();
         const nextGx = player.gx + next.dx;
@@ -612,9 +603,8 @@
         }
       }
 
-      // Move player tile-by-tile until hitting a solid wall
       if (player.moving) {
-        player.trail.push({ x: player.px, y: player.py, alpha: 0.7 });
+        player.trail.push({ x: player.px, y: player.py });
         if (player.trail.length > 10) player.trail.shift();
 
         player.px += player.vx * dt;
@@ -660,7 +650,6 @@
         }
       }
 
-      // Collect dots, stars, power-ups & check spikes/portal on current + magnet radius
       const pullRange = player.magnet > 0 ? 1 : 0;
       for (let dr = -pullRange; dr <= pullRange; dr++) {
         for (let dc = -pullRange; dc <= pullRange; dc++) {
@@ -702,7 +691,6 @@
         return;
       }
 
-      // Update patrol bats
       bats.forEach((b) => {
         if (player.freeze <= 0) {
           b.x += b.dir * b.speed * dt;
@@ -720,7 +708,6 @@
         }
       });
 
-      // Rising Lava (faster in Arcade mode, gentle timer in Stages mode)
       if (player.freeze <= 0) {
         const lavaSpeed = gameMode === "arcade"
           ? 68 + Math.min(95, arcadeScore * 0.012)
@@ -733,7 +720,6 @@
         return;
       }
 
-      // Arcade mode endless upward generation when player climbs near top
       if (gameMode === "arcade" && player.gy < 22) {
         const extraRows = 60;
         const topChunk = generateChamber(extraRows, true, player.gx);
@@ -746,11 +732,9 @@
         bats.forEach((b) => { b.y += extraRows * TILE; });
       }
 
-      // Smooth Camera Follow
       const targetCamY = Math.max(0, Math.min(totalRows * TILE - canvas.height, player.py - canvas.height * 0.55));
       cameraY += (targetCamY - cameraY) * 0.16;
 
-      // Particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
@@ -759,7 +743,6 @@
         if (pt.life <= 0) particles.splice(i, 1);
       }
 
-      // Update HUD
       document.getElementById("dots-left").textContent =
         gameMode === "arcade" ? arcadeScore.toLocaleString() : dotsRemaining;
       document.getElementById("combo-val").textContent = combo;
@@ -783,23 +766,19 @@
           const y = r * TILE;
 
           if (cell === 1) {
-            // Neon Labyrinth Wall
             ctx.fillStyle = "#171130";
             ctx.fillRect(x, y, TILE, TILE);
             ctx.strokeStyle = "#eab308";
             ctx.lineWidth = 1.6;
             ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
           } else if (cell === 2) {
-            // Energy Dot
             ctx.fillStyle = "#fde047";
             ctx.fillRect(x + TILE / 2 - 2.5, y + TILE / 2 - 2.5, 5, 5);
           } else if (cell === 3) {
-            // Bonus Star
             ctx.font = "18px Inter, sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("⭐", x + TILE / 2, y + TILE / 2 + 6);
           } else if (cell === 4) {
-            // Crimson Spike Block
             ctx.fillStyle = "#7f1d1d";
             ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
             ctx.strokeStyle = "#f43f5e";
@@ -809,7 +788,6 @@
             ctx.textAlign = "center";
             ctx.fillText("🔺", x + TILE / 2, y + TILE / 2 + 6);
           } else if (cell === 5) {
-            // Exit Portal
             ctx.fillStyle = "rgba(34, 197, 94, 0.25)";
             ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
             ctx.strokeStyle = "#4ade80";
@@ -819,7 +797,6 @@
             ctx.textAlign = "center";
             ctx.fillText("🌀", x + TILE / 2, y + TILE / 2 + 6);
           } else if (cell === 6) {
-            // Power-Up Orb
             ctx.beginPath();
             ctx.arc(x + TILE / 2, y + TILE / 2, 10, 0, Math.PI * 2);
             ctx.fillStyle = "#38bdf8";
@@ -831,7 +808,6 @@
         }
       }
 
-      // Patrol Bats
       bats.forEach((b) => {
         if (b.x < -100) return;
         ctx.font = "22px Inter, sans-serif";
@@ -839,7 +815,6 @@
         ctx.fillText(player.freeze > 0 ? "🧊" : "🦇", b.x + TILE / 2, b.y + TILE / 2 + 8);
       });
 
-      // Player Trail
       const mask = activeMask();
       player.trail.forEach((t, idx) => {
         ctx.fillStyle = mask.color;
@@ -848,18 +823,18 @@
       });
       ctx.globalAlpha = 1;
 
-      // Player Mask Character
+      // Player Mask Character (compatible across all browsers)
       ctx.fillStyle = mask.color;
-      ctx.beginPath();
-      ctx.roundRect(player.px + 4, player.py + 4, TILE - 8, TILE - 8, 7);
-      ctx.fill();
+      ctx.fillRect(player.px + 4, player.py + 4, TILE - 8, TILE - 8);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(player.px + 4, player.py + 4, TILE - 8, TILE - 8);
 
       // Glowing Eyes
       ctx.fillStyle = "#090614";
       ctx.fillRect(player.px + 9, player.py + 12, 5, 5);
       ctx.fillRect(player.px + TILE - 14, player.py + 12, 5, 5);
 
-      // Shield Ring
       if (player.shield > 0) {
         ctx.beginPath();
         ctx.arc(player.px + TILE / 2, player.py + TILE / 2, TILE * 0.62, 0, Math.PI * 2);
@@ -868,7 +843,6 @@
         ctx.stroke();
       }
 
-      // Particles
       particles.forEach((pt) => {
         ctx.fillStyle = pt.color;
         ctx.globalAlpha = Math.max(0, pt.life);
@@ -876,7 +850,6 @@
       });
       ctx.globalAlpha = 1;
 
-      // Rising Neon Lava
       const lavaGrad = ctx.createLinearGradient(0, lavaY, 0, lavaY + 260);
       lavaGrad.addColorStop(0, player.freeze > 0 ? "rgba(56, 189, 248, 0.85)" : "rgba(244, 63, 94, 0.92)");
       lavaGrad.addColorStop(1, player.freeze > 0 ? "#0284c7" : "#881337");
@@ -893,8 +866,9 @@
       render();
       requestAnimationFrame(loop);
     }
-    requestAnimationFrame(loop);
 
+    startStagesMode();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
