@@ -551,8 +551,8 @@
     document.getElementById("am-depth").textContent = localStorage.getItem("am_depth") || "0m";
     document.getElementById("mc-mined").textContent = parseInt(localStorage.getItem("mc_mined") || "0", 10).toLocaleString();
     document.getElementById("bb-best").textContent = parseInt(localStorage.getItem("bb_best") || "0", 10).toLocaleString();
+      document.getElementById("totm-best").textContent = localStorage.getItem("totm_stage") || "1";
   </script>
-  document.getElementById("totm-best").textContent = localStorage.getItem("totm_stage") || "1";
   <script src="fullscreen.js"></script>
 </body>
 </html>
