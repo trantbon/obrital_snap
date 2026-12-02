@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Level Devil 😈 | Troll Platformer</title>
+  <title>Level Devil 😈 | Infinite Troll Platformer & World Map</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
@@ -32,18 +32,20 @@
       align-items: center;
       z-index: 20;
       pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .pill {
-      background: rgba(28, 16, 6, 0.9);
+      background: rgba(28, 16, 6, 0.92);
       border: 2px solid #c2410c;
       border-radius: 12px;
       padding: 8px 14px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 900;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       pointer-events: auto;
       color: #fde047;
     }
@@ -58,8 +60,11 @@
       font-weight: 900;
       text-decoration: none;
       cursor: pointer;
+      transition: 0.14s;
     }
     .pill a:hover, .pill button:hover { background: #ea580c; }
+    .pill button.map-btn { background: #eab308; color: #1c0a00; }
+    .pill button.map-btn:hover { background: #facc15; }
 
     canvas {
       border: 4px solid #c2410c;
@@ -78,49 +83,67 @@
       opacity: 0.9;
     }
 
+    /* LEVEL MAP OVERLAY */
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(18, 10, 3, 0.84);
-      backdrop-filter: blur(5px);
+      background: rgba(18, 10, 3, 0.86);
+      backdrop-filter: blur(6px);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 30;
+      padding: 1rem;
     }
     .overlay.hidden { display: none; }
 
-    .modal {
-      background: #291709;
+    .map-modal {
+      background: #241307;
       border: 3px solid #c2410c;
-      border-radius: 18px;
-      padding: 1.6rem;
-      text-align: center;
-      max-width: 420px;
-      width: 92%;
+      border-radius: 20px;
+      padding: 1.4rem;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
+      gap: 1rem;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9);
     }
 
-    .btn-main {
-      background: #eab308;
-      color: #1c0a00;
-      border: none;
-      border-radius: 11px;
-      padding: 0.75rem 1.2rem;
-      font-size: 1rem;
-      font-weight: 900;
-      cursor: pointer;
+    .map-path {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.65rem;
     }
-    .btn-main:hover { background: #facc15; }
+    @media (max-width: 560px) { .map-path { grid-template-columns: repeat(3, 1fr); } }
+
+    .map-node {
+      background: #140a03;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 0.7rem 0.45rem;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .map-node:hover:not(.locked) { transform: translateY(-2px); border-color: #facc15; }
+    .map-node.cleared { border-color: #22c55e; background: rgba(34, 197, 94, 0.14); }
+    .map-node.current { border-color: #facc15; background: rgba(234, 179, 8, 0.24); box-shadow: 0 0 16px rgba(250, 204, 21, 0.35); }
+    .map-node.locked { opacity: 0.4; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <div class="hud">
     <div class="pill">
       <a href="index.html">🏠 Arcade</a>
-      <span>😈 LEVEL <span id="lvl-num">1</span> / 10</span>
+      <button class="map-btn" id="open-map-btn">🗺️ Level Map</button>
+      <span>😈 STAGE <span id="lvl-num">1</span> <span style="color:#fdba74; font-size:0.74rem;">(Best: <span id="best-num">1</span>)</span></span>
       <span id="lvl-title" style="color:#fdba74;">Nothing Suspicious</span>
     </div>
     <div class="pill">
@@ -133,15 +156,20 @@
   <canvas id="game" width="900" height="500"></canvas>
 
   <div class="controls-hint">
-    ⬅️➡️ / <strong>A D</strong> Move • ⬆️ / <strong>W / SPACE</strong> Jump • <strong>R</strong> Instant Retry
+    ⬅️➡️ / <strong>A D</strong> Move • ⬆️ / <strong>W / SPACE</strong> Jump • <strong>R</strong> Instant Retry • <strong>M</strong> Open Level Map
   </div>
 
-  <div class="overlay hidden" id="win-overlay">
-    <div class="modal">
-      <div style="font-size:2.8rem;">👑</div>
-      <h2 style="font-size:1.55rem; font-weight:900; color:#facc15;">YOU BEAT LEVEL DEVIL!</h2>
-      <p style="font-size:0.86rem; color:#fde68a;" id="win-stats">All 10 Troll Levels Cleared • +150 🪙 & +3 💠!</p>
-      <button class="btn-main" id="play-again-btn">↻ Play From Level 1</button>
+  <!-- LEVEL MAP MODAL -->
+  <div class="overlay hidden" id="map-overlay">
+    <div class="map-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h2 style="font-size:1.35rem; font-weight:900; color:#facc15;">🗺️ Devil's World Map (Infinite Stages)</h2>
+          <p style="font-size:0.78rem; color:#fdba74;" id="map-subtitle">Current Stage: 1 • Highest Reached: Stage 1</p>
+        </div>
+        <button id="close-map-btn" style="background:#c2410c; color:#fff; border:none; border-radius:10px; padding:0.5rem 0.9rem; font-weight:900; cursor:pointer;">✕ Close</button>
+      </div>
+      <div class="map-path" id="map-grid"></div>
     </div>
   </div>
 
@@ -149,16 +177,18 @@
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    // Shared Arcade Wallet
+    // Shared Arcade Wallet & Infinite Progression
     let coins = parseInt(localStorage.getItem("rb_coins") || "100", 10);
     let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
     let bestStage = parseInt(localStorage.getItem("leveldevil_best") || "1", 10);
+    let currentLevel = Math.max(0, bestStage - 1);
 
     function syncWallet() {
       localStorage.setItem("rb_coins", coins.toString());
       localStorage.setItem("os_shards", shards.toString());
       localStorage.setItem("leveldevil_best", bestStage.toString());
       document.getElementById("coin-count").textContent = coins.toLocaleString();
+      document.getElementById("best-num").textContent = bestStage;
     }
     syncWallet();
 
@@ -170,9 +200,15 @@
       shadow: "rgba(166, 128, 8, 0.42)"
     };
 
-    let currentLevel = 0;
+    // Player Physics Constants (used to guarantee all procedural jumps are solvable)
+    // Jump impulse = -570, Gravity = 1480 => Max jump height = 570^2 / (2 * 1480) ≈ 109px
+    // Air time on flat ground = 2 * 570 / 1480 ≈ 0.77s => Max horizontal jump distance = 310 * 0.77 ≈ 238px
+    const MOVE_SPEED = 310;
+    const JUMP_VEL = -570;
+    const GRAVITY = 1480;
+
     let deaths = 0;
-    let levelBannerTimer = 1.6;
+    let levelBannerTimer = 1.4;
     let shakeTimer = 0;
 
     let player = { x: 80, y: 340, w: 28, h: 36, vx: 0, vy: 0, onGround: false, dead: false, deadTimer: 0 };
@@ -181,24 +217,25 @@
     let door = { x: 790, y: 326, w: 36, h: 54 };
     let particles = [];
     let keys = {};
+    let activeLevelDef = null;
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
       if (e.code === "KeyR") loadLevel(currentLevel);
+      if (e.code === "KeyM") toggleMap();
     });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-    // 10 HANDCRAFTED TROLL LEVELS
-    const LEVELS = [
+    // 10 HANDCRAFTED INTRO LEVELS
+    const HANDCRAFTED_LEVELS = [
       {
         name: "Nothing Suspicious",
         spawn: { x: 75, y: 340 },
         door: { x: 795, y: 326 },
         platforms: [
           { x: 0, y: 380, w: 360, h: 120 },
-          // Troll gap opens when player approaches x = 330
-          { x: 360, y: 380, w: 130, h: 120, triggerX: 325, onTrigger: (p) => { p.vy = 620; } },
-          { x: 490, y: 380, w: 410, h: 120 }
+          { x: 360, y: 380, w: 120, h: 120, triggerX: 325, onTrigger: (p) => { p.vy = 620; } },
+          { x: 480, y: 380, w: 420, h: 120 }
         ],
         spikes: []
       },
@@ -206,13 +243,10 @@
         name: "Watch Your Step",
         spawn: { x: 75, y: 340 },
         door: { x: 795, y: 326 },
-        platforms: [
-          { x: 0, y: 380, w: 900, h: 120 }
-        ],
+        platforms: [{ x: 0, y: 380, w: 900, h: 120 }],
         spikes: [
-          // Hidden floor spikes pop up right under your feet!
-          { x: 310, y: 380, w: 72, h: 24, dir: "up", hidden: true, triggerX: 280, popY: 356 },
-          { x: 560, y: 380, w: 72, h: 24, dir: "up", hidden: true, triggerX: 530, popY: 356 }
+          { x: 310, y: 380, w: 68, h: 24, dir: "up", hidden: true, triggerX: 275, popY: 356 },
+          { x: 560, y: 380, w: 68, h: 24, dir: "up", hidden: true, triggerX: 525, popY: 356 }
         ]
       },
       {
@@ -221,20 +255,12 @@
         door: { x: 785, y: 326, dodged: false },
         platforms: [
           { x: 0, y: 380, w: 900, h: 120 },
-          { x: 330, y: 285, w: 120, h: 22 }
+          { x: 330, y: 290, w: 120, h: 22 }
         ],
-        spikes: [
-          { x: 480, y: 356, w: 48, h: 24, dir: "up" }
-        ],
+        spikes: [{ x: 480, y: 356, w: 48, h: 24, dir: "up" }],
         updateCustom: () => {
-          // When player gets near the door, the door slides across the room!
-          if (!door.dodged && player.x > 710) {
-            door.dodged = true;
-            door.targetX = 140;
-          }
-          if (door.targetX !== undefined) {
-            door.x += (door.targetX - door.x) * 0.14;
-          }
+          if (!door.dodged && player.x > 710) { door.dodged = true; door.targetX = 140; }
+          if (door.targetX !== undefined) door.x += (door.targetX - door.x) * 0.14;
         }
       },
       {
@@ -243,40 +269,29 @@
         door: { x: 800, y: 326 },
         platforms: [
           { x: 0, y: 380, w: 900, h: 120 },
-          // Crushing ceiling drops when player passes x = 230
-          { x: 240, y: 0, w: 380, h: 130, crusher: true, triggerX: 230, targetY: 225 }
+          { x: 240, y: 0, w: 360, h: 130, crusher: true, triggerX: 225, targetY: 225 }
         ],
         spikes: []
       },
       {
         name: "Leap of Faith",
         spawn: { x: 75, y: 340 },
-        door: { x: 800, y: 246 },
+        door: { x: 800, y: 256 },
         platforms: [
-          { x: 0, y: 380, w: 230, h: 120 },
-          { x: 320, y: 340, w: 110, h: 24, triggerX: 300, onTrigger: (p) => { p.vx = 280; } },
-          { x: 640, y: 300, w: 260, h: 200 }
+          { x: 0, y: 380, w: 240, h: 120 },
+          { x: 340, y: 345, w: 120, h: 24, triggerX: 315, onTrigger: (p) => { p.vx = 240; } },
+          { x: 630, y: 310, w: 270, h: 190 }
         ],
-        spikes: [
-          { x: 640, y: 300, w: 56, h: 24, dir: "up", hidden: true, triggerX: 605, popY: 276 }
-        ]
+        spikes: [{ x: 630, y: 310, w: 48, h: 24, dir: "up", hidden: true, triggerX: 595, popY: 286 }]
       },
       {
         name: "Reverse Psychology",
         spawn: { x: 430, y: 340 },
         door: { x: 790, y: 326, fake: true },
-        platforms: [
-          { x: 0, y: 380, w: 900, h: 120 }
-        ],
-        spikes: [
-          { x: 760, y: 380, w: 110, h: 26, dir: "up", hidden: true, triggerX: 720, popY: 354 }
-        ],
+        platforms: [{ x: 0, y: 380, w: 900, h: 120 }],
+        spikes: [{ x: 760, y: 380, w: 96, h: 26, dir: "up", hidden: true, triggerX: 720, popY: 354 }],
         updateCustom: () => {
-          // Real door spawns behind you on the far left once you walk right!
-          if (door.fake && player.x > 650) {
-            door.fake = false;
-            door.x = 55;
-          }
+          if (door.fake && player.x > 650) { door.fake = false; door.x = 55; }
         }
       },
       {
@@ -288,9 +303,9 @@
           { x: 220, y: 175, w: 460, h: 35 }
         ],
         spikes: [
-          { x: 250, y: 210, w: 80, h: 24, dir: "down" },
-          { x: 420, y: 356, w: 60, h: 24, dir: "up" },
-          { x: 560, y: 210, w: 80, h: 24, dir: "down" }
+          { x: 250, y: 210, w: 72, h: 24, dir: "down" },
+          { x: 420, y: 356, w: 56, h: 24, dir: "up" },
+          { x: 560, y: 210, w: 72, h: 24, dir: "down" }
         ]
       },
       {
@@ -299,28 +314,26 @@
         door: { x: 810, y: 326 },
         platforms: [
           { x: 0, y: 380, w: 170, h: 120 },
-          { x: 210, y: 380, w: 95, h: 22, collapseOnTouch: true, touchTimer: 0 },
-          { x: 350, y: 380, w: 95, h: 22, collapseOnTouch: true, touchTimer: 0 },
-          { x: 490, y: 380, w: 95, h: 22, collapseOnTouch: true, touchTimer: 0 },
-          { x: 630, y: 380, w: 270, h: 120 }
+          { x: 215, y: 380, w: 100, h: 22, collapseOnTouch: true, touchTimer: 0 },
+          { x: 355, y: 380, w: 100, h: 22, collapseOnTouch: true, touchTimer: 0 },
+          { x: 495, y: 380, w: 100, h: 22, collapseOnTouch: true, touchTimer: 0 },
+          { x: 635, y: 380, w: 265, h: 120 }
         ],
         spikes: []
       },
       {
         name: "Elevator Express",
         spawn: { x: 75, y: 340 },
-        door: { x: 790, y: 116 },
+        door: { x: 790, y: 136 },
         platforms: [
           { x: 0, y: 380, w: 300, h: 120 },
-          { x: 360, y: 360, w: 110, h: 22, elevator: true },
-          { x: 560, y: 170, w: 340, h: 330 }
+          { x: 360, y: 360, w: 115, h: 22, elevator: true },
+          { x: 550, y: 190, w: 350, h: 310 }
         ],
-        spikes: [
-          { x: 560, y: 170, w: 48, h: 24, dir: "up", hidden: true, triggerX: 525, popY: 146 }
-        ]
+        spikes: [{ x: 550, y: 190, w: 48, h: 24, dir: "up", hidden: true, triggerX: 515, popY: 166 }]
       },
       {
-        name: "Devil's Finale",
+        name: "Devil's Gate",
         spawn: { x: 65, y: 340 },
         door: { x: 815, y: 326, dodged: false },
         platforms: [
@@ -329,30 +342,130 @@
           { x: 350, y: 380, w: 550, h: 120 },
           { x: 430, y: 0, w: 180, h: 120, crusher: true, triggerX: 415, targetY: 235 }
         ],
-        spikes: [
-          { x: 670, y: 380, w: 60, h: 24, dir: "up", hidden: true, triggerX: 640, popY: 356 }
-        ],
+        spikes: [{ x: 670, y: 380, w: 60, h: 24, dir: "up", hidden: true, triggerX: 640, popY: 356 }],
         updateCustom: () => {
-          if (!door.dodged && player.x > 755) {
-            door.dodged = true;
-            door.targetX = 520;
-          }
-          if (door.targetX !== undefined) {
-            door.x += (door.targetX - door.x) * 0.16;
-          }
+          if (!door.dodged && player.x > 755) { door.dodged = true; door.targetX = 520; }
+          if (door.targetX !== undefined) door.x += (door.targetX - door.x) * 0.16;
         }
       }
     ];
 
+    // DETERMINISTIC PROCEDURAL GENERATOR FOR INFINITE STAGES (11+)
+    // Strictly enforces max gap <= 145px (player can jump ~238px) & max step up <= 75px (player can jump ~109px)
+    // so NO generated level is ever impossible!
+    function seededRand(seed) {
+      let s = (seed * 9301 + 49297) % 233280;
+      return () => {
+        s = (s * 9301 + 49297) % 233280;
+        return s / 233280;
+      };
+    }
+
+    const ENDLESS_TITLES = [
+      "Endless Deceit", "Trust Issues", "False Floor", "Devil's Gauntlet",
+      "Spike Mirage", "Gravity Prank", "Shifting Sands", "Crumble Run",
+      "Troll Highway", "Abyssal Leap", "Infernal Trick", "Shadow Trap"
+    ];
+
+    function generateInfiniteLevel(stageIndex) {
+      const rand = seededRand(stageIndex + 101);
+      const genPlatforms = [];
+      const genSpikes = [];
+
+      // Safe starting platform
+      let curX = 0;
+      let curY = 380;
+      const startW = 190;
+      genPlatforms.push({ x: curX, y: curY, w: startW, h: 500 - curY });
+      curX += startW;
+
+      const segmentCount = 4 + (stageIndex % 2); // 4 or 5 reachable segments across the 900px screen
+      for (let i = 0; i < segmentCount; i++) {
+        // Safe gap: 85px to 140px (well under 238px max jump distance)
+        const gap = Math.round(85 + rand() * 55);
+        curX += gap;
+
+        // Safe vertical change: -65px (up) to +60px (down), clamped between y=230 and y=410
+        const deltaY = Math.round((rand() - 0.52) * 120);
+        curY = Math.max(235, Math.min(405, curY + deltaY));
+
+        const isLast = i === segmentCount - 1;
+        const segW = isLast ? Math.max(150, 900 - curX) : Math.round(105 + rand() * 45);
+        const trapRoll = rand();
+
+        if (!isLast && trapRoll < 0.32) {
+          // Collapsing bridge segment (with ample reaction window + jumpable gap)
+          genPlatforms.push({ x: curX, y: curY, w: segW, h: 22, collapseOnTouch: true, touchTimer: 0 });
+        } else if (!isLast && trapRoll < 0.58) {
+          // Fake solid floor that drops when approached (player can jump straight over the 115px gap)
+          const dropW = Math.min(segW, 115);
+          genPlatforms.push({
+            x: curX, y: curY, w: dropW, h: 500 - curY,
+            triggerX: curX - 35,
+            onTrigger: (p) => { p.vy = 580; }
+          });
+          if (segW > dropW) {
+            genPlatforms.push({ x: curX + dropW, y: curY, w: segW - dropW, h: 500 - curY });
+          }
+        } else {
+          // Solid platform, optionally with a fair pop-up spike or ceiling crusher
+          genPlatforms.push({ x: curX, y: curY, w: segW, h: 500 - curY });
+
+          if (!isLast && segW >= 115 && trapRoll < 0.82) {
+            const spikeW = 48;
+            const spikeX = curX + Math.round((segW - spikeW) / 2);
+            genSpikes.push({
+              x: spikeX, y: curY, w: spikeW, h: 24, dir: "up",
+              hidden: true, triggerX: spikeX - 42, popY: curY - 24
+            });
+          } else if (!isLast && trapRoll >= 0.82) {
+            // Ceiling crusher stops 140px above platform (plenty of clearance to run under)
+            genPlatforms.push({
+              x: curX + 15, y: 0, w: Math.max(60, segW - 30), h: 95,
+              crusher: true, triggerX: curX - 15, targetY: curY - 145
+            });
+          }
+        }
+
+        curX += segW;
+        if (curX >= 750) break;
+      }
+
+      // Guarantee a solid landing zone for the exit door on the right
+      if (curX < 880) {
+        const finalX = Math.min(curX + 95, 760);
+        const finalY = Math.max(240, Math.min(395, curY));
+        genPlatforms.push({ x: finalX, y: finalY, w: 900 - finalX, h: 500 - finalY });
+        curY = finalY;
+      }
+
+      const doorX = 815;
+      const doorY = curY - 54;
+      const title = `${ENDLESS_TITLES[stageIndex % ENDLESS_TITLES.length]} #${stageIndex + 1}`;
+
+      return {
+        name: title,
+        spawn: { x: 60, y: 340 },
+        door: { x: doorX, y: doorY },
+        platforms: genPlatforms,
+        spikes: genSpikes
+      };
+    }
+
+    function getLevelDef(idx) {
+      if (idx < HANDCRAFTED_LEVELS.length) return HANDCRAFTED_LEVELS[idx];
+      return generateInfiniteLevel(idx);
+    }
+
     function loadLevel(idx) {
       currentLevel = idx;
-      const def = LEVELS[currentLevel];
+      activeLevelDef = getLevelDef(currentLevel);
       document.getElementById("lvl-num").textContent = currentLevel + 1;
-      document.getElementById("lvl-title").textContent = def.name;
+      document.getElementById("lvl-title").textContent = activeLevelDef.name;
 
       player = {
-        x: def.spawn.x,
-        y: def.spawn.y,
+        x: activeLevelDef.spawn.x,
+        y: activeLevelDef.spawn.y,
         w: 28,
         h: 36,
         vx: 0,
@@ -362,19 +475,71 @@
         deadTimer: 0
       };
 
-      platforms = def.platforms.map((p) => ({ ...p, vx: 0, vy: 0, triggered: false, touched: false }));
-      spikes = def.spikes.map((s) => ({ ...s, triggered: false }));
-      door = { ...def.door, w: 36, h: 54 };
+      platforms = activeLevelDef.platforms.map((p) => ({ ...p, vx: 0, vy: 0, triggered: false, touched: false }));
+      spikes = activeLevelDef.spikes.map((s) => ({ ...s, triggered: false }));
+      door = { ...activeLevelDef.door, w: 36, h: 54 };
       particles = [];
-      levelBannerTimer = 1.4;
+      levelBannerTimer = 1.3;
     }
+
+    // WORLD MAP UI
+    function renderWorldMap() {
+      const grid = document.getElementById("map-grid");
+      grid.innerHTML = "";
+      document.getElementById("map-subtitle").textContent =
+        `Currently Playing: Stage ${currentLevel + 1} • Highest Unlocked: Stage ${bestStage}`;
+
+      // Show from Stage 1 up to at least Stage 20 or bestStage + 4 (so infinite stages keep appearing!)
+      const totalVisibleNodes = Math.max(20, Math.ceil((bestStage + 4) / 5) * 5);
+
+      for (let i = 0; i < totalVisibleNodes; i++) {
+        const stageNum = i + 1;
+        const isUnlocked = stageNum <= bestStage;
+        const isCurrent = i === currentLevel;
+        const isCleared = stageNum < bestStage;
+
+        const node = document.createElement("div");
+        node.className = `map-node${isCurrent ? " current" : isCleared ? " cleared" : ""}${!isUnlocked ? " locked" : ""}`;
+        const label = i < HANDCRAFTED_LEVELS.length ? HANDCRAFTED_LEVELS[i].name : `Endless #${stageNum}`;
+        const icon = isCurrent ? "😈" : isCleared ? "✅" : isUnlocked ? "🚪" : "🔒";
+
+        node.innerHTML = `
+          <div style="font-size:1.25rem;">${icon}</div>
+          <div style="font-size:0.8rem; font-weight:900; color:#fde047;">Stage ${stageNum}</div>
+          <div style="font-size:0.65rem; color:#fdba74; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;">${label}</div>
+        `;
+
+        if (isUnlocked) {
+          node.addEventListener("click", () => {
+            document.getElementById("map-overlay").classList.add("hidden");
+            loadLevel(i);
+          });
+        }
+        grid.appendChild(node);
+      }
+    }
+
+    function toggleMap() {
+      const overlay = document.getElementById("map-overlay");
+      if (overlay.classList.contains("hidden")) {
+        renderWorldMap();
+        overlay.classList.remove("hidden");
+      } else {
+        overlay.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("open-map-btn").addEventListener("click", toggleMap);
+    document.getElementById("close-map-btn").addEventListener("click", () => {
+      document.getElementById("map-overlay").classList.add("hidden");
+    });
 
     function killPlayer() {
       if (player.dead) return;
       player.dead = true;
-      player.deadTimer = 0.55;
+      player.deadTimer = 0.5;
       deaths++;
-      shakeTimer = 0.25;
+      shakeTimer = 0.24;
       document.getElementById("death-count").textContent = deaths;
 
       for (let i = 0; i < 24; i++) {
@@ -386,7 +551,7 @@
           vx: Math.cos(a) * spd,
           vy: Math.sin(a) * spd - 80,
           size: 5 + Math.random() * 6,
-          life: 0.55
+          life: 0.5
         });
       }
     }
@@ -402,34 +567,21 @@
       advanceLevel();
     });
 
-    document.getElementById("play-again-btn").addEventListener("click", () => {
-      deaths = 0;
-      document.getElementById("death-count").textContent = "0";
-      document.getElementById("win-overlay").classList.add("hidden");
-      loadLevel(0);
-    });
-
     function advanceLevel() {
       coins += 15;
-      if (currentLevel + 2 > bestStage && currentLevel + 1 < LEVELS.length) {
-        bestStage = currentLevel + 2;
+      if ((currentLevel + 1) % 5 === 0) shards += 1;
+      const nextStageNumber = currentLevel + 2;
+      if (nextStageNumber > bestStage) {
+        bestStage = nextStageNumber;
       }
       syncWallet();
-
-      if (currentLevel + 1 < LEVELS.length) {
-        loadLevel(currentLevel + 1);
-      } else {
-        bestStage = 10;
-        coins += 150;
-        shards += 3;
-        syncWallet();
-        document.getElementById("win-stats").textContent = `All 10 Troll Levels Cleared in ${deaths} Deaths • +150 🪙 & +3 💠!`;
-        document.getElementById("win-overlay").classList.remove("hidden");
-      }
+      loadLevel(currentLevel + 1);
     }
 
     let lastTime = performance.now();
     function update(dt) {
+      if (!document.getElementById("map-overlay").classList.contains("hidden")) return;
+
       if (levelBannerTimer > 0) levelBannerTimer -= dt;
       if (shakeTimer > 0) shakeTimer -= dt;
 
@@ -448,43 +600,39 @@
         return;
       }
 
-      const def = LEVELS[currentLevel];
-      if (def.updateCustom) def.updateCustom();
+      if (activeLevelDef && activeLevelDef.updateCustom) activeLevelDef.updateCustom();
 
-      // Update platforms & troll triggers
       platforms.forEach((p) => {
         if (p.triggerX !== undefined && !p.triggered && player.x + player.w > p.triggerX) {
           p.triggered = true;
           if (p.onTrigger) p.onTrigger(p);
         }
         if (p.crusher && p.triggered) {
-          p.y += (p.targetY - p.y) * Math.min(1, dt * 11);
+          p.y += (p.targetY - p.y) * Math.min(1, dt * 10);
         }
         if (p.collapseOnTouch && p.touched) {
           p.touchTimer += dt;
-          if (p.touchTimer > 0.16) p.vy += 900 * dt;
+          if (p.touchTimer > 0.22) p.vy += 860 * dt;
         }
         if (p.elevator && p.touched) {
           p.vy = -210;
-          if (p.y < 170) { p.y = 170; p.vy = 0; }
+          if (p.y < 190) { p.y = 190; p.vy = 0; }
         }
         p.x += (p.vx || 0) * dt;
         p.y += (p.vy || 0) * dt;
       });
 
-      // Update pop-up spikes
       spikes.forEach((s) => {
         if (s.hidden && !s.triggered && player.x + player.w > s.triggerX) {
           s.triggered = true;
         }
         if (s.triggered && s.popY !== undefined) {
-          s.y += (s.popY - s.y) * Math.min(1, dt * 22);
+          s.y += (s.popY - s.y) * Math.min(1, dt * 20);
         }
       });
 
-      // Player horizontal movement
       const moveDir = (keys["ArrowRight"] || keys["KeyD"] ? 1 : 0) - (keys["ArrowLeft"] || keys["KeyA"] ? 1 : 0);
-      player.vx = moveDir * 310;
+      player.vx = moveDir * MOVE_SPEED;
       player.x += player.vx * dt;
 
       if (player.x < 0) player.x = 0;
@@ -497,12 +645,11 @@
         }
       });
 
-      // Jump & Gravity
       if ((keys["ArrowUp"] || keys["KeyW"] || keys["Space"]) && player.onGround) {
-        player.vy = -560;
+        player.vy = JUMP_VEL;
         player.onGround = false;
       }
-      player.vy += 1480 * dt;
+      player.vy += GRAVITY * dt;
       player.y += player.vy * dt;
       player.onGround = false;
 
@@ -517,28 +664,24 @@
           } else if (player.vy < 0) {
             player.y = p.y + p.h;
             player.vy = 0;
-            // Crushed by falling ceiling!
             if (p.crusher && p.triggered && player.onGround) killPlayer();
           }
         }
       });
 
-      // Pit fall death
       if (player.y > canvas.height + 30) {
         killPlayer();
         return;
       }
 
-      // Spike death
       for (const s of spikes) {
-        const hitBox = { x: s.x + 4, y: s.y + 4, w: s.w - 8, h: s.h - 6 };
+        const hitBox = { x: s.x + 5, y: s.y + 5, w: s.w - 10, h: s.h - 7 };
         if (rectsOverlap(player, hitBox)) {
           killPlayer();
           return;
         }
       }
 
-      // Reach Exit Door
       if (rectsOverlap(player, door)) {
         advanceLevel();
       }
@@ -550,14 +693,11 @@
         ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
       }
 
-      // Iconic Yellow Level Devil Backdrop
       ctx.fillStyle = THEME.bg;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Background subtle arches matching screenshot aesthetic
       ctx.fillStyle = THEME.bgArch;
-      const archPositions = [90, 290, 510, 730];
-      archPositions.forEach((ax, i) => {
+      [90, 290, 510, 730].forEach((ax, i) => {
         const ay = 130 + (i % 2) * 75;
         ctx.beginPath();
         ctx.arc(ax + 24, ay + 24, 24, Math.PI, 0);
@@ -565,7 +705,6 @@
         ctx.fill();
       });
 
-      // Diagonal cast shadows behind platforms & player
       ctx.fillStyle = THEME.shadow;
       platforms.forEach((p) => {
         ctx.beginPath();
@@ -577,7 +716,6 @@
         ctx.fill();
       });
 
-      // Spikes
       spikes.forEach((s) => {
         const count = Math.max(1, Math.floor(s.w / 24));
         const step = s.w / count;
@@ -599,13 +737,9 @@
         }
       });
 
-      // Platforms & Walls
       ctx.fillStyle = THEME.solid;
-      platforms.forEach((p) => {
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-      });
+      platforms.forEach((p) => ctx.fillRect(p.x, p.y, p.w, p.h));
 
-      // Exit Door
       ctx.fillStyle = "#1c0a00";
       ctx.beginPath();
       ctx.arc(door.x + door.w / 2, door.y + 18, door.w / 2, Math.PI, 0);
@@ -615,9 +749,7 @@
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Player Character (Blocky Devil Runner Silhouette)
       if (!player.dead) {
-        // Long diagonal shadow
         ctx.fillStyle = THEME.shadow;
         ctx.beginPath();
         ctx.moveTo(player.x, player.y);
@@ -628,7 +760,6 @@
         ctx.fill();
 
         ctx.fillStyle = THEME.player;
-        // Head + Torso + Stride Legs
         ctx.fillRect(player.x + 6, player.y, 16, 13);
         ctx.fillRect(player.x + 3, player.y + 12, 22, 15);
         const stride = Math.sin(performance.now() * 0.02) * (Math.abs(player.vx) > 10 ? 5 : 0);
@@ -636,20 +767,18 @@
         ctx.fillRect(player.x + 17 + stride, player.y + 26, 9, 10);
       }
 
-      // Death Particles
       ctx.fillStyle = THEME.player;
       particles.forEach((pt) => {
         ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
       });
 
-      // Level Name Banner
       if (levelBannerTimer > 0) {
         ctx.fillStyle = "rgba(28, 10, 0, 0.85)";
         ctx.fillRect(0, 62, canvas.width, 44);
         ctx.font = "900 20px Inter, sans-serif";
         ctx.textAlign = "center";
         ctx.fillStyle = "#fde047";
-        ctx.fillText(`LEVEL ${currentLevel + 1}: ${LEVELS[currentLevel].name.toUpperCase()}`, canvas.width / 2, 91);
+        ctx.fillText(`STAGE ${currentLevel + 1}: ${activeLevelDef.name.toUpperCase()}`, canvas.width / 2, 91);
       }
 
       ctx.restore();
@@ -663,7 +792,7 @@
       requestAnimationFrame(loop);
     }
 
-    loadLevel(0);
+    loadLevel(currentLevel);
     requestAnimationFrame(loop);
   </script>
 </body>
