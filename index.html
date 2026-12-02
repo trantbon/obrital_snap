@@ -470,7 +470,7 @@
         <div class="play-cta" style="background: linear-gradient(90deg, #f43f5e, #be123c);">▶ Play Swarm Survivor</div>
       </a>
 
-      <!-- 12. SKY TOWER STACKER -->
+     <!-- 12. SKY TOWER STACKER -->
       <a href="towerstack.html" class="game-card">
         <div>
           <div class="card-top">
@@ -488,10 +488,8 @@
         </div>
         <div class="play-cta" style="background: linear-gradient(90deg, #f59e0b, #ea580c);">▶ Play Tower Stacker</div>
       </a>
-    </main>
-  </div>
 
-  <!-- 13. LEVEL DEVIL -->
+      <!-- 13. LEVEL DEVIL -->
       <a href="leveldevil.html" class="game-card">
         <div>
           <div class="card-top">
@@ -509,7 +507,15 @@
         </div>
         <div class="play-cta" style="background: linear-gradient(90deg, #eab308, #c2410c); color:#1c0a00;">▶ Play Level Devil</div>
       </a>
-      document.getElementById("ld-best").textContent = localStorage.getItem("leveldevil_best") || "1";
+    </main>
+  </div>
+
+  <script>
+    // ... your existing wallet/stats code ...
+    document.getElementById("ld-best").textContent = localStorage.getItem("leveldevil_best") || "1";
+  </script>
+</body>
+</html>
   <script>
     const coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     const shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
