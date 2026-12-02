@@ -510,6 +510,25 @@
     </main>
   </div>
 
+  <!-- 14. TOMB OF THE MASK -->
+      <a href="tombofthemask.html" class="game-card">
+        <div>
+          <div class="card-top">
+            <div class="game-icon" style="background: linear-gradient(135deg, #facc15, #7e22ce);">🎭</div>
+            <span class="tag-pill new">● NEW</span>
+          </div>
+          <div class="card-info" style="margin-top:0.85rem;">
+            <h3>Tomb of the Mask</h3>
+            <p>Dash wall-to-wall through neon labyrinths! Play Infinite Stages or outrun rising lava in Endless Arcade Mode.</p>
+          </div>
+          <div class="card-stats">
+            <span>🏛️ Stage: <span id="totm-best">1</span></span>
+            <span style="color:#facc15;">• 🌋 Arcade Mode</span>
+          </div>
+        </div>
+        <div class="play-cta" style="background: linear-gradient(90deg, #eab308, #9333ea);">▶ Play Tomb of the Mask</div>
+      </a>
+
   <script>
     // ... your existing wallet/stats code ...
     document.getElementById("ld-best").textContent = localStorage.getItem("leveldevil_best") || "1";
@@ -532,6 +551,7 @@
     document.getElementById("mc-mined").textContent = parseInt(localStorage.getItem("mc_mined") || "0", 10).toLocaleString();
     document.getElementById("bb-best").textContent = parseInt(localStorage.getItem("bb_best") || "0", 10).toLocaleString();
   </script>
+  document.getElementById("totm-best").textContent = localStorage.getItem("totm_stage") || "1";
   <script src="fullscreen.js"></script>
 </body>
 </html>

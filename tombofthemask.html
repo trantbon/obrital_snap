@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomb of the Mask 🎭 | Infinite Stages & Arcade Mode</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #070510;
+      color: #f8fafc;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(14, 10, 28, 0.92);
+      border: 2px solid #eab308;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      color: #fde047;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+    }
+
+    .pill a, .pill button {
+      background: #7e22ce;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .pill a:hover, .pill button:hover { background: #9333ea; }
+    .pill button.gold { background: #eab308; color: #090514; }
+    .pill button.gold:hover { background: #facc15; }
+
+    canvas {
+      border: 3px solid #eab308;
+      border-radius: 16px;
+      box-shadow: 0 0 40px rgba(234, 179, 8, 0.22), 0 24px 70px rgba(0, 0, 0, 0.9);
+      background: #090614;
+      max-width: 96vw;
+      max-height: 82vh;
+    }
+
+    .controls-hint {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fde047;
+      opacity: 0.92;
+    }
+
+    /* OVERLAYS */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 5, 16, 0.86);
+      backdrop-filter: blur(7px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 1rem;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal {
+      background: #120c24;
+      border: 2px solid #eab308;
+      border-radius: 20px;
+      padding: 1.45rem;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.92);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+    @media (max-width: 500px) { .mode-grid { grid-template-columns: 1fr; } }
+
+    .mode-card {
+      background: #090614;
+      border: 2px solid rgba(250, 204, 21, 0.35);
+      border-radius: 14px;
+      padding: 1rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      transition: transform 0.14s, border-color 0.15s;
+    }
+    .mode-card:hover { transform: translateY(-3px); border-color: #facc15; background: rgba(234, 179, 8, 0.1); }
+
+    .mask-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+    }
+    @media (max-width: 500px) { .mask-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .mask-card {
+      background: #090614;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 0.6rem 0.4rem;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: 0.14s;
+    }
+    .mask-card.selected { border-color: #facc15; background: rgba(234, 179, 8, 0.18); }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #eab308, #f59e0b);
+      color: #090514;
+      border: none;
+      border-radius: 12px;
+      padding: 0.75rem 1.1rem;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="pill">
+      <a href="index.html">🏠 Arcade</a>
+      <button class="gold" id="open-menu-btn">🎮 Modes & Masks</button>
+      <span id="mode-label">🎭 STAGE <span id="stage-num">1</span></span>
+    </div>
+    <div class="pill">
+      <span id="score-label">⭐ Dots: <span id="dots-left">0</span></span>
+      <span>🔥 Combo: <span id="combo-val">1</span>x</span>
+      <span>🪙 <span id="coin-count">0</span></span>
+      <button id="restart-btn">↻ Retry</button>
+    </div>
+  </div>
+
+  <canvas id="game" width="540" height="660"></canvas>
+
+  <div class="controls-hint">
+    ⬅️⬆️⬇️➡️ / <strong>W A S D</strong> Dash Wall-to-Wall • <strong>R</strong> Instant Restart • Collect Power-Ups!
+  </div>
+
+  <!-- MODE & MASK SELECTOR OVERLAY -->
+  <div class="overlay" id="menu-overlay">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h1 style="font-size:1.5rem; font-weight:900; color:#facc15;">🎭 TOMB OF THE MASK</h1>
+          <p style="font-size:0.78rem; color:#cbd5e1;">Dash at lightning speed through neon labyrinths before the lava rises!</p>
+        </div>
+        <span class="pill" style="padding:6px 12px;">🪙 <span id="menu-coins">0</span></span>
+      </div>
+
+      <div class="mode-grid">
+        <div class="mode-card" id="play-stages-btn">
+          <div style="font-size:1.8rem;">🏛️</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#facc15;">Infinite Stages</div>
+          <div style="font-size:0.76rem; color:#cbd5e1;">Clear endless labyrinth chambers, collect every dot & star, and reach the portal!</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#4ade80; margin-top:4px;">Current Stage: <span id="menu-stage-best">1</span></div>
+        </div>
+
+        <div class="mode-card" id="play-arcade-btn">
+          <div style="font-size:1.8rem;">🌋</div>
+          <div style="font-size:1.05rem; font-weight:900; color:#fb7185;">Endless Arcade</div>
+          <div style="font-size:0.76rem; color:#cbd5e1;">Climb upward forever outrunning rising neon lava with Magnet, Freeze & Shield powers!</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; margin-top:4px;">Best Score: <span id="menu-arcade-best">0</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.8rem; font-weight:900; color:#fde047; margin-bottom:0.45rem;">🎭 Equip Mask (Perks):</div>
+        <div class="mask-grid" id="mask-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER OVERLAY -->
+  <div class="overlay hidden" id="gameover-overlay">
+    <div class="modal" style="max-width:400px; text-align:center;">
+      <div style="font-size:2.7rem;">💀</div>
+      <h2 style="font-size:1.45rem; font-weight:900; color:#fb7185;" id="go-title">Eliminated!</h2>
+      <p style="font-size:0.84rem; color:#cbd5e1;" id="go-stats">Score: 0 • +15 🪙</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+        <button class="btn-primary" style="background:#334155; color:#fff;" id="go-menu-btn">🎮 Modes</button>
+        <button class="btn-primary" id="go-retry-btn">↻ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    // SHARED ARCADE WALLET & PROGRESS
+    let coins = parseInt(localStorage.getItem("rb_coins") || "120", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    let stageLevel = parseInt(localStorage.getItem("totm_stage") || "1", 10);
+    let arcadeBest = parseInt(localStorage.getItem("totm_arcade_best") || "0", 10);
+    let unlockedMasks = JSON.parse(localStorage.getItem("totm_unlocked_masks") || '["classic"]');
+    let equippedMaskId = localStorage.getItem("totm_mask") || "classic";
+
+    const MASKS = [
+      { id: "classic", name: "Golden Mask", icon: "🎭", color: "#facc15", perk: "+10% Coin gain", cost: 0 },
+      { id: "rabbit", name: "Cyber Hare", icon: "🐰", color: "#38bdf8", perk: "+15% Dash speed", cost: 60 },
+      { id: "vampire", name: "Crimson Bat", icon: "🦇", color: "#f43f5e", perk: "Magnet radius +1", cost: 90 },
+      { id: "pharaoh", name: "Anubis Crown", icon: "👑", color: "#c084fc", perk: "Start with Shield", cost: 130 }
+    ];
+
+    function syncSave() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", shards.toString());
+      localStorage.setItem("totm_stage", stageLevel.toString());
+      localStorage.setItem("totm_arcade_best", arcadeBest.toString());
+      localStorage.setItem("totm_unlocked_masks", JSON.stringify(unlockedMasks));
+      localStorage.setItem("totm_mask", equippedMaskId);
+      document.getElementById("coin-count").textContent = coins.toLocaleString();
+      document.getElementById("menu-coins").textContent = coins.toLocaleString();
+      document.getElementById("menu-stage-best").textContent = stageLevel;
+      document.getElementById("menu-arcade-best").textContent = arcadeBest.toLocaleString();
+      renderMasks();
+    }
+
+    function renderMasks() {
+      const grid = document.getElementById("mask-grid");
+      grid.innerHTML = "";
+      MASKS.forEach((m) => {
+        const owned = unlockedMasks.includes(m.id);
+        const selected = equippedMaskId === m.id;
+        const card = document.createElement("div");
+        card.className = `mask-card${selected ? " selected" : ""}`;
+        card.innerHTML = `
+          <div style="font-size:1.5rem;">${m.icon}</div>
+          <div style="font-size:0.75rem; font-weight:900; color:${m.color};">${m.name}</div>
+          <div style="font-size:0.64rem; color:#94a3b8;">${m.perk}</div>
+          <div style="font-size:0.68rem; font-weight:900; color:${owned ? "#4ade80" : "#fde047"}; margin-top:2px;">
+            ${selected ? "✅ EQUIPPED" : owned ? "Select" : `Buy (${m.cost} 🪙)`}
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          if (owned) {
+            equippedMaskId = m.id;
+            syncSave();
+          } else if (coins >= m.cost) {
+            coins -= m.cost;
+            unlockedMasks.push(m.id);
+            equippedMaskId = m.id;
+            syncSave();
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+    syncSave();
+
+    // GRID & GAMEPLAY CONSTANTS
+    const COLS = 15;
+    const TILE = canvas.width / COLS; // 36px per tile
+    // Cell types: 0 = empty, 1 = neon wall, 2 = dot, 3 = star, 4 = spike wall, 5 = exit portal, 6 = powerup
+
+    let gameMode = "stages"; // "stages" or "arcade"
+    let running = false;
+    let grid = [];
+    let totalRows = 19;
+    let cameraY = 0;
+    let lavaY = 0;
+
+    let player = {
+      gx: 7, gy: 16,
+      px: 7 * TILE, py: 16 * TILE,
+      vx: 0, vy: 0,
+      moving: false,
+      trail: [],
+      shield: 0,
+      magnet: 0,
+      freeze: 0
+    };
+
+    let inputQueue = [];
+    let dotsRemaining = 0;
+    let arcadeScore = 0;
+    let combo = 1;
+    let comboTimer = 0;
+    let particles = [];
+    let bats = []; // Moving patrol enemies
+
+    function activeMask() {
+      return MASKS.find((m) => m.id === equippedMaskId) || MASKS[0];
+    }
+
+    // PROCEDURAL SOLVABLE MAZE CARVER (guarantees every corridor is connected via wall-to-wall dashes!)
+    function generateChamber(rows, isArcadeChunk = false, startCol = 7) {
+      const g = Array.from({ length: rows }, () => Array(COLS).fill(1));
+      bats = [];
+
+      let cx = startCol;
+      let cy = rows - 3;
+      g[cy][cx] = 0;
+
+      // Carve a guaranteed continuous path from bottom to top using perpendicular wall-to-wall segments
+      let horizontal = true;
+      while (cy > 2) {
+        if (horizontal) {
+          const targetX = cx < 7 ? 8 + Math.floor(Math.random() * 5) : 2 + Math.floor(Math.random() * 5);
+          const step = targetX > cx ? 1 : -1;
+          while (cx !== targetX) {
+            cx += step;
+            g[cy][cx] = 2;
+          }
+        } else {
+          const climb = Math.min(cy - 2, 2 + Math.floor(Math.random() * 3));
+          for (let i = 0; i < climb; i++) {
+            cy--;
+            g[cy][cx] = 2;
+          }
+        }
+        horizontal = !horizontal;
+      }
+
+      // Add extra side rooms & loops filled with dots and stars
+      const extraBranches = Math.floor(rows * 0.65);
+      for (let b = 0; b < extraBranches; b++) {
+        let bx = 2 + Math.floor(Math.random() * (COLS - 4));
+        let by = 2 + Math.floor(Math.random() * (rows - 4));
+        if (g[by][bx] === 1) continue;
+        const dir = [
+          [1, 0], [-1, 0], [0, 1], [0, -1]
+        ][Math.floor(Math.random() * 4)];
+        const len = 2 + Math.floor(Math.random() * 4);
+        for (let s = 0; s < len; s++) {
+          const nx = bx + dir[0];
+          const ny = by + dir[1];
+          if (nx <= 1 || nx >= COLS - 2 || ny <= 1 || ny >= rows - 2) break;
+          bx = nx;
+          by = ny;
+          if (g[by][bx] === 1) g[by][bx] = Math.random() < 0.14 ? 3 : 2;
+        }
+      }
+
+      // Place power-ups (Magnet, Freeze, Shield)
+      for (let r = 3; r < rows - 3; r++) {
+        for (let c = 2; c < COLS - 2; c++) {
+          if (g[r][c] === 2 && Math.random() < 0.025) {
+            g[r][c] = 6;
+          }
+        }
+      }
+
+      // Place occasional safe spike traps on dead-end walls (never blocking the main path)
+      const spikeCount = Math.min(8, Math.floor(rows / 6));
+      for (let s = 0; s < spikeCount; s++) {
+        const sr = 3 + Math.floor(Math.random() * (rows - 7));
+        const sc = 2 + Math.floor(Math.random() * (COLS - 4));
+        if (g[sr][sc] === 1) {
+          // Only turn into spike wall if adjacent to an open tile on one side and not trapping start
+          const openNeighbors = [
+            g[sr - 1][sc] !== 1,
+            g[sr + 1][sc] !== 1,
+            g[sr][sc - 1] !== 1,
+            g[sr][sc + 1] !== 1
+          ].filter(Boolean).length;
+          if (openNeighbors === 1 && Math.hypot(sc - startCol, sr - (rows - 3)) > 4) {
+            g[sr][sc] = 4;
+          }
+        }
+      }
+
+      // Add 1-3 horizontal patrol bats on open rows
+      const batCount = isArcadeChunk ? 3 : Math.min(3, Math.floor(stageLevel / 2));
+      for (let r = 4; r < rows - 5; r += 5) {
+        if (bats.length >= batCount) break;
+        let minC = -1, maxC = -1;
+        for (let c = 1; c < COLS - 1; c++) {
+          if (g[r][c] !== 1 && g[r][c] !== 4) {
+            if (minC === -1) minC = c;
+            maxC = c;
+          } else if (maxC - minC >= 4) {
+            break;
+          } else {
+            minC = -1; maxC = -1;
+          }
+        }
+        if (maxC - minC >= 4) {
+          bats.push({
+            x: minC * TILE,
+            y: r * TILE,
+            minX: minC * TILE,
+            maxX: maxC * TILE,
+            dir: 1,
+            speed: 95 + Math.min(80, stageLevel * 6)
+          });
+        }
+      }
+
+      if (!isArcadeChunk) {
+        // Place Exit Portal at the top carved spot
+        g[cy][cx] = 5;
+      }
+
+      g[rows - 3][startCol] = 0;
+      return { grid: g, spawnX: startCol, spawnY: rows - 3 };
+    }
+
+    function startStagesMode() {
+      gameMode = "stages";
+      totalRows = 19 + Math.min(14, Math.floor(stageLevel / 2));
+      const chamber = generateChamber(totalRows, false, 7);
+      grid = chamber.grid;
+
+      dotsRemaining = 0;
+      for (let r = 0; r < totalRows; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] === 2 || grid[r][c] === 3) dotsRemaining++;
+        }
+      }
+
+      resetPlayer(chamber.spawnX, chamber.spawnY);
+      lavaY = totalRows * TILE + 80; // Rising lava starts below stage
+      document.getElementById("mode-label").innerHTML = `🏛️ STAGE <span id="stage-num">${stageLevel}</span>`;
+      document.getElementById("score-label").innerHTML = `⭐ Dots: <span id="dots-left">${dotsRemaining}</span>`;
+      document.getElementById("menu-overlay").classList.add("hidden");
+      document.getElementById("gameover-overlay").classList.add("hidden");
+      running = true;
+    }
+
+    function startArcadeMode() {
+      gameMode = "arcade";
+      totalRows = 120;
+      const chamber = generateChamber(totalRows, true, 7);
+      grid = chamber.grid;
+      arcadeScore = 0;
+
+      resetPlayer(chamber.spawnX, chamber.spawnY);
+      lavaY = (totalRows - 1) * TILE;
+      document.getElementById("mode-label").innerHTML = `🌋 ARCADE MODE`;
+      document.getElementById("score-label").innerHTML = `🏆 Score: <span id="dots-left">0</span>`;
+      document.getElementById("menu-overlay").classList.add("hidden");
+      document.getElementById("gameover-overlay").classList.add("hidden");
+      running = true;
+    }
+
+    function resetPlayer(gx, gy) {
+      const mask = activeMask();
+      player = {
+        gx, gy,
+        px: gx * TILE,
+        py: gy * TILE,
+        vx: 0, vy: 0,
+        moving: false,
+        trail: [],
+        shield: mask.id === "pharaoh" ? 1 : 0,
+        magnet: mask.id === "vampire" ? 999 : 0,
+        freeze: 0
+      };
+      inputQueue = [];
+      combo = 1;
+      comboTimer = 0;
+      particles = [];
+      cameraY = Math.max(0, player.py - canvas.height * 0.65);
+    }
+
+    function queueDash(dx, dy) {
+      if (!running) return;
+      if (inputQueue.length < 2) {
+        inputQueue.push({ dx, dy });
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowUp" || e.code === "KeyW") queueDash(0, -1);
+      if (e.code === "ArrowDown" || e.code === "KeyS") queueDash(0, 1);
+      if (e.code === "ArrowLeft" || e.code === "KeyA") queueDash(-1, 0);
+      if (e.code === "ArrowRight" || e.code === "KeyD") queueDash(1, 0);
+      if (e.code === "KeyR") {
+        if (gameMode === "stages") startStagesMode();
+        else startArcadeMode();
+      }
+    });
+
+    document.getElementById("play-stages-btn").addEventListener("click", startStagesMode);
+    document.getElementById("play-arcade-btn").addEventListener("click", startArcadeMode);
+    document.getElementById("open-menu-btn").addEventListener("click", () => {
+      running = false;
+      syncSave();
+      document.getElementById("menu-overlay").classList.remove("hidden");
+    });
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      if (gameMode === "stages") startStagesMode();
+      else startArcadeMode();
+    });
+    document.getElementById("go-menu-btn").addEventListener("click", () => {
+      document.getElementById("gameover-overlay").classList.add("hidden");
+      document.getElementById("menu-overlay").classList.remove("hidden");
+    });
+    document.getElementById("go-retry-btn").addEventListener("click", () => {
+      if (gameMode === "stages") startStagesMode();
+      else startArcadeMode();
+    });
+
+    function spawnSparks(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 210;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 0.35 + Math.random() * 0.25,
+          color
+        });
+      }
+    }
+
+    function triggerGameOver(reason) {
+      running = false;
+      const maskMult = activeMask().id === "classic" ? 1.1 : 1.0;
+      const earned = Math.max(10, Math.round((gameMode === "arcade" ? arcadeScore / 25 : stageLevel * 6) * maskMult));
+      coins += earned;
+      if (gameMode === "arcade" && arcadeScore > arcadeBest) {
+        arcadeBest = arcadeScore;
+      }
+      syncSave();
+
+      document.getElementById("go-title").textContent = reason;
+      document.getElementById("go-stats").textContent =
+        gameMode === "arcade"
+          ? `Arcade Score: ${arcadeScore.toLocaleString()} • +${earned} 🪙`
+          : `Reached Stage ${stageLevel} • +${earned} 🪙`;
+      document.getElementById("gameover-overlay").classList.remove("hidden");
+    }
+
+    function completeStage() {
+      const bonus = 20 + stageLevel * 3;
+      coins += bonus;
+      if (stageLevel % 5 === 0) shards += 1;
+      stageLevel++;
+      syncSave();
+      spawnSparks(player.px + TILE / 2, player.py + TILE / 2, "#4ade80", 28);
+      startStagesMode();
+    }
+
+    let lastTime = performance.now();
+    function update(dt) {
+      if (!running) return;
+
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) combo = 1;
+      }
+      if (player.freeze > 0) player.freeze = Math.max(0, player.freeze - dt);
+      if (player.magnet > 0 && activeMask().id !== "vampire") player.magnet = Math.max(0, player.magnet - dt);
+
+      // Start next dash if stationary and queued
+      if (!player.moving && inputQueue.length > 0) {
+        const next = inputQueue.shift();
+        const nextGx = player.gx + next.dx;
+        const nextGy = player.gy + next.dy;
+        if (nextGy >= 0 && nextGy < totalRows && nextGx >= 0 && nextGx < COLS && grid[nextGy][nextGx] !== 1) {
+          const speedBoost = activeMask().id === "rabbit" ? 1.15 : 1.0;
+          const dashSpeed = 1150 * speedBoost;
+          player.vx = next.dx * dashSpeed;
+          player.vy = next.dy * dashSpeed;
+          player.moving = true;
+        }
+      }
+
+      // Move player tile-by-tile until hitting a solid wall
+      if (player.moving) {
+        player.trail.push({ x: player.px, y: player.py, alpha: 0.7 });
+        if (player.trail.length > 10) player.trail.shift();
+
+        player.px += player.vx * dt;
+        player.py += player.vy * dt;
+
+        const dirX = Math.sign(player.vx);
+        const dirY = Math.sign(player.vy);
+        const targetGx = Math.round(player.px / TILE);
+        const targetGy = Math.round(player.py / TILE);
+
+        const aheadGx = targetGx + dirX;
+        const aheadGy = targetGy + dirY;
+
+        const hitWall =
+          aheadGy < 0 ||
+          aheadGy >= totalRows ||
+          aheadGx < 0 ||
+          aheadGx >= COLS ||
+          grid[aheadGy][aheadGx] === 1;
+
+        if (hitWall) {
+          const wallSnapX = targetGx * TILE;
+          const wallSnapY = targetGy * TILE;
+          const passedSnap =
+            (dirX > 0 && player.px >= wallSnapX) ||
+            (dirX < 0 && player.px <= wallSnapX) ||
+            (dirY > 0 && player.py >= wallSnapY) ||
+            (dirY < 0 && player.py <= wallSnapY);
+
+          if (passedSnap) {
+            player.px = wallSnapX;
+            player.py = wallSnapY;
+            player.gx = targetGx;
+            player.gy = targetGy;
+            player.vx = 0;
+            player.vy = 0;
+            player.moving = false;
+            spawnSparks(player.px + TILE / 2, player.py + TILE / 2, activeMask().color, 6);
+          }
+        } else {
+          player.gx = targetGx;
+          player.gy = targetGy;
+        }
+      }
+
+      // Collect dots, stars, power-ups & check spikes/portal on current + magnet radius
+      const pullRange = player.magnet > 0 ? 1 : 0;
+      for (let dr = -pullRange; dr <= pullRange; dr++) {
+        for (let dc = -pullRange; dc <= pullRange; dc++) {
+          const r = player.gy + dr;
+          const c = player.gx + dc;
+          if (r < 0 || r >= totalRows || c < 0 || c >= COLS) continue;
+          const cell = grid[r][c];
+
+          if (cell === 2 || cell === 3) {
+            grid[r][c] = 0;
+            if (cell === 3) coins += 3;
+            dotsRemaining = Math.max(0, dotsRemaining - 1);
+            combo = Math.min(8, combo + 1);
+            comboTimer = 2.0;
+            arcadeScore += (cell === 3 ? 50 : 10) * combo;
+          } else if (cell === 6 && dr === 0 && dc === 0) {
+            grid[r][c] = 0;
+            const pRoll = Math.random();
+            if (pRoll < 0.34) player.shield = 1;
+            else if (pRoll < 0.67) player.magnet = 8;
+            else player.freeze = 5;
+            spawnSparks(c * TILE + TILE / 2, r * TILE + TILE / 2, "#38bdf8", 16);
+          }
+        }
+      }
+
+      const currentCell = grid[player.gy] ? grid[player.gy][player.gx] : 0;
+      if (currentCell === 4) {
+        if (player.shield > 0) {
+          player.shield = 0;
+          grid[player.gy][player.gx] = 0;
+          spawnSparks(player.px + TILE / 2, player.py + TILE / 2, "#38bdf8", 18);
+        } else {
+          triggerGameOver("Hit Spike Wall!");
+          return;
+        }
+      } else if (currentCell === 5 && gameMode === "stages") {
+        completeStage();
+        return;
+      }
+
+      // Update patrol bats
+      bats.forEach((b) => {
+        if (player.freeze <= 0) {
+          b.x += b.dir * b.speed * dt;
+          if (b.x <= b.minX) { b.x = b.minX; b.dir = 1; }
+          if (b.x >= b.maxX) { b.x = b.maxX; b.dir = -1; }
+        }
+        if (Math.hypot(player.px - b.x, player.py - b.y) < TILE * 0.68) {
+          if (player.shield > 0) {
+            player.shield = 0;
+            b.x = -9999;
+            spawnSparks(player.px + TILE / 2, player.py + TILE / 2, "#38bdf8", 18);
+          } else {
+            triggerGameOver("Caught by Tomb Bat!");
+          }
+        }
+      });
+
+      // Rising Lava (faster in Arcade mode, gentle timer in Stages mode)
+      if (player.freeze <= 0) {
+        const lavaSpeed = gameMode === "arcade"
+          ? 68 + Math.min(95, arcadeScore * 0.012)
+          : 26 + Math.min(35, stageLevel * 1.5);
+        lavaY -= lavaSpeed * dt;
+      }
+
+      if (player.py + TILE * 0.7 >= lavaY) {
+        triggerGameOver("Consumed by Rising Lava!");
+        return;
+      }
+
+      // Arcade mode endless upward generation when player climbs near top
+      if (gameMode === "arcade" && player.gy < 22) {
+        const extraRows = 60;
+        const topChunk = generateChamber(extraRows, true, player.gx);
+        grid = [...topChunk.grid, ...grid];
+        totalRows += extraRows;
+        player.gy += extraRows;
+        player.py += extraRows * TILE;
+        cameraY += extraRows * TILE;
+        lavaY += extraRows * TILE;
+        bats.forEach((b) => { b.y += extraRows * TILE; });
+      }
+
+      // Smooth Camera Follow
+      const targetCamY = Math.max(0, Math.min(totalRows * TILE - canvas.height, player.py - canvas.height * 0.55));
+      cameraY += (targetCamY - cameraY) * 0.16;
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      // Update HUD
+      document.getElementById("dots-left").textContent =
+        gameMode === "arcade" ? arcadeScore.toLocaleString() : dotsRemaining;
+      document.getElementById("combo-val").textContent = combo;
+      document.getElementById("coin-count").textContent = coins.toLocaleString();
+    }
+
+    function render() {
+      ctx.fillStyle = "#090614";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(0, -cameraY);
+
+      const startRow = Math.max(0, Math.floor(cameraY / TILE) - 1);
+      const endRow = Math.min(totalRows - 1, Math.ceil((cameraY + canvas.height) / TILE) + 1);
+
+      for (let r = startRow; r <= endRow; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = grid[r][c];
+          const x = c * TILE;
+          const y = r * TILE;
+
+          if (cell === 1) {
+            // Neon Labyrinth Wall
+            ctx.fillStyle = "#171130";
+            ctx.fillRect(x, y, TILE, TILE);
+            ctx.strokeStyle = "#eab308";
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
+          } else if (cell === 2) {
+            // Energy Dot
+            ctx.fillStyle = "#fde047";
+            ctx.fillRect(x + TILE / 2 - 2.5, y + TILE / 2 - 2.5, 5, 5);
+          } else if (cell === 3) {
+            // Bonus Star
+            ctx.font = "18px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("⭐", x + TILE / 2, y + TILE / 2 + 6);
+          } else if (cell === 4) {
+            // Crimson Spike Block
+            ctx.fillStyle = "#7f1d1d";
+            ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+            ctx.strokeStyle = "#f43f5e";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
+            ctx.font = "16px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🔺", x + TILE / 2, y + TILE / 2 + 6);
+          } else if (cell === 5) {
+            // Exit Portal
+            ctx.fillStyle = "rgba(34, 197, 94, 0.25)";
+            ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+            ctx.strokeStyle = "#4ade80";
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 6);
+            ctx.font = "18px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🌀", x + TILE / 2, y + TILE / 2 + 6);
+          } else if (cell === 6) {
+            // Power-Up Orb
+            ctx.beginPath();
+            ctx.arc(x + TILE / 2, y + TILE / 2, 10, 0, Math.PI * 2);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fill();
+            ctx.font = "12px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("⚡", x + TILE / 2, y + TILE / 2 + 4);
+          }
+        }
+      }
+
+      // Patrol Bats
+      bats.forEach((b) => {
+        if (b.x < -100) return;
+        ctx.font = "22px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(player.freeze > 0 ? "🧊" : "🦇", b.x + TILE / 2, b.y + TILE / 2 + 8);
+      });
+
+      // Player Trail
+      const mask = activeMask();
+      player.trail.forEach((t, idx) => {
+        ctx.fillStyle = mask.color;
+        ctx.globalAlpha = (idx / player.trail.length) * 0.35;
+        ctx.fillRect(t.x + 5, t.y + 5, TILE - 10, TILE - 10);
+      });
+      ctx.globalAlpha = 1;
+
+      // Player Mask Character
+      ctx.fillStyle = mask.color;
+      ctx.beginPath();
+      ctx.roundRect(player.px + 4, player.py + 4, TILE - 8, TILE - 8, 7);
+      ctx.fill();
+
+      // Glowing Eyes
+      ctx.fillStyle = "#090614";
+      ctx.fillRect(player.px + 9, player.py + 12, 5, 5);
+      ctx.fillRect(player.px + TILE - 14, player.py + 12, 5, 5);
+
+      // Shield Ring
+      if (player.shield > 0) {
+        ctx.beginPath();
+        ctx.arc(player.px + TILE / 2, player.py + TILE / 2, TILE * 0.62, 0, Math.PI * 2);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      // Particles
+      particles.forEach((pt) => {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillRect(pt.x - 2.5, pt.y - 2.5, 5, 5);
+      });
+      ctx.globalAlpha = 1;
+
+      // Rising Neon Lava
+      const lavaGrad = ctx.createLinearGradient(0, lavaY, 0, lavaY + 260);
+      lavaGrad.addColorStop(0, player.freeze > 0 ? "rgba(56, 189, 248, 0.85)" : "rgba(244, 63, 94, 0.92)");
+      lavaGrad.addColorStop(1, player.freeze > 0 ? "#0284c7" : "#881337");
+      ctx.fillStyle = lavaGrad;
+      ctx.fillRect(0, lavaY, canvas.width, totalRows * TILE + 600);
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>
