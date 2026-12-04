@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxd Arena 🧊 | Bedwars, Skywars, BloxdHop & Tactical AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    canvas { display: block; width: 100vw; height: 100vh; }
+
+    /* CROSSHAIR */
+    .crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 15;
+    }
+    .crosshair::before, .crosshair::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 0 3px #000;
+    }
+    .crosshair::before { top: 8px; left: 0; width: 18px; height: 2px; }
+    .crosshair::after { left: 8px; top: 0; width: 2px; height: 18px; }
+
+    /* TOP HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 20;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .hud-pill a, .hud-pill button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .hud-pill a:hover, .hud-pill button:hover { background: #3b82f6; }
+    .hud-pill button.gold { background: #eab308; color: #090d16; }
+
+    /* BEDWARS TEAM STATUS */
+    .bw-teams {
+      position: fixed;
+      top: 62px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 18;
+      pointer-events: none;
+    }
+    .bw-teams.hidden { display: none; }
+
+    /* KILL FEED */
+    .kill-feed {
+      position: fixed;
+      top: 62px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 18;
+      pointer-events: none;
+      align-items: flex-end;
+    }
+    .feed-item {
+      background: rgba(15, 23, 42, 0.88);
+      border-right: 3px solid #38bdf8;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    /* BOTTOM HUD & HOTBAR */
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .bars-row {
+      display: flex;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+
+    .hotbar {
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      padding: 6px;
+      border-radius: 14px;
+      pointer-events: auto;
+    }
+
+    .slot {
+      width: 54px;
+      height: 54px;
+      background: #0f172a;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .slot.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+      transform: translateY(-3px);
+    }
+    .slot-num {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+    .slot-label {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .slot-count {
+      position: absolute;
+      bottom: 2px;
+      right: 5px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    /* OVERLAYS */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 1rem;
+    }
+    .overlay.hidden { display: none; }
+
+    .modal {
+      background: #131c31;
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      border-radius: 20px;
+      padding: 1.4rem;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 25px 75px rgba(0, 0, 0, 0.9);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+    @media (max-width: 680px) { .mode-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .mode-card {
+      background: #0b1120;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: 0.14s;
+    }
+    .mode-card:hover { border-color: #38bdf8; transform: translateY(-2px); background: rgba(56, 189, 248, 0.1); }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 640px) { .shop-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .shop-item {
+      background: #0b1120;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: #334155; }
+    .btn.primary { background: linear-gradient(90deg, #0284c7, #2563eb); border: none; color: #fff; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="crosshair" id="crosshair"></div>
+
+  <div class="hud-top">
+    <div class="hud-pill">
+      <a href="index.html">🏠 Arcade</a>
+      <button id="open-modes-btn">🎮 Modes</button>
+      <button class="gold" id="open-shop-btn">🛒 Shop (B)</button>
+      <span id="mode-badge" style="color:#38bdf8;">🛏️ BEDWARS</span>
+    </div>
+    <div class="hud-pill">
+      <span style="color:#cbd5e1;">⬜ Iron: <span id="res-iron">0</span></span>
+      <span style="color:#fde047;">🟨 Gold: <span id="res-gold">0</span></span>
+      <span style="color:#38bdf8;">💎 Dia: <span id="res-dia">0</span></span>
+      <span>•</span>
+      <span style="color:#fde047;">🪙 <span id="hud-coins">0</span></span>
+      <span>⚔️ Kills: <span id="hud-kills">0</span></span>
+    </div>
+  </div>
+
+  <div class="bw-teams" id="bw-teams"></div>
+  <div class="kill-feed" id="kill-feed"></div>
+
+  <div class="hud-bottom">
+    <div class="bars-row">
+      <span style="color:#ef4444;">❤️ HP: <span id="hud-hp">20</span>/20</span>
+      <span style="color:#38bdf8;">🛡️ Armor: <span id="hud-armor">Leather</span></span>
+      <span style="color:#a3e635;" id="hud-extra">Shift: Safe-Bridge • Click screen to lock mouse</span>
+    </div>
+    <div class="hotbar" id="hotbar"></div>
+  </div>
+
+  <!-- MODE SELECTOR MODAL -->
+  <div class="overlay" id="modes-overlay">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h1 style="font-size:1.5rem; font-weight:900; color:#38bdf8;">🧊 BLOXD ARENA</h1>
+          <p style="font-size:0.78rem; color:#94a3b8;">Pixel-textured voxel combat, bridging, parkour & tactical AI bots.</p>
+        </div>
+        <button class="btn primary" id="resume-btn">▶ Resume Game</button>
+      </div>
+
+      <div class="mode-grid">
+        <div class="mode-card" data-mode="bedwars">
+          <div style="font-size:1.7rem;">🛏️</div>
+          <div style="font-size:0.98rem; font-weight:900; color:#f87171;">Bedwars</div>
+          <div style="font-size:0.73rem; color:#94a3b8;">Protect your Blue Bed, gather Iron/Gold/Diamonds, bridge to enemy islands & smash Red/Green/Yellow beds!</div>
+        </div>
+        <div class="mode-card" data-mode="skywars">
+          <div style="font-size:1.7rem;">🏝️</div>
+          <div style="font-size:0.98rem; font-weight:900; color:#38bdf8;">Skywars</div>
+          <div style="font-size:0.73rem; color:#94a3b8;">Floating island battle royale! Bridge to mid for Diamond gear and knock rivals into the void.</div>
+        </div>
+        <div class="mode-card" data-mode="bloxdhop">
+          <div style="font-size:1.7rem;">🏃</div>
+          <div style="font-size:0.98rem; font-weight:900; color:#4ade80;">BloxdHop Parkour</div>
+          <div style="font-size:0.73rem; color:#94a3b8;">Race across sky-high voxel parkour checkpoints with sprint-jumps & earn Coins at the summit!</div>
+        </div>
+        <div class="mode-card" data-mode="ffa">
+          <div style="font-size:1.7rem;">⚔️</div>
+          <div style="font-size:0.98rem; font-weight:900; color:#facc15;">FFA PvP Arena</div>
+          <div style="font-size:0.73rem; color:#94a3b8;">Instant-action combat arena with Iron Swords, Bows, Fireballs, and Golden Apples against strafing AI.</div>
+        </div>
+        <div class="mode-card" data-mode="creative">
+          <div style="font-size:1.7rem;">🧱</div>
+          <div style="font-size:0.98rem; font-weight:900; color:#c084fc;">Peaceful Creative</div>
+          <div style="font-size:0.73rem; color:#94a3b8;">Unlimited voxel blocks (Grass, Oak, Stone, Wool, Glass, Diamond) & double-tap Space to fly!</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.74rem; color:#cbd5e1; background:#0b1120; padding:0.65rem 0.9rem; border-radius:10px;">
+        <strong>Controls:</strong> <strong>W A S D</strong> Move • <strong>CTRL</strong> Sprint • <strong>SPACE</strong> Jump (Double-tap in Creative to Fly) • <strong>SHIFT</strong> Sneak / Safe-Bridge • <strong>Left Click</strong> Attack / Break • <strong>Right Click / E</strong> Place Block / Shoot Bow / Throw Fireball • <strong>1–8</strong> Hotbar • <strong>B</strong> Item Shop
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEM SHOP MODAL (B) -->
+  <div class="overlay hidden" id="shop-overlay">
+    <div class="modal" style="max-width:660px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h2 style="font-size:1.3rem; font-weight:900; color:#fde047;">🛒 Voxel Item & Armor Shop</h2>
+          <p style="font-size:0.76rem; color:#94a3b8;" id="shop-wallet-line">Iron: 0 • Gold: 0 • Diamonds: 0</p>
+        </div>
+        <button class="btn" id="close-shop-btn">✕ Close (B)</button>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // SHARED ARCADE WALLET
+    let coins = parseInt(localStorage.getItem("rb_coins") || "120", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
+    let totalKills = parseInt(localStorage.getItem("bloxd_kills") || "0", 10);
+
+    function syncWallet() {
+      localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", shards.toString());
+      localStorage.setItem("bloxd_kills", totalKills.toString());
+      document.getElementById("hud-coins").textContent = coins.toLocaleString();
+      document.getElementById("hud-kills").textContent = totalKills;
+    }
+    syncWallet();
+
+    // PROCEDURAL 16x16 PIXEL-ART TEXTURE GENERATOR (authentic Bloxd.io crisp pixel look)
+    function makePixelTexture(drawFn) {
+      const c = document.createElement("canvas");
+      c.width = 16;
+      c.height = 16;
+      const g = c.getContext("2d");
+      drawFn(g);
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      return tex;
+    }
+
+    function noiseBlock(g, baseColors) {
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          g.fillStyle = baseColors[(x * 7 + y * 13 + ((x ^ y) * 3)) % baseColors.length];
+          g.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+
+    const TEXTURES = {
+      grassTop: makePixelTexture((g) => noiseBlock(g, ["#4ade80", "#22c55e", "#16a34a", "#65a30d"])),
+      grassSide: makePixelTexture((g) => {
+        noiseBlock(g, ["#854d0e", "#713f12", "#92400e", "#78350f"]);
+        for (let x = 0; x < 16; x++) {
+          const h = 3 + ((x * 5) % 3);
+          g.fillStyle = x % 2 === 0 ? "#22c55e" : "#16a34a";
+          g.fillRect(x, 0, 1, h);
+        }
+      }),
+      dirt: makePixelTexture((g) => noiseBlock(g, ["#854d0e", "#713f12", "#92400e", "#78350f"])),
+      stone: makePixelTexture((g) => noiseBlock(g, ["#64748b", "#475569", "#94a3b8", "#52525b"])),
+      planks: makePixelTexture((g) => {
+        noiseBlock(g, ["#d97706", "#b45309", "#f59e0b"]);
+        g.fillStyle = "#78350f";
+        g.fillRect(0, 3, 16, 1);
+        g.fillRect(0, 7, 16, 1);
+        g.fillRect(0, 11, 16, 1);
+        g.fillRect(0, 15, 16, 1);
+      }),
+      woolBlue: makePixelTexture((g) => noiseBlock(g, ["#3b82f6", "#2563eb", "#60a5fa"])),
+      woolRed: makePixelTexture((g) => noiseBlock(g, ["#ef4444", "#dc2626", "#f87171"])),
+      woolGreen: makePixelTexture((g) => noiseBlock(g, ["#22c55e", "#16a34a", "#4ade80"])),
+      woolYellow: makePixelTexture((g) => noiseBlock(g, ["#eab308", "#ca8a04", "#facc15"])),
+      diamond: makePixelTexture((g) => {
+        noiseBlock(g, ["#38bdf8", "#0284c7", "#7dd3fc", "#0ea5e9"]);
+        g.fillStyle = "#e0f2fe";
+        g.fillRect(3, 3, 3, 3);
+        g.fillRect(10, 9, 2, 2);
+      }),
+      glass: makePixelTexture((g) => {
+        g.fillStyle = "rgba(186, 230, 253, 0.25)";
+        g.fillRect(0, 0, 16, 16);
+        g.strokeStyle = "#e0f2fe";
+        g.lineWidth = 1;
+        g.strokeRect(0.5, 0.5, 15, 15);
+        g.fillStyle = "#ffffff";
+        g.fillRect(3, 3, 2, 1);
+        g.fillRect(4, 4, 1, 2);
+      }),
+      bed: makePixelTexture((g) => {
+        g.fillStyle = "#dc2626";
+        g.fillRect(0, 0, 16, 11);
+        g.fillStyle = "#f8fafc";
+        g.fillRect(0, 11, 16, 5);
+      })
+    };
+
+    const BLOCK_MATERIALS = {
+      grass: [
+        new THREE.MeshLambertMaterial({ map: TEXTURES.grassSide }),
+        new THREE.MeshLambertMaterial({ map: TEXTURES.grassSide }),
+        new THREE.MeshLambertMaterial({ map: TEXTURES.grassTop }),
+        new THREE.MeshLambertMaterial({ map: TEXTURES.dirt }),
+        new THREE.MeshLambertMaterial({ map: TEXTURES.grassSide }),
+        new THREE.MeshLambertMaterial({ map: TEXTURES.grassSide })
+      ],
+      stone: new THREE.MeshLambertMaterial({ map: TEXTURES.stone }),
+      planks: new THREE.MeshLambertMaterial({ map: TEXTURES.planks }),
+      wool_blue: new THREE.MeshLambertMaterial({ map: TEXTURES.woolBlue }),
+      wool_red: new THREE.MeshLambertMaterial({ map: TEXTURES.woolRed }),
+      wool_green: new THREE.MeshLambertMaterial({ map: TEXTURES.woolGreen }),
+      wool_yellow: new THREE.MeshLambertMaterial({ map: TEXTURES.woolYellow }),
+      diamond: new THREE.MeshLambertMaterial({ map: TEXTURES.diamond }),
+      glass: new THREE.MeshLambertMaterial({ map: TEXTURES.glass, transparent: true, opacity: 0.72 }),
+      bed: new THREE.MeshLambertMaterial({ map: TEXTURES.bed })
+    };
+
+    // THREE.JS SCENE SETUP
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#60a5fa");
+    scene.fog = new THREE.FogExp2("#7dd3fc", 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 260);
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+    scene.add(ambientLight);
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 0.65);
+    sunLight.position.set(45, 90, 35);
+    scene.add(sunLight);
+
+    // FIRST-PERSON HELD ITEM VIEWMODEL
+    const handGroup = new THREE.Group();
+    const handMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.22, 0.55),
+      new THREE.MeshLambertMaterial({ color: "#f59e0b" })
+    );
+    handMesh.position.set(0.38, -0.34, -0.58);
+    handMesh.rotation.set(0.2, -0.25, 0);
+    handGroup.add(handMesh);
+    camera.add(handGroup);
+    scene.add(camera);
+
+    // VOXEL WORLD STORAGE
+    const blockGeo = new THREE.BoxGeometry(1, 1, 1);
+    const worldBlocks = new Map(); // "x,y,z" -> { mesh, type, teamBed? }
+    const blockMeshes = [];
+
+    function keyOf(x, y, z) {
+      return `${x},${y},${z}`;
+    }
+
+    function setBlock(x, y, z, type, extra = {}) {
+      const k = keyOf(x, y, z);
+      if (worldBlocks.has(k)) removeBlock(x, y, z);
+      const mat = BLOCK_MATERIALS[type] || BLOCK_MATERIALS.stone;
+      const mesh = new THREE.Mesh(blockGeo, mat);
+      mesh.position.set(x + 0.5, y + 0.5, z + 0.5);
+      scene.add(mesh);
+      worldBlocks.set(k, { x, y, z, type, mesh, ...extra });
+      blockMeshes.push(mesh);
+    }
+
+    function removeBlock(x, y, z) {
+      const k = keyOf(x, y, z);
+      const entry = worldBlocks.get(k);
+      if (!entry) return;
+      scene.remove(entry.mesh);
+      const idx = blockMeshes.indexOf(entry.mesh);
+      if (idx !== -1) blockMeshes.splice(idx, 1);
+      worldBlocks.delete(k);
+    }
+
+    function clearWorld() {
+      for (const entry of worldBlocks.values()) {
+        scene.remove(entry.mesh);
+      }
+      worldBlocks.clear();
+      blockMeshes.length = 0;
+    }
+
+    function hasSolidAt(x, y, z) {
+      return worldBlocks.has(keyOf(Math.floor(x), Math.floor(y), Math.floor(z)));
+    }
+
+    // PLAYER STATE & INVENTORY
+    let currentMode = "bedwars";
+    let pointerLocked = false;
+    let yaw = 0;
+    let pitch = 0;
+    let swingTimer = 0;
+    let lastSpaceTime = 0;
+
+    const player = {
+      x: 0.5, y: 14, z: 0.5,
+      vx: 0, vy: 0, vz: 0,
+      hp: 20, maxHp: 20,
+      armorTier: 0, // 0 Leather, 1 Iron, 2 Diamond
+      flying: false,
+      onGround: false,
+      checkpoint: { x: 0.5, y: 14, z: 0.5 },
+      iron: 16,
+      gold: 4,
+      diamond: 0
+    };
+
+    const ARMOR_NAMES = ["Leather (10%)", "Iron (35%)", "Diamond (60%)"];
+    const ARMOR_REDUCTION = [0.1, 0.35, 0.6];
+
+    let hotbar = [];
+    let selectedSlot = 0;
+
+    function updateHeldVisual() {
+      const item = hotbar[selectedSlot];
+      if (!item) {
+        handMesh.scale.set(0.6, 0.6, 0.9);
+        handMesh.material.color.set("#f1c27d");
+        return;
+      }
+      if (item.kind === "block") {
+        handMesh.scale.set(1.1, 1.1, 0.55);
+        const colorMap = {
+          wool_blue: "#3b82f6", planks: "#d97706", stone: "#64748b",
+          grass: "#22c55e", diamond: "#38bdf8", glass: "#bae6fd"
+        };
+        handMesh.material.color.set(colorMap[item.blockType] || "#94a3b8");
+      } else if (item.kind === "sword") {
+        handMesh.scale.set(0.35, 0.35, 1.45);
+        handMesh.material.color.set(item.tier === 3 ? "#38bdf8" : item.tier === 2 ? "#e2e8f0" : item.tier === 1 ? "#94a3b8" : "#b45309");
+      } else if (item.kind === "bow") {
+        handMesh.scale.set(0.4, 1.1, 0.4);
+        handMesh.material.color.set("#92400e");
+      } else if (item.kind === "fireball") {
+        handMesh.scale.set(0.9, 0.9, 0.5);
+        handMesh.material.color.set("#f97316");
+      } else if (item.kind === "gapple") {
+        handMesh.scale.set(0.85, 0.85, 0.5);
+        handMesh.material.color.set("#facc15");
+      } else if (item.kind === "pearl") {
+        handMesh.scale.set(0.8, 0.8, 0.45);
+        handMesh.material.color.set("#14b8a6");
+      }
+    }
+
+    function renderHotbar() {
+      const bar = document.getElementById("hotbar");
+      bar.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const item = hotbar[i];
+        const slot = document.createElement("div");
+        slot.className = `slot${i === selectedSlot ? " active" : ""}`;
+        slot.innerHTML = `
+          <span class="slot-num">${i + 1}</span>
+          <div style="font-size:1.3rem;">${item ? item.icon : ""}</div>
+          <div class="slot-label">${item ? item.name : ""}</div>
+          ${item && item.count > 1 ? `<span class="slot-count">${item.count}</span>` : ""}
+        `;
+        slot.addEventListener("click", () => {
+          selectedSlot = i;
+          renderHotbar();
+          updateHeldVisual();
+        });
+        bar.appendChild(slot);
+      }
+      updateHeldVisual();
+    }
+
+    function updateStatsHUD() {
+      document.getElementById("hud-hp").textContent = Math.ceil(player.hp);
+      document.getElementById("hud-armor").textContent = ARMOR_NAMES[player.armorTier];
+      document.getElementById("res-iron").textContent = player.iron;
+      document.getElementById("res-gold").textContent = player.gold;
+      document.getElementById("res-dia").textContent = player.diamond;
+      document.getElementById("shop-wallet-line").textContent =
+        `Iron: ${player.iron} • Gold: ${player.gold} • Diamonds: ${player.diamond}`;
+    }
+
+    function addFeed(msg, color = "#38bdf8") {
+      const feed = document.getElementById("kill-feed");
+      const div = document.createElement("div");
+      div.className = "feed-item";
+      div.style.borderRightColor = color;
+      div.textContent = msg;
+      feed.prepend(div);
+      setTimeout(() => div.remove(), 4200);
+    }
+
+    // SHOP ITEMS
+    const SHOP_CATALOG = [
+      { id: "wool", icon: "🟦", name: "32x Blue Wool", cost: { iron: 4 }, desc: "Fast bridging blocks", buy: () => giveItem({ kind: "block", blockType: "wool_blue", icon: "🟦", name: "Wool", count: 32 }) },
+      { id: "planks", icon: "🪵", name: "16x Oak Planks", cost: { gold: 4 }, desc: "Sturdy bed defense", buy: () => giveItem({ kind: "block", blockType: "planks", icon: "🪵", name: "Planks", count: 16 }) },
+      { id: "stone_sword", icon: "🗡️", name: "Stone Sword", cost: { iron: 10 }, desc: "6 Melee Damage", buy: () => upgradeSword(1, "Stone Swd", 6) },
+      { id: "iron_sword", icon: "⚔️", name: "Iron Sword", cost: { gold: 7 }, desc: "8 Melee Damage", buy: () => upgradeSword(2, "Iron Swd", 8) },
+      { id: "dia_sword", icon: "💎", name: "Diamond Sword", cost: { diamond: 4 }, desc: "11 Melee Damage", buy: () => upgradeSword(3, "Dia Swd", 11) },
+      { id: "bow", icon: "🏹", name: "Power Bow", cost: { gold: 12 }, desc: "Ranged knockback arrows", buy: () => giveItem({ kind: "bow", icon: "🏹", name: "Bow", count: 1 }) },
+      { id: "fireball", icon: "🔥", name: "2x Fireball", cost: { iron: 24 }, desc: "Explosive bridge buster", buy: () => giveItem({ kind: "fireball", icon: "🔥", name: "Fireball", count: 2 }) },
+      { id: "gapple", icon: "🍏", name: "2x Golden Apple", cost: { gold: 3 }, desc: "Restores +10 HP instantly", buy: () => giveItem({ kind: "gapple", icon: "🍏", name: "G-Apple", count: 2 }) },
+      { id: "armor", icon: "🛡️", name: "Upgrade Armor", cost: { diamond: 3 }, desc: "Iron → Diamond Armor", buy: () => { if (player.armorTier < 2) player.armorTier++; } }
+    ];
+
+    function giveItem(newItem) {
+      const existing = hotbar.find((it) => it && it.name === newItem.name);
+      if (existing && newItem.kind !== "sword" && newItem.kind !== "bow") {
+        existing.count += newItem.count;
+      } else {
+        const emptyIdx = hotbar.findIndex((it) => !it);
+        if (emptyIdx !== -1) hotbar[emptyIdx] = { ...newItem };
+        else hotbar[selectedSlot] = { ...newItem };
+      }
+      renderHotbar();
+    }
+
+    function upgradeSword(tier, name, dmg) {
+      const idx = hotbar.findIndex((it) => it && it.kind === "sword");
+      const swordObj = { kind: "sword", tier, icon: tier === 3 ? "💎" : "⚔️", name, dmg, count: 1 };
+      if (idx !== -1) hotbar[idx] = swordObj;
+      else giveItem(swordObj);
+      renderHotbar();
+    }
+
+    function canAfford(cost) {
+      if (cost.iron && player.iron < cost.iron) return false;
+      if (cost.gold && player.gold < cost.gold) return false;
+      if (cost.diamond && player.diamond < cost.diamond) return false;
+      return true;
+    }
+
+    function renderShop() {
+      updateStatsHUD();
+      const grid = document.getElementById("shop-grid");
+      grid.innerHTML = "";
+      SHOP_CATALOG.forEach((item) => {
+        const costLabel = item.cost.iron ? `${item.cost.iron} Iron` : item.cost.gold ? `${item.cost.gold} Gold` : `${item.cost.diamond} Diamond`;
+        const box = document.createElement("div");
+        box.className = "shop-item";
+        box.innerHTML = `
+          <div>
+            <div style="font-size:0.86rem; font-weight:900;">${item.icon} ${item.name}</div>
+            <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">${item.desc}</div>
+          </div>
+          <button class="btn primary" style="padding:0.42rem; font-size:0.75rem;" ${!canAfford(item.cost) ? "disabled" : ""}>
+            Buy (${costLabel})
+          </button>
+        `;
+        box.querySelector("button").addEventListener("click", () => {
+          if (!canAfford(item.cost)) return;
+          if (item.cost.iron) player.iron -= item.cost.iron;
+          if (item.cost.gold) player.gold -= item.cost.gold;
+          if (item.cost.diamond) player.diamond -= item.cost.diamond;
+          item.buy();
+          renderShop();
+        });
+        grid.appendChild(box);
+      });
+    }
+
+    // ARTICULATED 3D VOXEL BOTS (Head, Torso, Arms, Legs + Smart Bridging & Combat AI)
+    const bots = [];
+    const projectiles = [];
+
+    function clearBots() {
+      bots.forEach((b) => scene.remove(b.group));
+      bots.length = 0;
+    }
+
+    function createArticulatedBot(name, team, colorHex, x, y, z, swordDmg = 5) {
+      const group = new THREE.Group();
+      const skinMat = new THREE.MeshLambertMaterial({ color: "#f1c27d" });
+      const shirtMat = new THREE.MeshLambertMaterial({ color: colorHex });
+      const pantsMat = new THREE.MeshLambertMaterial({ color: "#1e293b" });
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.48), skinMat);
+      head.position.y = 1.52;
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.68, 0.28), shirtMat);
+      torso.position.y = 0.94;
+
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.64, 0.22), skinMat);
+      leftArm.position.set(-0.38, 0.94, 0);
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.64, 0.22), skinMat);
+      rightArm.position.set(0.38, 0.94, 0);
+
+      // Held Sword in Bot's Right Hand
+      const swordMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.08, 0.72),
+        new THREE.MeshLambertMaterial({ color: "#e2e8f0" })
+      );
+      swordMesh.position.set(0, -0.26, 0.34);
+      rightArm.add(swordMesh);
+
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.6, 0.24), pantsMat);
+      leftLeg.position.set(-0.14, 0.3, 0);
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.6, 0.24), pantsMat);
+      rightLeg.position.set(0.14, 0.3, 0);
+
+      group.add(head, torso, leftArm, rightArm, leftLeg, rightLeg);
+      group.position.set(x, y, z);
+      scene.add(group);
+
+      const bot = {
+        name, team, colorHex,
+        group, leftArm, rightArm, leftLeg, rightLeg,
+        x, y, z,
+        vx: 0, vy: 0, vz: 0,
+        hp: 20, maxHp: 20,
+        swordDmg,
+        attackCooldown: 0,
+        bridgeCooldown: 0,
+        strafeDir: Math.random() < 0.5 ? 1 : -1,
+        alive: true,
+        respawnTimer: 0,
+        spawn: { x, y, z }
+      };
+      bots.push(bot);
+      return bot;
+    }
+
+    // BEDWARS TEAM BEDS
+    const bedsAlive = { blue: true, red: true, green: true, yellow: true };
+
+    function updateBedwarsHUD() {
+      const box = document.getElementById("bw-teams");
+      if (currentMode !== "bedwars") {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div style="color:#60a5fa;">🟦 Blue (You): ${bedsAlive.blue ? "🛏️ Bed Safe" : "💀 BED DESTROYED"}</div>
+        <div style="color:#f87171;">🟥 Red Bot: ${bedsAlive.red ? "🛏️ Bed Safe" : "💀 BED DESTROYED"}</div>
+        <div style="color:#4ade80;">🟩 Green Bot: ${bedsAlive.green ? "🛏️ Bed Safe" : "💀 BED DESTROYED"}</div>
+        <div style="color:#facc15;">🟨 Yellow Bot: ${bedsAlive.yellow ? "🛏️ Bed Safe" : "💀 BED DESTROYED"}</div>
+      `;
+    }
+
+    // BUILD ARENAS FOR ALL 5 MODES
+    function buildIsland(cx, cy, cz, radius, topType, baseType = "stone") {
+      for (let dx = -radius; dx <= radius; dx++) {
+        for (let dz = -radius; dz <= radius; dz++) {
+          if (Math.abs(dx) + Math.abs(dz) > radius + 1) continue;
+          setBlock(cx + dx, cy, cz + dz, topType);
+          setBlock(cx + dx, cy - 1, cz + dz, baseType);
+          if (Math.abs(dx) <= radius - 1 && Math.abs(dz) <= radius - 1) {
+            setBlock(cx + dx, cy - 2, cz + dz, baseType);
+          }
+        }
+      }
+    }
+
+    function loadMode(mode) {
+      currentMode = mode;
+      clearWorld();
+      clearBots();
+      projectiles.forEach((p) => scene.remove(p.mesh));
+      projectiles.length = 0;
+
+      player.hp = 20;
+      player.flying = false;
+      player.vx = 0;
+      player.vy = 0;
+      player.vz = 0;
+
+      if (mode === "bedwars") {
+        document.getElementById("mode-badge").textContent = "🛏️ BEDWARS";
+        bedsAlive.blue = true;
+        bedsAlive.red = true;
+        bedsAlive.green = true;
+        bedsAlive.yellow = true;
+
+        // 4 Team Islands + Center Diamond/Emerald Fortress
+        buildIsland(0, 10, 26, 4, "wool_blue");
+        setBlock(0, 11, 29, "bed", { teamBed: "blue" });
+
+        buildIsland(0, 10, -26, 4, "wool_red");
+        setBlock(0, 11, -29, "bed", { teamBed: "red" });
+
+        buildIsland(26, 10, 0, 4, "wool_green");
+        setBlock(29, 11, 0, "bed", { teamBed: "green" });
+
+        buildIsland(-26, 10, 0, 4, "wool_yellow");
+        setBlock(-29, 11, 0, "bed", { teamBed: "yellow" });
+
+        // Mid Diamond Island
+        buildIsland(0, 10, 0, 5, "grass");
+        setBlock(0, 11, 0, "diamond");
+
+        player.x = 0.5; player.y = 12; player.z = 24.5;
+        player.checkpoint = { x: 0.5, y: 12, z: 24.5 };
+        player.iron = 20; player.gold = 6; player.diamond = 0;
+
+        hotbar = [
+          { kind: "sword", tier: 0, icon: "🗡️", name: "Wood Swd", dmg: 4, count: 1 },
+          { kind: "block", blockType: "wool_blue", icon: "🟦", name: "Wool", count: 48 },
+          { kind: "gapple", icon: "🍏", name: "G-Apple", count: 2 },
+          null, null, null, null, null
+        ];
+
+        createArticulatedBot("Red_Rusher", "red", "#ef4444", 0.5, 11, -24.5, 5);
+        createArticulatedBot("Green_Builder", "green", "#22c55e", 24.5, 11, 0.5, 5);
+        createArticulatedBot("Yellow_PvPer", "yellow", "#eab308", -24.5, 11, 0.5, 6);
+        updateBedwarsHUD();
+      } else if (mode === "skywars") {
+        document.getElementById("mode-badge").textContent = "🏝️ SKYWARS";
+        updateBedwarsHUD();
+
+        buildIsland(0, 10, 22, 3, "grass");
+        buildIsland(0, 10, -22, 3, "grass");
+        buildIsland(22, 10, 0, 3, "grass");
+        buildIsland(-22, 10, 0, 3, "grass");
+        buildIsland(0, 11, 0, 5, "diamond");
+
+        player.x = 0.5; player.y = 12; player.z = 22.5;
+        player.checkpoint = { x: 0.5, y: 12, z: 22.5 };
+        player.iron = 24; player.gold = 10; player.diamond = 4;
+
+        hotbar = [
+          { kind: "sword", tier: 2, icon: "⚔️", name: "Iron Swd", dmg: 8, count: 1 },
+          { kind: "block", blockType: "planks", icon: "🪵", name: "Planks", count: 64 },
+          { kind: "bow", icon: "🏹", name: "Bow", count: 1 },
+          { kind: "pearl", icon: "🟣", name: "Pearl", count: 3 },
+          { kind: "gapple", icon: "🍏", name: "G-Apple", count: 3 },
+          null, null, null
+        ];
+
+        createArticulatedBot("SkyKnight", "red", "#ef4444", 0.5, 11, -21.5, 7);
+        createArticulatedBot("VoidStrider", "green", "#22c55e", 21.5, 11, 0.5, 7);
+        createArticulatedBot("EnderMaster", "yellow", "#eab308", -21.5, 11, 0.5, 7);
+      } else if (mode === "bloxdhop") {
+        document.getElementById("mode-badge").textContent = "🏃 BLOXDHOP PARKOUR";
+        updateBedwarsHUD();
+
+        // Build 18 ascending parkour pads
+        let px = 0, py = 10, pz = 0;
+        buildIsland(0, 10, 0, 2, "grass");
+        for (let i = 1; i <= 18; i++) {
+          pz -= 4;
+          px += (i % 2 === 0 ? 2 : -2);
+          if (i % 3 === 0) py += 1;
+          setBlock(px, py, pz, i === 18 ? "diamond" : i % 5 === 0 ? "wool_yellow" : "planks");
+          if (i === 18) {
+            setBlock(px + 1, py, pz, "diamond");
+            setBlock(px - 1, py, pz, "diamond");
+          }
+        }
+
+        player.x = 0.5; player.y = 12; player.z = 0.5;
+        player.checkpoint = { x: 0.5, y: 12, z: 0.5 };
+        hotbar = [
+          { kind: "pearl", icon: "🟣", name: "Checkpoint", count: 1 },
+          null, null, null, null, null, null, null
+        ];
+      } else if (mode === "ffa") {
+        document.getElementById("mode-badge").textContent = "⚔️ FFA PVP ARENA";
+        updateBedwarsHUD();
+
+        buildIsland(0, 10, 0, 14, "grass");
+        // Cover pillars
+        [-6, 6].forEach((cx) => {
+          [-6, 6].forEach((cz) => {
+            setBlock(cx, 11, cz, "stone");
+            setBlock(cx, 12, cz, "stone");
+          });
+        });
+
+        player.x = 0.5; player.y = 12; player.z = 9.5;
+        player.checkpoint = { x: 0.5, y: 12, z: 9.5 };
+        player.armorTier = 1;
+
+        hotbar = [
+          { kind: "sword", tier: 2, icon: "⚔️", name: "Iron Swd", dmg: 8, count: 1 },
+          { kind: "bow", icon: "🏹", name: "Bow", count: 1 },
+          { kind: "fireball", icon: "🔥", name: "Fireball", count: 4 },
+          { kind: "gapple", icon: "🍏", name: "G-Apple", count: 4 },
+          { kind: "block", blockType: "planks", icon: "🪵", name: "Planks", count: 32 },
+          null, null, null
+        ];
+
+        createArticulatedBot("ComboGod", "red", "#ef4444", -8.5, 11, -8.5, 7);
+        createArticulatedBot("StrafeKing", "green", "#22c55e", 8.5, 11, -8.5, 7);
+        createArticulatedBot("BloxdPro", "yellow", "#eab308", 0.5, 11, -10.5, 8);
+      } else if (mode === "creative") {
+        document.getElementById("mode-badge").textContent = "🧱 PEACEFUL CREATIVE";
+        updateBedwarsHUD();
+
+        buildIsland(0, 10, 0, 14, "grass");
+        player.x = 0.5; player.y = 12; player.z = 0.5;
+        player.checkpoint = { x: 0.5, y: 12, z: 0.5 };
+
+        hotbar = [
+          { kind: "block", blockType: "grass", icon: "🟩", name: "Grass", count: 999 },
+          { kind: "block", blockType: "planks", icon: "🪵", name: "Planks", count: 999 },
+          { kind: "block", blockType: "stone", icon: "🪨", name: "Stone", count: 999 },
+          { kind: "block", blockType: "wool_blue", icon: "🟦", name: "Wool", count: 999 },
+          { kind: "block", blockType: "diamond", icon: "💎", name: "Diamond", count: 999 },
+          { kind: "block", blockType: "glass", icon: "🪟", name: "Glass", count: 999 },
+          null, null
+        ];
+      }
+
+      selectedSlot = 0;
+      renderHotbar();
+      updateStatsHUD();
+      document.getElementById("modes-overlay").classList.add("hidden");
+    }
+
+    // RAYCAST FOR BLOCK BREAKING & PLACING
+    const raycaster = new THREE.Raycaster();
+    raycaster.far = 6.2;
+
+    function getTargetedBlock() {
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const hits = raycaster.intersectObjects(blockMeshes, false);
+      if (hits.length === 0) return null;
+      const hit = hits[0];
+      const bx = Math.floor(hit.object.position.x);
+      const by = Math.floor(hit.object.position.y);
+      const bz = Math.floor(hit.object.position.z);
+      const nx = Math.round(hit.face.normal.x);
+      const ny = Math.round(hit.face.normal.y);
+      const nz = Math.round(hit.face.normal.z);
+      return { bx, by, bz, placeX: bx + nx, placeY: by + ny, placeZ: bz + nz };
+    }
+
+    function performPrimaryAction() {
+      swingTimer = 0.22;
+
+      // 1. Check melee hit on bots first
+      const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+      const activeItem = hotbar[selectedSlot];
+      const dmg = activeItem && activeItem.kind === "sword" ? activeItem.dmg : 2;
+
+      for (const b of bots) {
+        if (!b.alive) continue;
+        const toBot = new THREE.Vector3(b.x - player.x, (b.y + 0.9) - (player.y + 1.5), b.z - player.z);
+        const dist = toBot.length();
+        if (dist < 3.6 && toBot.normalize().dot(forward) > 0.72) {
+          b.hp -= dmg;
+          // Knockback
+          b.vx += forward.x * 9.5;
+          b.vz += forward.z * 9.5;
+          b.vy = 4.6;
+          if (b.hp <= 0) handleBotEliminated(b);
+          return;
+        }
+      }
+
+      // 2. Break targeted block
+      const target = getTargetedBlock();
+      if (!target) return;
+      const entry = worldBlocks.get(keyOf(target.bx, target.by, target.bz));
+      if (!entry) return;
+
+      if (entry.teamBed) {
+        if (entry.teamBed === "blue") {
+          addFeed("⚠️ You can't break your own Bed!", "#facc15");
+          return;
+        }
+        bedsAlive[entry.teamBed] = false;
+        coins += 35;
+        syncWallet();
+        updateBedwarsHUD();
+        addFeed(`🛏️ DESTROYED ${entry.teamBed.toUpperCase()} BED! (+35 🪙)`, "#f43f5e");
+      }
+
+      removeBlock(target.bx, target.by, target.bz);
+    }
+
+    function performSecondaryAction() {
+      const item = hotbar[selectedSlot];
+      if (!item) return;
+      swingTimer = 0.2;
+
+      const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+
+      if (item.kind === "block") {
+        const target = getTargetedBlock();
+        if (!target) return;
+        // Prevent placing block inside player's own body
+        const insidePlayer =
+          Math.abs(target.placeX + 0.5 - player.x) < 0.7 &&
+          Math.abs(target.placeZ + 0.5 - player.z) < 0.7 &&
+          target.placeY >= Math.floor(player.y) &&
+          target.placeY <= Math.floor(player.y + 1.6);
+        if (insidePlayer) return;
+
+        setBlock(target.placeX, target.placeY, target.placeZ, item.blockType);
+        if (currentMode !== "creative") {
+          item.count--;
+          if (item.count <= 0) hotbar[selectedSlot] = null;
+          renderHotbar();
+        }
+      } else if (item.kind === "bow" || item.kind === "fireball" || item.kind === "pearl") {
+        const color = item.kind === "fireball" ? "#f97316" : item.kind === "pearl" ? "#14b8a6" : "#fde047";
+        const mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(item.kind === "fireball" ? 0.26 : 0.14, 8, 8),
+          new THREE.MeshBasicMaterial({ color })
+        );
+        mesh.position.set(player.x + forward.x * 0.7, player.y + 1.45 + forward.y * 0.7, player.z + forward.z * 0.7);
+        scene.add(mesh);
+
+        const speed = item.kind === "fireball" ? 22 : 34;
+        projectiles.push({
+          kind: item.kind,
+          mesh,
+          vx: forward.x * speed,
+          vy: forward.y * speed + 2.5,
+          vz: forward.z * speed,
+          life: 3.0
+        });
+
+        if (item.kind !== "bow" && currentMode !== "creative") {
+          item.count--;
+          if (item.count <= 0) hotbar[selectedSlot] = null;
+          renderHotbar();
+        }
+      } else if (item.kind === "gapple") {
+        player.hp = Math.min(player.maxHp, player.hp + 10);
+        updateStatsHUD();
+        addFeed("🍏 Ate Golden Apple (+10 HP)", "#4ade80");
+        if (currentMode !== "creative") {
+          item.count--;
+          if (item.count <= 0) hotbar[selectedSlot] = null;
+          renderHotbar();
+        }
+      }
+    }
+
+    function handleBotEliminated(b) {
+      b.alive = false;
+      b.group.visible = false;
+      totalKills++;
+      coins += 20;
+      syncWallet();
+
+      if (currentMode === "bedwars" && bedsAlive[b.team]) {
+        b.respawnTimer = 4.5;
+        addFeed(`⚔️ Killed ${b.name} (Respawning...)`, b.colorHex);
+      } else {
+        addFeed(`💀 FINAL KILL: ${b.name}! (+20 🪙)`, b.colorHex);
+        if (currentMode === "ffa") {
+          b.respawnTimer = 3.5;
+        }
+      }
+
+      // Check victory in Bedwars / Skywars
+      if ((currentMode === "bedwars" || currentMode === "skywars") && bots.every((other) => !other.alive && other.respawnTimer <= 0)) {
+        coins += 100;
+        shards += 2;
+        syncWallet();
+        addFeed("🏆 VICTORY! +100 🪙 & +2 💠", "#facc15");
+      }
+    }
+
+    function respawnPlayer() {
+      if (currentMode === "bedwars" && !bedsAlive.blue) {
+        addFeed("💀 Your Bed was destroyed! Restarting Bedwars...", "#ef4444");
+        loadMode("bedwars");
+        return;
+      }
+      player.x = player.checkpoint.x;
+      player.y = player.checkpoint.y;
+      player.z = player.checkpoint.z;
+      player.vx = 0;
+      player.vy = 0;
+      player.vz = 0;
+      player.hp = player.maxHp;
+      updateStatsHUD();
+    }
+
+    // INPUT & POINTER LOCK
+    const keys = {};
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (e.code.startsWith("Digit")) {
+        const idx = parseInt(e.code.replace("Digit", ""), 10) - 1;
+        if (idx >= 0 && idx < 8) {
+          selectedSlot = idx;
+          renderHotbar();
+        }
+      }
+      if (e.code === "KeyE") performSecondaryAction();
+      if (e.code === "KeyB") toggleShop();
+      if (e.code === "Space" && currentMode === "creative") {
+        const now = performance.now();
+        if (now - lastSpaceTime < 280) {
+          player.flying = !player.flying;
+          player.vy = 0;
+        }
+        lastSpaceTime = now;
+      }
+    });
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    renderer.domElement.addEventListener("click", () => {
+      if (!document.getElementById("modes-overlay").classList.contains("hidden")) return;
+      if (!document.getElementById("shop-overlay").classList.contains("hidden")) return;
+      if (!pointerLocked) {
+        renderer.domElement.requestPointerLock();
+      }
+    });
+
+    document.addEventListener("pointerlockchange", () => {
+      pointerLocked = document.pointerLockElement === renderer.domElement;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!pointerLocked) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-Math.PI / 2.1, Math.min(Math.PI / 2.1, pitch - e.movementY * 0.0022));
+    });
+
+    window.addEventListener("mousedown", (e) => {
+      if (!pointerLocked) return;
+      if (e.button === 0) performPrimaryAction();
+      if (e.button === 2) performSecondaryAction();
+    });
+    window.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // UI BUTTONS
+    function toggleShop() {
+      const shop = document.getElementById("shop-overlay");
+      if (shop.classList.contains("hidden")) {
+        if (pointerLocked) document.exitPointerLock();
+        renderShop();
+        shop.classList.remove("hidden");
+      } else {
+        shop.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("open-shop-btn").addEventListener("click", toggleShop);
+    document.getElementById("close-shop-btn").addEventListener("click", toggleShop);
+    document.getElementById("open-modes-btn").addEventListener("click", () => {
+      if (pointerLocked) document.exitPointerLock();
+      document.getElementById("modes-overlay").classList.remove("hidden");
+    });
+    document.getElementById("resume-btn").addEventListener("click", () => {
+      document.getElementById("modes-overlay").classList.add("hidden");
+    });
+    document.querySelectorAll(".mode-card").forEach((card) => {
+      card.addEventListener("click", () => loadMode(card.dataset.mode));
+    });
+
+    // COLLISION HELPER (AABB)
+    function collidesAABB(px, py, pz) {
+      const halfW = 0.28;
+      const height = 1.68;
+      const minX = Math.floor(px - halfW);
+      const maxX = Math.floor(px + halfW);
+      const minY = Math.floor(py + 0.02);
+      const maxY = Math.floor(py + height);
+      const minZ = Math.floor(pz - halfW);
+      const maxZ = Math.floor(pz + halfW);
+
+      for (let x = minX; x <= maxX; x++) {
+        for (let y = minY; y <= maxY; y++) {
+          for (let z = minZ; z <= maxZ; z++) {
+            if (worldBlocks.has(keyOf(x, y, z))) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    // MAIN SIMULATION LOOP
+    let genTimer = 0;
+    let lastTime = performance.now();
+
+    function update(dt) {
+      // Resource generators in Bedwars
+      if (currentMode === "bedwars") {
+        genTimer += dt;
+        if (genTimer >= 1.25) {
+          genTimer = 0;
+          player.iron += 2;
+          if (Math.random() < 0.45) player.gold += 1;
+          if (Math.hypot(player.x, player.z) < 6) player.diamond += 1;
+          updateStatsHUD();
+        }
+      }
+
+      // Parkour checkpoint & summit check in BloxdHop
+      if (currentMode === "bloxdhop") {
+        const under = worldBlocks.get(keyOf(Math.floor(player.x), Math.floor(player.y - 0.2), Math.floor(player.z)));
+        if (under && under.type === "wool_yellow") {
+          player.checkpoint = { x: under.x + 0.5, y: under.y + 1.2, z: under.z + 0.5 };
+        } else if (under && under.type === "diamond") {
+          coins += 60;
+          shards += 1;
+          syncWallet();
+          addFeed("🏆 BLOXDHOP SUMMIT CLEARED! +60 🪙 & +1 💠", "#4ade80");
+          loadMode("bloxdhop");
+          return;
+        }
+      }
+
+      // Player Movement Physics
+      const forwardX = -Math.sin(yaw);
+      const forwardZ = -Math.cos(yaw);
+      const rightX = Math.cos(yaw);
+      const rightZ = -Math.sin(yaw);
+
+      let moveX = 0;
+      let moveZ = 0;
+      if (keys["KeyW"] || keys["ArrowUp"]) { moveX += forwardX; moveZ += forwardZ; }
+      if (keys["KeyS"] || keys["ArrowDown"]) { moveX -= forwardX; moveZ -= forwardZ; }
+      if (keys["KeyD"] || keys["ArrowRight"]) { moveX += rightX; moveZ += rightZ; }
+      if (keys["KeyA"] || keys["ArrowLeft"]) { moveX -= rightX; moveZ -= rightZ; }
+
+      const len = Math.hypot(moveX, moveZ);
+      if (len > 0) { moveX /= len; moveZ /= len; }
+
+      const sneaking = keys["ShiftLeft"] || keys["ShiftRight"];
+      const sprinting = (keys["ControlLeft"] || keys["KeyR"]) && !sneaking && len > 0;
+      const moveSpeed = sneaking ? 2.6 : sprinting ? 7.6 : 5.4;
+
+      player.vx = moveX * moveSpeed;
+      player.vz = moveZ * moveSpeed;
+
+      // Safe-Bridge Edge Hold when sneaking on ground (never walk off blocks!)
+      if (sneaking && player.onGround) {
+        if (!hasSolidAt(player.x + player.vx * dt, player.y - 0.3, player.z)) player.vx = 0;
+        if (!hasSolidAt(player.x, player.y - 0.3, player.z + player.vz * dt)) player.vz = 0;
+      }
+
+      // Horizontal X & Z with step-collision
+      if (!collidesAABB(player.x + player.vx * dt, player.y, player.z)) {
+        player.x += player.vx * dt;
+      }
+      if (!collidesAABB(player.x, player.y, player.z + player.vz * dt)) {
+        player.z += player.vz * dt;
+      }
+
+      // Vertical Jump / Gravity / Creative Flight
+      if (player.flying) {
+        player.vy = 0;
+        if (keys["Space"]) player.vy = 7;
+        if (sneaking) player.vy = -7;
+      } else {
+        if (keys["Space"] && player.onGround) {
+          player.vy = 8.4;
+          player.onGround = false;
+        }
+        player.vy -= 22 * dt;
+      }
+
+      const nextY = player.y + player.vy * dt;
+      if (!collidesAABB(player.x, nextY, player.z)) {
+        player.y = nextY;
+        player.onGround = false;
+      } else {
+        if (player.vy < 0) player.onGround = true;
+        player.vy = 0;
+      }
+
+      // Void fall check
+      if (player.y < -12) {
+        respawnPlayer();
+      }
+
+      // Camera & Viewmodel Bobbing
+      const eyeHeight = sneaking ? 1.32 : 1.56;
+      camera.position.set(player.x, player.y + eyeHeight, player.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+
+      if (swingTimer > 0) {
+        swingTimer = Math.max(0, swingTimer - dt);
+        handMesh.rotation.x = 0.2 - Math.sin((swingTimer / 0.22) * Math.PI) * 1.15;
+      } else {
+        const bob = len > 0 && player.onGround ? Math.sin(performance.now() * 0.012) * 0.025 : 0;
+        handMesh.position.y = -0.34 + bob;
+        handMesh.rotation.x = 0.2;
+      }
+
+      // Projectiles (Arrows, Fireballs, Ender Pearls)
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.life -= dt;
+        if (p.kind !== "fireball") p.vy -= 14 * dt;
+        p.mesh.position.x += p.vx * dt;
+        p.mesh.position.y += p.vy * dt;
+        p.mesh.position.z += p.vz * dt;
+
+        let hit = false;
+        for (const b of bots) {
+          if (!b.alive) continue;
+          if (Math.hypot(p.mesh.position.x - b.x, p.mesh.position.y - (b.y + 0.9), p.mesh.position.z - b.z) < 0.95) {
+            b.hp -= p.kind === "fireball" ? 9 : 6;
+            b.vx += p.vx * 0.28;
+            b.vz += p.vz * 0.28;
+            b.vy = 4.5;
+            if (b.hp <= 0) handleBotEliminated(b);
+            hit = true;
+            break;
+          }
+        }
+
+        if (!hit && hasSolidAt(p.mesh.position.x, p.mesh.position.y, p.mesh.position.z)) {
+          hit = true;
+          if (p.kind === "pearl") {
+            player.x = p.mesh.position.x;
+            player.y = p.mesh.position.y + 1.2;
+            player.z = p.mesh.position.z;
+          } else if (p.kind === "fireball") {
+            const cx = Math.floor(p.mesh.position.x);
+            const cy = Math.floor(p.mesh.position.y);
+            const cz = Math.floor(p.mesh.position.z);
+            for (let dx = -1; dx <= 1; dx++) {
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dz = -1; dz <= 1; dz++) {
+                  const blk = worldBlocks.get(keyOf(cx + dx, cy + dy, cz + dz));
+                  if (blk && !blk.teamBed) removeBlock(cx + dx, cy + dy, cz + dz);
+                }
+              }
+            }
+          }
+        }
+
+        if (hit || p.life <= 0) {
+          scene.remove(p.mesh);
+          projectiles.splice(i, 1);
+        }
+      }
+
+      // TACTICAL AI BOTS (Bridging, Strafing, Bed-Hunting, Limb Swing)
+      for (const b of bots) {
+        if (!b.alive) {
+          if (b.respawnTimer > 0) {
+            b.respawnTimer -= dt;
+            if (b.respawnTimer <= 0) {
+              b.alive = true;
+              b.group.visible = true;
+              b.hp = b.maxHp;
+              b.x = b.spawn.x;
+              b.y = b.spawn.y;
+              b.z = b.spawn.z;
+              b.vx = 0; b.vy = 0; b.vz = 0;
+            }
+          }
+          continue;
+        }
+
+        b.attackCooldown = Math.max(0, b.attackCooldown - dt);
+        b.bridgeCooldown = Math.max(0, b.bridgeCooldown - dt);
+
+        // Target either the Player or Player's Blue Bed
+        let targetX = player.x;
+        let targetZ = player.z;
+        if (currentMode === "bedwars" && bedsAlive.blue && Math.hypot(player.x - b.x, player.z - b.z) > 10) {
+          targetX = 0.5;
+          targetZ = 28.5;
+        }
+
+        const dx = targetX - b.x;
+        const dz = targetZ - b.z;
+        const dist = Math.hypot(dx, dz);
+        const dirX = dist > 0.01 ? dx / dist : 0;
+        const dirZ = dist > 0.01 ? dz / dist : 0;
+
+        b.group.rotation.y = Math.atan2(dirX, dirZ);
+
+        // Tactical Strafe when close, sprint forward when chasing
+        const strafeAmt = dist < 4.5 ? b.strafeDir * 2.4 : 0;
+        const perpX = -dirZ * strafeAmt;
+        const perpZ = dirX * strafeAmt;
+
+        const chaseSpeed = dist > 2.2 ? 4.3 : 1.2;
+        const desiredVx = dirX * chaseSpeed + perpX;
+        const desiredVz = dirZ * chaseSpeed + perpZ;
+
+        // Auto-bridge across open void!
+        const aheadX = Math.floor(b.x + dirX * 0.85);
+        const aheadZ = Math.floor(b.z + dirZ * 0.85);
+        const floorY = Math.floor(b.y - 0.3);
+        if (!hasSolidAt(aheadX, floorY, aheadZ) && !hasSolidAt(aheadX, floorY - 1, aheadZ) && b.bridgeCooldown <= 0) {
+          const woolType = `wool_${b.team}`;
+          setBlock(aheadX, floorY, aheadZ, BLOCK_MATERIALS[woolType] ? woolType : "planks");
+          b.bridgeCooldown = 0.24;
+        }
+
+        // Jump over 1-block obstacles
+        if (hasSolidAt(Math.floor(b.x + dirX * 0.65), Math.floor(b.y + 0.2), Math.floor(b.z + dirZ * 0.65)) && b.vy === 0) {
+          b.vy = 7.8;
+        }
+
+        b.vx += (desiredVx - b.vx) * Math.min(1, dt * 8);
+        b.vz += (desiredVz - b.vz) * Math.min(1, dt * 8);
+        b.vy -= 22 * dt;
+
+        if (!collidesAABB(b.x + b.vx * dt, b.y, b.z)) b.x += b.vx * dt;
+        if (!collidesAABB(b.x, b.y, b.z + b.vz * dt)) b.z += b.vz * dt;
+        if (!collidesAABB(b.x, b.y + b.vy * dt, b.z)) {
+          b.y += b.vy * dt;
+        } else {
+          b.vy = 0;
+        }
+
+        // Bot breaks Blue Bed if right next to it
+        if (currentMode === "bedwars" && bedsAlive.blue && Math.hypot(b.x - 0.5, b.z - 29.5) < 2.2 && b.attackCooldown <= 0) {
+          bedsAlive.blue = false;
+          removeBlock(0, 11, 29);
+          updateBedwarsHUD();
+          addFeed(`⚠️ ${b.name} DESTROYED YOUR BED!`, "#ef4444");
+          b.attackCooldown = 1.0;
+        }
+
+        // Bot melee attack on Player
+        if (Math.hypot(player.x - b.x, player.z - b.z) < 2.3 && Math.abs(player.y - b.y) < 1.8 && b.attackCooldown <= 0) {
+          b.attackCooldown = 0.85;
+          const rawDmg = b.swordDmg * (1 - ARMOR_REDUCTION[player.armorTier]);
+          player.hp = Math.max(0, player.hp - rawDmg);
+          player.vx += dirX * 6;
+          player.vz += dirZ * 6;
+          updateStatsHUD();
+          if (player.hp <= 0) {
+            addFeed(`💀 Slain by ${b.name}!`, b.colorHex);
+            respawnPlayer();
+          }
+        }
+
+        // Void fall check for bot
+        if (b.y < -12) {
+          handleBotEliminated(b);
+        }
+
+        // Limb Swing Animation
+        const swing = Math.sin(performance.now() * 0.011) * 0.65;
+        b.leftLeg.rotation.x = swing;
+        b.rightLeg.rotation.x = -swing;
+        b.leftArm.rotation.x = -swing * 0.7;
+        b.rightArm.rotation.x = swing * 0.7 - (b.attackCooldown > 0.5 ? 1.1 : 0);
+
+        b.group.position.set(b.x, b.y, b.z);
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+
+    loadMode("bedwars");
+    document.getElementById("modes-overlay").classList.remove("hidden");
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

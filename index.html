@@ -256,10 +256,10 @@
 
     <div class="section-row">
       <h2>All Popular Games</h2>
-      <span>12 Playable • Shared Wallet Enabled</span>
+      <span>15 Playable • Shared Wallet Enabled</span>
     </div>
 
-    <!-- 12-GAME GRID -->
+    <!-- 15-GAME GRID -->
     <main class="games-grid">
       <!-- 1. ORBIT SNAP -->
       <a href="orbit.html" class="game-card">
@@ -527,12 +527,33 @@
         </div>
         <div class="play-cta" style="background: linear-gradient(90deg, #eab308, #9333ea);">▶ Play Tomb of the Mask</div>
       </a>
+
+      <!-- 15. BLOXD ARENA -->
+      <a href="bloxd.html" class="game-card">
+        <div>
+          <div class="card-top">
+            <div class="game-icon" style="background: linear-gradient(135deg, #38bdf8, #2563eb);">🧊</div>
+            <span class="tag-pill new">● NEW</span>
+          </div>
+          <div class="card-info" style="margin-top:0.85rem;">
+            <h3>Bloxd Arena</h3>
+            <p>3D voxel Bedwars, Skywars, BloxdHop Parkour, FFA PvP & Creative! Bridge across islands and outsmart tactical AI bots.</p>
+          </div>
+          <div class="card-stats">
+            <span>⚔️ Kills: <span id="bloxd-kills">0</span></span>
+            <span style="color:#38bdf8;">• 🛏️ 5 Modes</span>
+          </div>
+        </div>
+        <div class="play-cta" style="background: linear-gradient(90deg, #0284c7, #2563eb);">▶ Play Bloxd Arena</div>
+      </a>
       </main>
   </div>
 
   <script>
     // ... your existing wallet/stats code ...
     document.getElementById("ld-best").textContent = localStorage.getItem("leveldevil_best") || "1";
+    const bloxdEl = document.getElementById("bloxd-kills");
+if (bloxdEl) bloxdEl.textContent = localStorage.getItem("bloxd_kills") || "0";
   </script>
 </body>
 </html>
@@ -553,7 +574,7 @@
     document.getElementById("bb-best").textContent = parseInt(localStorage.getItem("bb_best") || "0", 10).toLocaleString();
     document.getElementById("totm-best").textContent = localStorage.getItem("totm_stage") || "1";
   </script>
-  
+
   <script src="fullscreen.js"></script>
 </body>
 </html>
