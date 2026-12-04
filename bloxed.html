@@ -396,6 +396,18 @@
       </div>
 
       <!-- PIRATE KIT SELECTOR -->
+
+      <!-- MOUSE SENSITIVITY SLIDER -->
+      <div style="background:#1f2937; padding:0.75rem 0.95rem; border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:0.8rem; font-weight:900; color:#38bdf8;">🖱️ Mouse Sensitivity</div>
+          <div style="font-size:0.68rem; color:#94a3b8;">Adjust camera look speed (saved automatically)</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.65rem; flex:1; max-width:300px;">
+          <input type="range" id="sens-slider" min="0.2" max="3.0" step="0.1" value="1.0" style="flex:1; accent-color:#38bdf8; cursor:pointer;" />
+          <span id="sens-val" style="font-size:0.82rem; font-weight:900; color:#fde047; min-width:38px; text-align:right;">1.0x</span>
+        </div>
+      </div>
       <div style="background:#1f2937; padding:0.75rem; border-radius:10px;">
         <div style="font-size:0.76rem; font-weight:900; color:#fde047; margin-bottom:0.45rem;">🏴‍☠️ Select Pirates Kit:</div>
         <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.45rem;" id="kit-row"></div>
