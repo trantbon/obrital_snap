@@ -1533,6 +1533,95 @@
           playTone(520, "sine", 0.12, 0.08, 760);
         }
         lastSpaceTap = now;
+
+        // =========================================================================
+    // 11. CONTROLS, HOLD-TO-PLACE BRIDGING, COLLISION & MAIN LOOP
+    // =========================================================================
+    const keys = {};
+    let rightMouseDown = false;
+    let placeCooldown = 0;
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "KeyW" && !keys["KeyW"]) {
+        const now = performance.now();
+        if (now - lastWTap < 260) keys["SprintToggle"] = true;
+        lastWTap = now;
+        wTapPrimed = true;
+      }
+      keys[e.code] = true;
+
+      if (e.code.startsWith("Digit")) {
+        const idx = parseInt(e.code.replace("Digit", ""), 10) - 1;
+        if (idx >= 0 && idx < 9) {
+          selectedSlot = idx;
+          updateHotbarUI();
+        }
+      }
+      if (e.code === "KeyE" && !e.repeat) {
+        handleRightClick();
+        placeCooldown = 0.16;
+      }
+      if (e.code === "KeyB") toggleShop();
+      if (e.code === "KeyF") {
+        thirdPerson = !thirdPerson;
+        playerRig.group.visible = thirdPerson;
+        fpItem.visible = !thirdPerson;
+        document.getElementById("btn-camera").textContent = `🎥 View: ${thirdPerson ? "3rd" : "1st"} (F)`;
+      }
+      if (e.code === "Space") {
+        const now = performance.now();
+        if (currentMode === "creative" && now - lastSpaceTap < 270) {
+          player.flying = !player.flying;
+          player.vy = 0;
+        } else if (!player.onGround && currentMode === "pirates" && selectedKit === "scout" && player.doubleJumpReady) {
+          player.vy = 8.8;
+          player.doubleJumpReady = false;
+          playTone(520, "sine", 0.12, 0.08, 760);
+        }
+        lastSpaceTap = now;
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+      if (e.code === "KeyW") keys["SprintToggle"] = false;
+      if (e.code === "KeyE") placeCooldown = 0;
+    });
+
+    renderer.domElement.addEventListener("click", () => {
+      if (!document.getElementById("modes-overlay").classList.contains("hidden")) return;
+      if (!document.getElementById("shop-overlay").classList.contains("hidden")) return;
+      if (!pointerLocked) renderer.domElement.requestPointerLock();
+    });
+
+    document.addEventListener("pointerlockchange", () => {
+      pointerLocked = document.pointerLockElement === renderer.domElement;
+      if (!pointerLocked) rightMouseDown = false;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!pointerLocked) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-Math.PI / 2.05, Math.min(Math.PI / 2.05, pitch - e.movementY * 0.0022));
+    });
+
+    window.addEventListener("mousedown", (e) => {
+      if (!pointerLocked) return;
+      if (e.button === 0) handleLeftClick();
+      if (e.button === 2) {
+        rightMouseDown = true;
+        handleRightClick();
+        placeCooldown = 0.16;
+      }
+    });
+
+    window.addEventListener("mouseup", (e) => {
+      if (e.button === 2) {
+        rightMouseDown = false;
+        placeCooldown = 0;
+      }
+    });
+    window.addEventListener("contextmenu", (e) => e.preventDefault());
       }
     });
 
