@@ -172,16 +172,16 @@
     .bloxd-status-bar button { cursor: pointer; }
     .bloxd-status-bar button:hover { background: rgba(255, 255, 255, 0.12); }
 
-    .chat-feed { display: flex; flex-direction: column; gap: 2px; max-width: 310px; pointer-events: none; }
+    .chat-feed { display: flex; flex-direction: column; gap: 2px; max-width: 320px; pointer-events: none; }
     .chat-line {
-      background: rgba(20, 24, 34, 0.62); padding: 2px 7px; border-radius: 3px;
+      background: rgba(20, 24, 34, 0.65); padding: 2px 7px; border-radius: 3px;
       font-size: 0.7rem; font-weight: 700; color: #f1f5f9;
     }
 
     .mode-objective-box {
-      background: rgba(17, 24, 39, 0.84); border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 6px; padding: 6px 9px; font-size: 0.72rem; font-weight: 800;
-      display: flex; flex-direction: column; gap: 3px; max-width: 260px;
+      background: rgba(17, 24, 39, 0.86); border: 1px solid rgba(96, 165, 250, 0.45);
+      border-radius: 6px; padding: 6px 9px; font-size: 0.73rem; font-weight: 800;
+      display: flex; flex-direction: column; gap: 3px; max-width: 280px;
     }
     .mode-objective-box.hidden { display: none; }
 
@@ -260,7 +260,7 @@
     .modal-overlay.hidden { display: none; }
     .modal-card {
       background: #1f2330; border: 2px solid #3e455c; border-radius: 14px;
-      padding: 1.3rem; width: 100%; max-width: 660px; max-height: 88vh;
+      padding: 1.3rem; width: 100%; max-width: 680px; max-height: 88vh;
       overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
     }
   </style>
@@ -382,7 +382,7 @@
       </div>
 
       <div style="font-size:0.72rem; color:#cbd5e1; line-height:1.5;">
-        <strong>Controls:</strong> <strong>WASD</strong> Move • <strong>Ctrl / Double-W</strong> Sprint (W-Tap Reset) • <strong>Shift</strong> Edge-Lock Crouch Bridge • <strong>Hold Right-Click / E</strong> Continuous Block Place / Fire Bow • <strong>Left-Click</strong> Attack (Jump Crit) / Mine • <strong>B</strong> Workbench & Shop • <strong>F</strong> 3rd-Person View
+        <strong>Controls:</strong> <strong>WASD</strong> Move • <strong>Ctrl / Double-W</strong> Sprint (W-Tap Reset) • <strong>Shift</strong> Edge-Lock Crouch Bridge • <strong>Hold Right-Click / E</strong> Place Block / Fire Bow / Cast Fishing Rod • <strong>Left-Click</strong> Attack (Jump Crit) / Mine • <strong>B</strong> Workbench & Shop • <strong>F</strong> 3rd-Person View
       </div>
     </div>
   </div>
@@ -428,7 +428,7 @@
        6. WORKBENCH CRAFTING, SHOP, PIRATE KITS & SKINS MODAL
        ===================================================================== -->
   <div class="modal-overlay hidden" id="shop-modal">
-    <div class="modal-card" style="max-width:680px;">
+    <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
           <h2 style="font-size:1.2rem; font-weight:900; color:#fde047;">🛠️ Workbench, Shop, Kits & Skins</h2>
@@ -443,7 +443,7 @@
       <div style="font-size:0.75rem; font-weight:900; color:#facc15;">🏴‍☠️ Pirates Kit (Applies in Pirates Mode):</div>
       <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;" id="pirate-kits-row"></div>
 
-      <div style="font-size:0.75rem; font-weight:900; color:#4ade80;">⚔️ Weapons, Armor & Blocks (Craft / Buy):</div>
+      <div style="font-size:0.75rem; font-weight:900; color:#4ade80;">⚔️ Weapons, Armor & Blocks (Craft / Equip):</div>
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;" id="ingame-shop-grid"></div>
     </div>
   </div>
@@ -460,7 +460,7 @@
 
     let friendsData = JSON.parse(localStorage.getItem("bloxd_friends") || '[{"name":"OQAQO","skin":"🧑‍🚀","status":"In Bedwars"},{"name":"SkyBridger99","skin":"🥷","status":"In Pirates"}]');
     let requestsData = JSON.parse(localStorage.getItem("bloxd_requests") || '[{"name":"VoxelKnight","skin":"🧙"},{"name":"MapleBuilder","skin":"👷"}]');
-    let recentModes = JSON.parse(localStorage.getItem("bloxd_recent") || '["Pirates","Bedwars","Evil Tower","Infection","Murder Mystery","One Block"]');
+    let recentModes = JSON.parse(localStorage.getItem("bloxd_recent") || '["Greenville","Rocket Spleef","Bridge Battle","Pirates","Bedwars","Football-Soccer"]');
 
     function saveSocial() {
       localStorage.setItem("bloxd_friends", JSON.stringify(friendsData));
@@ -579,7 +579,6 @@
       if (code && code.trim()) document.getElementById("party-code-text").textContent = code.trim().toUpperCase().slice(0, 6);
     };
 
-    // Mouse Sensitivity & FOV Settings
     let mouseSensitivity = parseFloat(localStorage.getItem("bloxd_sens") || "1.0");
     if (Number.isNaN(mouseSensitivity)) mouseSensitivity = 1.0;
 
@@ -618,44 +617,46 @@
     document.getElementById("btn-close-settings").onclick = () => document.getElementById("settings-modal").classList.add("hidden");
 
     // =========================================================================
-    // 2. COMPLETE BLOXD.IO GAME CATALOG (DEDICATED ARENAS FOR EVERY MODE)
+    // 2. COMPLETE BLOXD.IO GAME CATALOG (28+ DISTINCT MODES & ENGINES)
     // =========================================================================
     const GAME_CATALOG = [
       // Top Games
       { id: "worlds", title: "Worlds", cat: "top", icon: "🌍", bg: "linear-gradient(135deg,#0284c7,#16a34a)", players: "2.1k", engine: "survival" },
-      { id: "survival", title: "Sandbox Survival", cat: "top", icon: "🌲", bg: "linear-gradient(135deg,#16a34a,#15803d)", badge: "POPULAR", badgeType: "popular", players: "1.4k", engine: "survival" },
+      { id: "survival", title: "Sandbox Survival", cat: "top", icon: "🌲", bg: "linear-gradient(135deg,#16a34a,#15803d)", badge: "POPULAR", badgeType: "popular", players: "2.5k", engine: "survival" },
       { id: "daynight", title: "Day & Night Survival", cat: "top", icon: "🌗", bg: "linear-gradient(135deg,#1e3a8a,#ea580c)", badge: "LIMITED TIME", badgeType: "limited", players: "309", engine: "daynight" },
-      { id: "smp", title: "The Bloxd SMP", cat: "top", icon: "💎", bg: "linear-gradient(135deg,#0ea5e9,#2563eb)", players: "382", engine: "survival" },
-      { id: "factory", title: "Build a Factory", cat: "top", icon: "⚙️", bg: "linear-gradient(135deg,#475569,#16a34a)", players: "197", engine: "creative" },
+      { id: "smp", title: "The Bloxd SMP", cat: "top", icon: "💎", bg: "linear-gradient(135deg,#0ea5e9,#2563eb)", players: "649", engine: "survival" },
+      { id: "factory", title: "Build a Factory", cat: "top", icon: "⚙️", bg: "linear-gradient(135deg,#475569,#16a34a)", players: "197", engine: "factory" },
       { id: "peaceful", title: "Sandbox Peaceful", cat: "top", icon: "🏡", bg: "linear-gradient(135deg,#22c55e,#65a30d)", players: "325", engine: "peaceful" },
       { id: "creative", title: "Sandbox Creative", cat: "top", icon: "🧱", bg: "linear-gradient(135deg,#38bdf8,#4ade80)", players: "429", engine: "creative" },
-      { id: "oneblock", title: "One Block", cat: "top", icon: "🐷", bg: "linear-gradient(135deg,#22c55e,#f472b6)", badge: "POPULAR", badgeType: "popular", players: "905", engine: "oneblock" },
-      { id: "bedwars", title: "Bedwars", cat: "top", icon: "🛏️", bg: "linear-gradient(135deg,#dc2626,#991b1b)", badge: "POPULAR", badgeType: "popular", players: "1.2k", engine: "bedwars" },
+      { id: "oneblock", title: "One Block", cat: "top", icon: "🐷", bg: "linear-gradient(135deg,#22c55e,#f472b6)", badge: "POPULAR", badgeType: "popular", players: "924", engine: "oneblock" },
+      { id: "bedwars", title: "Bedwars", cat: "top", icon: "🛏️", bg: "linear-gradient(135deg,#dc2626,#991b1b)", badge: "POPULAR", badgeType: "popular", players: "1.6k", engine: "bedwars" },
       { id: "skywars", title: "Skywars", cat: "top", icon: "🏝️", bg: "linear-gradient(135deg,#0284c7,#38bdf8)", players: "153", engine: "skywars" },
-      { id: "99nights", title: "99 Nights", cat: "top", icon: "👁️", bg: "linear-gradient(135deg,#090d16,#7f1d1d)", badge: "POPULAR", badgeType: "popular", players: "396", engine: "daynight" },
+      { id: "99nights", title: "99 Nights", cat: "top", icon: "👁️", bg: "linear-gradient(135deg,#090d16,#7f1d1d)", badge: "POPULAR", badgeType: "popular", players: "396", engine: "99nights" },
       { id: "guns", title: "Survival with Guns", cat: "top", icon: "🔫", bg: "linear-gradient(135deg,#15803d,#ca8a04)", players: "136", engine: "guns" },
       { id: "cubewarfare", title: "Cube Warfare", cat: "top", icon: "💥", bg: "linear-gradient(135deg,#ea580c,#b91c1c)", players: "208", engine: "guns" },
       { id: "infection", title: "Infection", cat: "top", icon: "🧟", bg: "linear-gradient(135deg,#166534,#3f6212)", players: "150", engine: "infection" },
       { id: "pirates", title: "Pirates", cat: "top", icon: "🏴‍☠️", bg: "linear-gradient(135deg,#1d4ed8,#0f172a)", players: "199", engine: "pirates" },
-      { id: "luckyblocks", title: "Lucky Blocks Battle", cat: "top", icon: "❓", bg: "linear-gradient(135deg,#7e22ce,#eab308)", badge: "POPULAR", badgeType: "popular", players: "353", engine: "skywars" },
-      { id: "greenville", title: "Greenville", cat: "top", icon: "🏘️", bg: "linear-gradient(135deg,#2563eb,#22c55e)", players: "373", engine: "peaceful" },
-      { id: "plots", title: "Plots", cat: "top", icon: "📐", bg: "linear-gradient(135deg,#16a34a,#854d0e)", players: "357", engine: "creative" },
+      { id: "luckyblocks", title: "Lucky Blocks Battle", cat: "top", icon: "❓", bg: "linear-gradient(135deg,#7e22ce,#eab308)", badge: "POPULAR", badgeType: "popular", players: "353", engine: "luckyblocks" },
+      { id: "greenville", title: "Greenville", cat: "top", icon: "🏘️", bg: "linear-gradient(135deg,#2563eb,#22c55e)", players: "373", engine: "greenville" },
+      { id: "plots", title: "Plots", cat: "top", icon: "📐", bg: "linear-gradient(135deg,#16a34a,#854d0e)", players: "357", engine: "plots" },
       { id: "eviltower", title: "Evil Tower", cat: "top", icon: "🗼", bg: "linear-gradient(135deg,#9333ea,#dc2626)", players: "143", engine: "eviltower" },
       { id: "bloxdhop", title: "BloxdHop Parkour", cat: "top", icon: "🏃", bg: "linear-gradient(135deg,#0284c7,#22c55e)", players: "264", engine: "bloxdhop" },
+      { id: "doodle", title: "Doodle Cube", cat: "top", icon: "🎨", bg: "linear-gradient(135deg,#ec4899,#f59e0b)", players: "66", engine: "doodle" },
+      { id: "laststand", title: "Last Stand", cat: "top", icon: "🛡️", bg: "linear-gradient(135deg,#991b1b,#451a03)", players: "128", engine: "laststand" },
 
       // Top Custom Games
       { id: "murder", title: "Murder Mystery", cat: "custom", icon: "🔪", bg: "linear-gradient(135deg,#7f1d1d,#111827)", players: "131", engine: "murder" },
-      { id: "lucky", title: "Lucky Towers", cat: "custom", icon: "🟨", bg: "linear-gradient(135deg,#eab308,#ca8a04)", players: "377", engine: "eviltower" },
-      { id: "randomdrops", title: "Random Drops!", cat: "custom", icon: "🎁", bg: "linear-gradient(135deg,#22c55e,#0284c7)", players: "248", engine: "oneblock" },
-      { id: "skyblock", title: "Classic Skyblock!", cat: "custom", icon: "🌳", bg: "linear-gradient(135deg,#38bdf8,#16a34a)", players: "240", engine: "oneblock" },
-      { id: "2pobby", title: "2-player-obby", cat: "custom", icon: "🧗", bg: "linear-gradient(135deg,#4f46e5,#06b6d4)", players: "198", engine: "bloxdhop" },
-      { id: "city", title: "Build a City", cat: "custom", icon: "🏙️", bg: "linear-gradient(135deg,#d97706,#475569)", players: "137", engine: "creative" },
+      { id: "lucky", title: "Lucky Towers", cat: "custom", icon: "🟨", bg: "linear-gradient(135deg,#eab308,#ca8a04)", players: "377", engine: "luckytowers" },
+      { id: "bridge", title: "Bridge Battle", cat: "custom", icon: "🌉", bg: "linear-gradient(135deg,#2563eb,#dc2626)", players: "215", engine: "bridge" },
+      { id: "rocketspleef", title: "Rocket Spleef", cat: "custom", icon: "🚀", bg: "linear-gradient(135deg,#f97316,#7c2d12)", players: "184", engine: "rocketspleef" },
+      { id: "hideseek", title: "Hide and Seek", cat: "custom", icon: "🫣", bg: "linear-gradient(135deg,#0d9488,#1e3a8a)", players: "162", engine: "hideseek" },
+      { id: "skyblock", title: "Classic Skyblock!", cat: "custom", icon: "🌳", bg: "linear-gradient(135deg,#38bdf8,#16a34a)", players: "240", engine: "skyblock" },
 
       // Minigames
+      { id: "fishing", title: "Fishing", cat: "mini", icon: "🎣", bg: "linear-gradient(135deg,#0284c7,#0ea5e9)", badge: "POPULAR", badgeType: "popular", players: "289", engine: "fishing" },
+      { id: "football", title: "Football-Soccer", cat: "mini", icon: "⚽", bg: "linear-gradient(135deg,#16a34a,#2563eb)", players: "71", engine: "football" },
       { id: "glassrush", title: "Glass Rush UPDATE", cat: "mini", icon: "🌈", bg: "linear-gradient(135deg,#ec4899,#8b5cf6)", badge: "UPDATED", badgeType: "updated", players: "141", engine: "bloxdhop" },
-      { id: "randomsky", title: "Random Skyblock", cat: "mini", icon: "🏝️", bg: "linear-gradient(135deg,#10b981,#3b82f6)", players: "91", engine: "oneblock" },
-      { id: "football", title: "Football-Soccer", cat: "mini", icon: "⚽", bg: "linear-gradient(135deg,#16a34a,#2563eb)", players: "71", engine: "peaceful" },
-      { id: "dungeons", title: "Dungeons", cat: "mini", icon: "🐉", bg: "linear-gradient(135deg,#7f1d1d,#4c1d95)", players: "46", engine: "infection" }
+      { id: "dungeons", title: "Dungeons", cat: "mini", icon: "🐉", bg: "linear-gradient(135deg,#7f1d1d,#4c1d95)", players: "46", engine: "laststand" }
     ];
 
     function renderHomeCatalog(filter = "") {
@@ -702,10 +703,11 @@
       const list = document.getElementById("worlds-preset-list");
       list.innerHTML = "";
       [
-        { name: "survival_lobby_1", mode: "Sandbox Survival", engine: "survival", pop: "28/30" },
+        { name: "greenville_neighborhood_1", mode: "Greenville", engine: "greenville", pop: "28/30" },
         { name: "pirates_fleet_7", mode: "Pirates", engine: "pirates", pop: "16/16" },
-        { name: "evil_tower_ascend", mode: "Evil Tower", engine: "eviltower", pop: "22/30" },
-        { name: "bedwars_pro_4v4", mode: "Bedwars", engine: "bedwars", pop: "14/16" }
+        { name: "rocket_spleef_pro", mode: "Rocket Spleef", engine: "rocketspleef", pop: "12/16" },
+        { name: "bridge_battle_duels", mode: "Bridge Battle", engine: "bridge", pop: "2/2" },
+        { name: "fishing_pier_chill", mode: "Fishing", engine: "fishing", pop: "19/30" }
       ].forEach((w) => {
         const row = document.createElement("div");
         row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#13151b; padding:8px 10px; border-radius:8px;";
@@ -739,17 +741,18 @@
     const BLOCK = {
       AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, PLANKS: 4, LOG: 5, LEAVES: 6,
       WOOL_BLUE: 7, WOOL_RED: 8, WOOL_GREEN: 9, WOOL_YELLOW: 10,
-      LIME_GLASS: 11, CANNON_BLUE: 12, BED_RED: 13, DIAMOND: 14, MOONSTONE: 15, LAVA: 17
+      LIME_GLASS: 11, CANNON_BLUE: 12, BED_RED: 13, DIAMOND: 14, MOONSTONE: 15,
+      LAVA: 17, LUCKY_BLOCK: 18, WATER: 19, ASPHALT: 20
     };
 
-    const ATLAS_COUNT = 19;
+    const ATLAS_COUNT = 22;
     function buildBloxdAtlas() {
       const c = document.createElement("canvas");
       c.width = ATLAS_COUNT * 16;
       c.height = 16;
       const g = c.getContext("2d");
 
-      // Slot 16: Bloxd.io signature bright green grass with "+" crosses
+      // Slot 16: Bloxd.io bright green grass top with "+" crosses
       const gOx = 16 * 16;
       g.fillStyle = "#52c43b";
       g.fillRect(gOx, 0, 16, 16);
@@ -778,10 +781,13 @@
         [BLOCK.BED_RED]: "#dc2626",
         [BLOCK.DIAMOND]: "#38bdf8",
         [BLOCK.MOONSTONE]: "#60a5fa",
-        [BLOCK.LAVA]: "#f97316"
+        [BLOCK.LAVA]: "#f97316",
+        [BLOCK.LUCKY_BLOCK]: "#facc15",
+        [BLOCK.WATER]: "#0ea5e9",
+        [BLOCK.ASPHALT]: "#334155"
       };
 
-      for (let id = 1; id <= 17; id++) {
+      for (let id = 1; id <= 20; id++) {
         if (id === 16) continue;
         const ox = id * 16;
         const base = palette[id] || "#7b838e";
@@ -800,6 +806,16 @@
           g.fillStyle = "#8a5724";
           g.fillRect(ox, 3, 16, 1); g.fillRect(ox, 7, 16, 1);
           g.fillRect(ox, 11, 16, 1); g.fillRect(ox, 15, 16, 1);
+        }
+        if (id === BLOCK.LUCKY_BLOCK) {
+          g.strokeStyle = "#854d0e";
+          g.lineWidth = 2;
+          g.strokeRect(ox + 1, 1, 14, 14);
+          g.fillStyle = "#ffffff";
+          g.fillRect(ox + 6, 4, 4, 2);
+          g.fillRect(ox + 9, 6, 2, 2);
+          g.fillRect(ox + 7, 8, 2, 2);
+          g.fillRect(ox + 7, 12, 2, 2);
         }
         if (id === BLOCK.LIME_GLASS || id === BLOCK.CANNON_BLUE || id === BLOCK.BED_RED || id === BLOCK.DIAMOND || id === BLOCK.MOONSTONE) {
           g.strokeStyle = "#ffffff";
@@ -1039,7 +1055,7 @@
     scene.add(camera);
 
     // =========================================================================
-    // 5. AUTHENTIC BLOXD.IO WEAPONS, CRAFTING, ARMOR & ALL GAME MODES
+    // 5. ALL 28+ GAME MODES, SOCCER BALL, LUCKY BLOCKS, FISHING & BRIDGE SCORE
     // =========================================================================
     const PIRATE_KITS = [
       { id: "swash", name: "Swashbuckler", icon: "⚔️", desc: "Iron Cutlass (32 DMG)" },
@@ -1063,6 +1079,15 @@
     let rightMouseDown = false, placeCooldown = 0;
     let lastSpaceTap = 0, lastWTap = 0, wTapPrimed = false;
     let cannonTimer = 0, evilLavaY = 8, dayCycleTimer = 0;
+
+    // Mode-specific live state
+    let bridgeGoals = { blue: 0, red: 0 };
+    let soccerScore = { blue: 0, red: 0 };
+    let soccerBall = null;
+    let fishCaughtCount = 0;
+    let doodlePrompt = "Castle";
+    let waveNumber = 1;
+    let nightsSurvived = 1;
 
     const player = {
       x: 0.5, y: 12, z: 0.5,
@@ -1106,7 +1131,7 @@
       }
 
       const cur = hotbar[selectedSlot];
-      if (cur && (cur.kind === "sword" || cur.kind === "knife")) {
+      if (cur && cur.kind === "sword") {
         fpHeld.material.map = makePixelSwordTexture(cur.bladeColor || "#38bdf8");
         fpHeld.material.needsUpdate = true;
       }
@@ -1137,6 +1162,49 @@
           <div style="color:#60a5fa;">🟦 Blue Bed: ${bedsAlive.blue ? "SAFE" : "DESTROYED"}</div>
           <div style="color:#f87171;">🟥 Red Bed: ${bedsAlive.red ? "SAFE" : "DESTROYED"}</div>
         `;
+      } else if (eng === "bridge") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#60a5fa;">🟦 Blue Goals: ${bridgeGoals.blue} / 5</div>
+          <div style="color:#f87171;">🟥 Red Goals: ${bridgeGoals.red} / 5</div>
+          <div style="color:#cbd5e1;">Jump into Red's goal pit at Z = -22 to score!</div>
+        `;
+      } else if (eng === "football") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#60a5fa;">⚽ Blue Team: ${soccerScore.blue} — Red Team: ${soccerScore.red}</div>
+          <div style="color:#fde047;">Walk into or Left-Click the soccer ball to kick!</div>
+        `;
+      } else if (eng === "fishing") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#38bdf8;">🎣 Fish Caught: ${fishCaughtCount}</div>
+          <div style="color:#fde047;">Look at the lake & Right-Click with your Fishing Rod!</div>
+        `;
+      } else if (eng === "doodle") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#f472b6;">🎨 Doodle Cube Theme: <strong>${doodlePrompt}</strong></div>
+          <div style="color:#cbd5e1;">Build your creation on the stage!</div>
+        `;
+      } else if (eng === "greenville") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#4ade80;">🏘️ Greenville Town & Spleef Arena</div>
+          <div style="color:#fde047;">Mine blocks in the Spleef pit or explore town houses!</div>
+        `;
+      } else if (eng === "plots") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#a78bfa;">📐 Claimed Plot #1 (16×16)</div>
+          <div style="color:#cbd5e1;">Infinite blocks unlocked for plot building!</div>
+        `;
+      } else if (eng === "rocketspleef") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#fb923c;">🚀 Rocket Spleef Arena</div>
+          <div style="color:#cbd5e1;">Right-Click Rocket Launcher to blast floors under rivals!</div>
+        `;
       } else if (eng === "eviltower") {
         box.classList.remove("hidden");
         box.innerHTML = `
@@ -1150,11 +1218,17 @@
           <div style="color:#4ade80;">🧬 Survivors Alive: ${bots.length - infectedCount + 1}</div>
           <div style="color:#f87171;">🧟 Infected Runners: ${infectedCount}</div>
         `;
+      } else if (eng === "laststand" || eng === "99nights") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#f87171;">⚔️ ${eng === "99nights" ? `Night ${nightsSurvived} / 99` : `Wave ${waveNumber}`}</div>
+          <div style="color:#fde047;">Defend your camp against incoming Draugr mobs!</div>
+        `;
       } else if (eng === "murder") {
         box.classList.remove("hidden");
         box.innerHTML = `
-          <div style="color:#facc15;">🔪 Role: Innocent / Sheriff</div>
-          <div style="color:#94a3b8;">Find & eliminate the Murderer before everyone is tagged!</div>
+          <div style="color:#facc15;">🔪 Murder Mystery</div>
+          <div style="color:#94a3b8;">Eliminate the Murderer (ShadyPlayer) before being tagged!</div>
         `;
       } else {
         box.classList.add("hidden");
@@ -1166,6 +1240,20 @@
         for (let dz = -rz; dz <= rz; dz++) {
           setBlock(cx + dx, cy, cz + dz, topId);
           setBlock(cx + dx, cy - 1, cz + dz, fillId);
+        }
+      }
+    }
+
+    function buildHouse(ox, oy, oz, wallId, roofId) {
+      for (let dx = 0; dx < 5; dx++) {
+        for (let dz = 0; dz < 5; dz++) {
+          setBlock(ox + dx, oy, oz + dz, BLOCK.PLANKS);
+          for (let dy = 1; dy <= 3; dy++) {
+            const isEdge = dx === 0 || dx === 4 || dz === 0 || dz === 4;
+            const isDoor = dx === 2 && dz === 0 && dy <= 2;
+            if (isEdge && !isDoor) setBlock(ox + dx, oy + dy, oz + dz, wallId);
+          }
+          setBlock(ox + dx, oy + 4, oz + dz, roofId);
         }
       }
     }
@@ -1194,6 +1282,10 @@
       bots.length = 0;
       projectiles.forEach((p) => scene.remove(p.mesh));
       projectiles.length = 0;
+      if (soccerBall) {
+        scene.remove(soccerBall.mesh);
+        soccerBall = null;
+      }
 
       recentModes = [gameObj.title, ...recentModes.filter((t) => t !== gameObj.title)].slice(0, 6);
       saveSocial();
@@ -1203,7 +1295,7 @@
       document.getElementById("hud-mode-label").textContent = gameObj.title;
       document.getElementById("hud-lobby-num").textContent = Math.floor(1 + Math.random() * 14);
       document.getElementById("chat-feed").innerHTML = "";
-      pushChat(`${playerUsername} joined`);
+      pushChat(`${playerUsername} joined ${gameObj.title}`);
 
       const eng = gameObj.engine;
       player.maxHp = (eng === "pirates" && selectedPirateKit === "medic") ? 130 : 100;
@@ -1213,8 +1305,212 @@
       player.vx = 0; player.vy = 0; player.vz = 0;
       cannonTimer = 0;
       scene.background = new THREE.Color("#7dd3fc");
+      ambLight.intensity = 0.8;
 
-      if (eng === "pirates") {
+      if (eng === "greenville") {
+        // Town with asphalt road, 3 colored houses, and Spleef pit!
+        buildPlatform(0, 10, 0, 18, 18, BLOCK.GRASS, BLOCK.DIRT);
+        for (let z = -18; z <= 18; z++) {
+          for (let x = -2; x <= 2; x++) setBlock(x, 10, z, BLOCK.ASPHALT);
+        }
+        buildHouse(-10, 10, -10, BLOCK.WOOL_BLUE, BLOCK.PLANKS);
+        buildHouse(6, 10, -10, BLOCK.WOOL_RED, BLOCK.STONE);
+        buildHouse(-10, 10, 5, BLOCK.WOOL_YELLOW, BLOCK.PLANKS);
+        // Spleef Pit
+        for (let x = 6; x <= 14; x++) {
+          for (let z = 5; z <= 13; z++) setBlock(x, 10, z, BLOCK.WOOL_GREEN);
+        }
+        player.x = 0.5; player.y = 11.5; player.z = 12.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 12.5 };
+        hotbar = [
+          { kind: "sword", icon: "⛏️", dmg: 25, bladeColor: "#38bdf8", count: 1 },
+          { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 999 },
+          { kind: "block", blockId: BLOCK.WOOL_BLUE, icon: "🟦", count: 999 },
+          { kind: "block", blockId: BLOCK.STONE, icon: "🪨", count: 999 },
+          { kind: "rod", icon: "🎣", count: 1 },
+          null, null, null, null
+        ];
+      } else if (eng === "plots") {
+        // 4 Claimed 16x16 Plots separated by stone roads
+        buildPlatform(0, 10, 0, 18, 18, BLOCK.STONE, BLOCK.DIRT);
+        [[-16, -16], [2, -16], [-16, 2], [2, 2]].forEach(([px, pz]) => {
+          for (let dx = 0; dx < 14; dx++) {
+            for (let dz = 0; dz < 14; dz++) {
+              const border = dx === 0 || dx === 13 || dz === 0 || dz === 13;
+              setBlock(px + dx, 10, pz + dz, border ? BLOCK.WOOL_YELLOW : BLOCK.GRASS);
+            }
+          }
+        });
+        player.x = 8.5; player.y = 11.5; player.z = 8.5;
+        player.checkpoint = { x: 8.5, y: 11.5, z: 8.5 };
+        hotbar = [
+          { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 999 },
+          { kind: "block", blockId: BLOCK.STONE, icon: "🪨", count: 999 },
+          { kind: "block", blockId: BLOCK.WOOL_BLUE, icon: "🟦", count: 999 },
+          { kind: "block", blockId: BLOCK.WOOL_RED, icon: "🟥", count: 999 },
+          { kind: "block", blockId: BLOCK.DIAMOND, icon: "💎", count: 999 },
+          { kind: "block", blockId: BLOCK.MOONSTONE, icon: "🔮", count: 999 },
+          { kind: "block", blockId: BLOCK.GRASS, icon: "🟩", count: 999 },
+          null, null
+        ];
+      } else if (eng === "doodle") {
+        const themes = ["Castle", "Pirate Ship", "Rocket", "Dragon", "Trophy"];
+        doodlePrompt = themes[Math.floor(Math.random() * themes.length)];
+        buildPlatform(0, 10, 0, 8, 8, BLOCK.WOOL_YELLOW, BLOCK.STONE);
+        player.x = 0.5; player.y = 11.5; player.z = 6.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 6.5 };
+        hotbar = [
+          { kind: "block", blockId: BLOCK.WOOL_RED, icon: "🟥", count: 999 },
+          { kind: "block", blockId: BLOCK.WOOL_BLUE, icon: "🟦", count: 999 },
+          { kind: "block", blockId: BLOCK.WOOL_GREEN, icon: "🟩", count: 999 },
+          { kind: "block", blockId: BLOCK.WOOL_YELLOW, icon: "🟨", count: 999 },
+          { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 999 },
+          { kind: "block", blockId: BLOCK.STONE, icon: "🪨", count: 999 },
+          { kind: "block", blockId: BLOCK.DIAMOND, icon: "💎", count: 999 },
+          null, null
+        ];
+      } else if (eng === "rocketspleef") {
+        // 3 Stacked Wool Floors over Void
+        [18, 12, 6].forEach((fy, idx) => {
+          const mat = idx === 0 ? BLOCK.WOOL_BLUE : idx === 1 ? BLOCK.WOOL_YELLOW : BLOCK.WOOL_RED;
+          for (let dx = -10; dx <= 10; dx++) {
+            for (let dz = -10; dz <= 10; dz++) {
+              if (dx * dx + dz * dz <= 100) setBlock(dx, fy, dz, mat);
+            }
+          }
+        });
+        player.x = 0.5; player.y = 19.5; player.z = 6.5;
+        player.checkpoint = { x: 0.5, y: 19.5, z: 6.5 };
+        hotbar = [
+          { kind: "fireball", icon: "🚀", count: 999 },
+          { kind: "sword", icon: "⛏️", dmg: 20, bladeColor: "#f97316", count: 1 },
+          null, null, null, null, null, null, null
+        ];
+        spawnBot("RocketPro_1", 2, -5.5, 19.5, -5.5, 18);
+        spawnBot("SpleefKing", 3, 5.5, 19.5, -5.5, 18);
+      } else if (eng === "bridge") {
+        bridgeGoals = { blue: 0, red: 0 };
+        buildPlatform(0, 10, 22, 3, 3, BLOCK.WOOL_BLUE, BLOCK.STONE);
+        buildPlatform(0, 10, -22, 3, 3, BLOCK.WOOL_RED, BLOCK.STONE);
+        setBlock(0, 10, -22, BLOCK.LAVA); // Red Goal Pit
+        for (let z = -18; z <= 18; z++) setBlock(0, 10, z, BLOCK.PLANKS);
+        player.x = 0.5; player.y = 11.5; player.z = 22.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 22.5 };
+        hotbar = [
+          { kind: "sword", icon: "⚔️", dmg: 32, bladeColor: "#e2e8f0", count: 1 },
+          { kind: "block", blockId: BLOCK.WOOL_BLUE, icon: "🟦", count: 64 },
+          { kind: "bow", icon: "🏹", count: 1 },
+          { kind: "gapple", icon: "🍏", count: 2 },
+          null, null, null, null, null
+        ];
+        spawnBot("BridgeDuelist", 2, 0.5, 11.5, -20.5, 22);
+      } else if (eng === "football") {
+        soccerScore = { blue: 0, red: 0 };
+        buildPlatform(0, 10, 0, 12, 18, BLOCK.GRASS, BLOCK.STONE);
+        // Goal frames
+        for (let gx = -3; gx <= 3; gx++) {
+          setBlock(gx, 11, -18, BLOCK.WOOL_RED);
+          setBlock(gx, 11, 18, BLOCK.WOOL_BLUE);
+        }
+        const ballMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.65, 16, 16),
+          new THREE.MeshLambertMaterial({ color: "#ffffff" })
+        );
+        ballMesh.position.set(0.5, 11.65, 0.5);
+        scene.add(ballMesh);
+        soccerBall = { mesh: ballMesh, x: 0.5, y: 11.65, z: 0.5, vx: 0, vy: 0, vz: 0 };
+
+        player.x = 0.5; player.y = 11.5; player.z = 10.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 10.5 };
+        hotbar = [
+          { kind: "sword", icon: "👟", dmg: 10, bladeColor: "#22c55e", count: 1 },
+          null, null, null, null, null, null, null, null
+        ];
+        spawnBot("Striker_Red", 2, 0.5, 11.5, -10.5, 5);
+      } else if (eng === "fishing") {
+        fishCaughtCount = 0;
+        buildPlatform(0, 10, 0, 14, 14, BLOCK.WATER, BLOCK.DIRT);
+        buildPlatform(0, 10, 8, 5, 5, BLOCK.GRASS, BLOCK.DIRT);
+        for (let z = 0; z <= 5; z++) setBlock(0, 11, z, BLOCK.PLANKS); // Wooden Pier
+        player.x = 0.5; player.y = 12.2; player.z = 1.5;
+        player.checkpoint = { x: 0.5, y: 12.2, z: 1.5 };
+        hotbar = [
+          { kind: "rod", icon: "🎣", count: 1 },
+          { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 64 },
+          null, null, null, null, null, null, null
+        ];
+      } else if (eng === "luckyblocks" || eng === "luckytowers") {
+        // Pillars with Lucky Blocks!
+        [[-8,-8],[8,-8],[-8,8],[8,8],[0,0]].forEach(([px, pz], idx) => {
+          const topY = eng === "luckytowers" ? 14 + idx * 2 : 10;
+          buildPlatform(px, topY, pz, 2, 2, BLOCK.STONE, BLOCK.DIRT);
+          setBlock(px, topY + 1, pz, BLOCK.LUCKY_BLOCK);
+          setBlock(px + 1, topY + 1, pz, BLOCK.LUCKY_BLOCK);
+        });
+        player.x = 0.5; player.y = 11.5; player.z = 0.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 0.5 };
+        hotbar = [
+          { kind: "sword", icon: "⛏️", dmg: 26, bladeColor: "#facc15", count: 1 },
+          { kind: "block", blockId: BLOCK.WOOL_YELLOW, icon: "🟨", count: 32 },
+          null, null, null, null, null, null, null
+        ];
+        spawnBot("LuckyFighter", 2, -7.5, 15.5, -7.5, 24);
+      } else if (eng === "skywars") {
+        [[-14, 0], [14, 0], [0, -14], [0, 14]].forEach(([ix, iz]) => {
+          buildPlatform(ix, 10, iz, 3, 3, BLOCK.GRASS, BLOCK.STONE);
+          setBlock(ix, 11, iz, BLOCK.LUCKY_BLOCK);
+        });
+        buildPlatform(0, 10, 0, 4, 4, BLOCK.GRASS, BLOCK.DIAMOND);
+        setBlock(0, 11, 0, BLOCK.DIAMOND);
+        player.x = 0.5; player.y = 11.5; player.z = 14.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 14.5 };
+        hotbar = [
+          { kind: "sword", icon: "⚔️", dmg: 32, bladeColor: "#e2e8f0", count: 1 },
+          { kind: "block", blockId: BLOCK.STONE, icon: "🪨", count: 64 },
+          { kind: "bow", icon: "🏹", count: 1 },
+          { kind: "gapple", icon: "🍏", count: 2 },
+          null, null, null, null, null
+        ];
+        spawnBot("SkyRusher", 2, 0.5, 11.5, -13.5, 25);
+        spawnBot("IslandKing", 3, 13.5, 11.5, 0.5, 25);
+      } else if (eng === "hideseek") {
+        buildPlatform(0, 10, 0, 16, 16, BLOCK.PLANKS, BLOCK.STONE);
+        buildHouse(-10, 10, -10, BLOCK.LOG, BLOCK.LEAVES);
+        buildHouse(5, 10, 4, BLOCK.STONE, BLOCK.PLANKS);
+        player.x = 0.5; player.y = 11.5; player.z = 12.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 12.5 };
+        hotbar = [
+          { kind: "sword", icon: "🗡️", dmg: 45, bladeColor: "#38bdf8", count: 1 },
+          null, null, null, null, null, null, null, null
+        ];
+        spawnBot("Hider_Leaf", 1, -8.5, 11.5, -8.5, 5);
+        spawnBot("Hider_Oak", 0, 7.5, 11.5, 6.5, 5);
+      } else if (eng === "laststand" || eng === "99nights") {
+        waveNumber = 1;
+        nightsSurvived = 1;
+        if (eng === "99nights") {
+          scene.background = new THREE.Color("#090d16");
+          ambLight.intensity = 0.42;
+        }
+        buildPlatform(0, 10, 0, 16, 16, BLOCK.GRASS, BLOCK.DIRT);
+        // Campfire & wooden barricade
+        setBlock(0, 11, 0, BLOCK.LAVA);
+        for (let dx = -3; dx <= 3; dx++) {
+          setBlock(dx, 11, -4, BLOCK.PLANKS);
+          setBlock(dx, 11, 4, BLOCK.PLANKS);
+        }
+        player.x = 0.5; player.y = 11.5; player.z = 2.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 2.5 };
+        hotbar = [
+          { kind: "sword", icon: "💎", dmg: 40, bladeColor: "#38bdf8", count: 1 },
+          { kind: "bow", icon: "🏹", count: 1 },
+          { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 64 },
+          { kind: "gapple", icon: "🍏", count: 4 },
+          null, null, null, null, null
+        ];
+        spawnBot("Draugr_Zombie", 4, -12.5, 11.5, -12.5, 22);
+        spawnBot("Draugr_Knight", 2, 12.5, 11.5, -12.5, 26);
+      } else if (eng === "pirates") {
         buildPlatform(0, 10, 22, 4, 7, BLOCK.PLANKS, BLOCK.LOG);
         setBlock(-2, 11, 16, BLOCK.CANNON_BLUE);
         setBlock(2, 11, 16, BLOCK.CANNON_BLUE);
@@ -1276,7 +1572,6 @@
         player.x = 0.5; player.y = 11.2; player.z = 0.5;
         player.checkpoint = { x: 0.5, y: 11.2, z: 0.5 };
         hotbar = Array(9).fill(null);
-        pushChat("Climb Evil Tower before the rising lava reaches you!");
       } else if (eng === "infection") {
         buildPlatform(0, 10, 0, 16, 16, BLOCK.GRASS, BLOCK.STONE);
         [[-7,-7],[7,-7],[-7,7],[7,7],[0,0]].forEach(([bx, bz]) => {
@@ -1307,9 +1602,13 @@
         spawnBot("ShadyPlayer", 2, -6.5, 11.5, -6.5, 50, { isMurderer: true });
         spawnBot("Innocent_Kai", 0, 6.5, 11.5, -4.5, 12);
         spawnBot("Innocent_Mia", 1, -4.5, 11.5, 4.5, 12);
-      } else if (eng === "oneblock") {
-        buildPlatform(0, 10, 0, 1, 1, BLOCK.GRASS, BLOCK.DIRT);
+      } else if (eng === "oneblock" || eng === "skyblock") {
+        buildPlatform(0, 10, 0, eng === "skyblock" ? 2 : 1, eng === "skyblock" ? 2 : 1, BLOCK.GRASS, BLOCK.DIRT);
         setBlock(0, 10, 0, BLOCK.DIAMOND);
+        if (eng === "skyblock") {
+          for (let y = 1; y <= 3; y++) setBlock(-2, 10 + y, -2, BLOCK.LOG);
+          setBlock(-2, 14, -2, BLOCK.LEAVES);
+        }
         player.x = 0.5; player.y = 11.2; player.z = 0.5;
         player.checkpoint = { x: 0.5, y: 11.2, z: 0.5 };
         hotbar = [
@@ -1347,7 +1646,7 @@
         spawnBot("Sniper_Zed", 2, -9.5, 11.5, -9.5, 24);
         spawnBot("Gunner_Nova", 3, 9.5, 11.5, -9.5, 24);
       } else {
-        // Sandbox Survival, Day & Night, Peaceful, Creative
+        // Sandbox Survival, Day & Night, Factory, Peaceful, Creative
         for (let x = -20; x <= 20; x++) {
           for (let z = -20; z <= 20; z++) {
             const h = 10 + Math.round(Math.sin(x * 0.2) * 1.6 + Math.cos(z * 0.2) * 1.6);
@@ -1378,7 +1677,7 @@
           { kind: "gapple", icon: "🍏", count: 5 },
           null, null
         ];
-        if (eng !== "peaceful" && eng !== "creative") {
+        if (eng !== "peaceful" && eng !== "creative" && eng !== "factory") {
           spawnBot("RaspyCactus8527268", 1, -6.5, 13.5, -6.5, 22);
           spawnBot("PrimalRaccoon773", 0, 7.5, 13.5, 7.5, 22);
         }
@@ -1391,7 +1690,6 @@
       updateObjectiveBox();
     }
 
-    // Raycast & Actions
     function raycastBlock(maxDist = 5.5) {
       const dir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
       let px = Math.floor(camera.position.x), py = Math.floor(camera.position.y), pz = Math.floor(camera.position.z);
@@ -1409,6 +1707,15 @@
     function doLeftClick() {
       swingTimer = 0.18;
       const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+
+      // Kick soccer ball if in Football mode
+      if (soccerBall && Math.hypot(soccerBall.x - player.x, soccerBall.z - player.z) < 2.6) {
+        soccerBall.vx = fwd.x * 16;
+        soccerBall.vz = fwd.z * 16;
+        soccerBall.vy = 4.5;
+        return;
+      }
+
       const cur = hotbar[selectedSlot];
       const baseDmg = cur && cur.kind === "sword" ? cur.dmg : 15;
       const isCrit = !player.onGround && player.vy < -0.5;
@@ -1459,6 +1766,19 @@
         return;
       }
 
+      if (hit.id === BLOCK.LUCKY_BLOCK) {
+        const drops = [
+          { msg: "💎 Lucky Drop: Diamond Sword!", fn: () => { hotbar[0] = { kind: "sword", icon: "💎", dmg: 40, bladeColor: "#38bdf8", count: 1 }; } },
+          { msg: "🔥 Lucky Drop: 3x Fireballs!", fn: () => { hotbar[2] = { kind: "fireball", icon: "🔥", count: 3 }; } },
+          { msg: "🍏 Lucky Drop: 4x Golden Apples!", fn: () => { hotbar[3] = { kind: "gapple", icon: "🍏", count: 4 }; } },
+          { msg: "🛡️ Lucky Drop: Diamond Armor!", fn: () => { player.armorIdx = 2; updateHPBar(); } }
+        ];
+        const pick = drops[Math.floor(Math.random() * drops.length)];
+        pick.fn();
+        updateHotbarUI();
+        pushChat(pick.msg);
+      }
+
       if (hit.id === BLOCK.LIME_GLASS) {
         const key = k3(hit.bx, hit.by, hit.bz);
         if (pirateSpawns.blue.includes(key)) return;
@@ -1473,7 +1793,6 @@
         updateObjectiveBox();
       }
 
-      // Gather Survival/Workbench resources when mining
       if (hit.id === BLOCK.LOG || hit.id === BLOCK.PLANKS) player.res.wood += 2;
       else if (hit.id === BLOCK.STONE) player.res.stone += 2;
       else if (hit.id === BLOCK.DIAMOND || hit.id === BLOCK.MOONSTONE) player.res.diamond += 1;
@@ -1481,7 +1800,7 @@
 
       setBlock(hit.bx, hit.by, hit.bz, BLOCK.AIR);
 
-      if (activeGame.engine === "oneblock" && hit.bx === 0 && hit.by === 10 && hit.bz === 0) {
+      if ((activeGame.engine === "oneblock" || activeGame.engine === "skyblock") && hit.bx === 0 && hit.by === 10 && hit.bz === 0) {
         const pool = [BLOCK.GRASS, BLOCK.PLANKS, BLOCK.STONE, BLOCK.DIAMOND, BLOCK.MOONSTONE];
         setBlock(0, 10, 0, pool[Math.floor(Math.random() * pool.length)]);
       }
@@ -1490,6 +1809,22 @@
     function doRightClick() {
       const cur = hotbar[selectedSlot];
       if (!cur) return;
+
+      if (cur.kind === "rod") {
+        const hit = raycastBlock(8.0);
+        if (hit && hit.id === BLOCK.WATER) {
+          const catches = ["🐟 Fresh Cod (+15 🪙)", "🐠 Tropical Salmon (+20 🪙)", "🐡 Pufferfish (+25 🪙)", "👑 Golden Koi (+60 🪙)", "💎 Sunken Diamond (+50 🪙)"];
+          const reward = catches[Math.floor(Math.random() * catches.length)];
+          fishCaughtCount++;
+          coins += 20;
+          saveSocial();
+          pushChat(`🎣 Caught: ${reward}`);
+          updateObjectiveBox();
+        } else {
+          pushChat("🎣 Aim at water blocks and Right-Click to fish!");
+        }
+        return;
+      }
 
       if (cur.kind === "block") {
         let hit = raycastBlock(5.4);
@@ -1530,7 +1865,7 @@
         scene.add(m);
         const spd = cur.kind === "fireball" ? 24 : 38;
         projectiles.push({ kind: cur.kind, mesh: m, vx: fwd.x * spd, vy: fwd.y * spd + 1.5, vz: fwd.z * spd, life: 3 });
-        if (cur.kind === "fireball") {
+        if (cur.kind === "fireball" && cur.count < 900) {
           cur.count--;
           if (cur.count <= 0) hotbar[selectedSlot] = null;
           updateHotbarUI();
@@ -1544,7 +1879,6 @@
       }
     }
 
-    // Workbench, Shop, Kits & Skins Modal
     document.getElementById("btn-back-home").onclick = () => {
       inGame = false;
       if (document.pointerLockElement) document.exitPointerLock();
@@ -1621,7 +1955,6 @@
     document.getElementById("btn-cosmetic-shop").onclick = openShopModal;
     document.getElementById("btn-close-shop").onclick = () => document.getElementById("shop-modal").classList.add("hidden");
 
-    // Keyboard & Single Non-Stacking Mouse Look
     const keys = {};
     window.onkeydown = (e) => {
       if (e.code === "KeyW" && !keys["KeyW"]) {
@@ -1645,7 +1978,7 @@
       }
       if (e.code === "Space" && inGame) {
         const now = performance.now();
-        if (activeGame.engine === "creative" && now - lastSpaceTap < 260) {
+        if ((activeGame.engine === "creative" || activeGame.engine === "plots") && now - lastSpaceTap < 260) {
           player.flying = !player.flying; player.vy = 0;
         } else if (!player.onGround && activeGame.engine === "pirates" && selectedPirateKit === "scout" && player.doubleJumpReady) {
           player.vy = 8.8;
@@ -1741,15 +2074,13 @@
           if (activeGame.engine === "pirates") updateObjectiveBox();
         }
 
-        // Day & Night Cycle in Day & Night Survival / 99 Nights
-        if (activeGame.engine === "daynight") {
+        if (activeGame.engine === "daynight" || activeGame.engine === "99nights") {
           dayCycleTimer += dt * 0.08;
           const isNight = Math.sin(dayCycleTimer) < 0;
           scene.background.set(isNight ? "#090d16" : "#7dd3fc");
-          ambLight.intensity = isNight ? 0.35 : 0.8;
+          ambLight.intensity = isNight ? 0.38 : 0.8;
         }
 
-        // Evil Tower Rising Lava
         if (activeGame.engine === "eviltower") {
           evilLavaY += 0.65 * dt;
           updateObjectiveBox();
@@ -1766,7 +2097,44 @@
           }
         }
 
-        // Hold-to-Place Continuous Block Bridging
+        // Bridge Battle Goal Check
+        if (activeGame.engine === "bridge" && player.z < -20.5 && Math.abs(player.x - 0.5) < 2.2) {
+          bridgeGoals.blue++;
+          coins += 30; saveSocial();
+          pushChat(`🌉 GOAL SCORED! Blue ${bridgeGoals.blue} - ${bridgeGoals.red} Red`);
+          player.x = player.checkpoint.x; player.y = player.checkpoint.y; player.z = player.checkpoint.z;
+          updateObjectiveBox();
+        }
+
+        // Football Soccer Ball Physics
+        if (soccerBall) {
+          const distBall = Math.hypot(soccerBall.x - player.x, soccerBall.z - player.z);
+          if (distBall < 1.15) {
+            const bx = soccerBall.x - player.x, bz = soccerBall.z - player.z;
+            const bm = Math.hypot(bx, bz) || 1;
+            soccerBall.vx += (bx / bm) * 14 * dt;
+            soccerBall.vz += (bz / bm) * 14 * dt;
+          }
+          soccerBall.x += soccerBall.vx * dt;
+          soccerBall.z += soccerBall.vz * dt;
+          soccerBall.vx *= 0.94;
+          soccerBall.vz *= 0.94;
+          soccerBall.mesh.position.set(soccerBall.x, soccerBall.y, soccerBall.z);
+
+          if (soccerBall.z <= -17.5 && Math.abs(soccerBall.x) <= 3.5) {
+            soccerScore.blue++;
+            coins += 35; saveSocial();
+            pushChat(`⚽ GOOOOAL! Blue ${soccerScore.blue} - ${soccerScore.red} Red`);
+            soccerBall.x = 0.5; soccerBall.z = 0.5; soccerBall.vx = 0; soccerBall.vz = 0;
+            updateObjectiveBox();
+          } else if (soccerBall.z >= 17.5 && Math.abs(soccerBall.x) <= 3.5) {
+            soccerScore.red++;
+            pushChat(`⚽ Red Scored! Blue ${soccerScore.blue} - ${soccerScore.red} Red`);
+            soccerBall.x = 0.5; soccerBall.z = 0.5; soccerBall.vx = 0; soccerBall.vz = 0;
+            updateObjectiveBox();
+          }
+        }
+
         if (placeCooldown > 0) placeCooldown = Math.max(0, placeCooldown - dt);
         const cur = hotbar[selectedSlot];
         if (pointerLocked && (rightMouseDown || keys["KeyE"]) && cur && cur.kind === "block" && placeCooldown <= 0) {
@@ -1848,7 +2216,6 @@
           fpHeld.rotation.z = 0;
         }
 
-        // Projectiles
         for (let i = projectiles.length - 1; i >= 0; i--) {
           const p = projectiles[i];
           p.life -= dt;
@@ -1889,7 +2256,6 @@
           }
         }
 
-        // AI Bots
         bots.forEach((b) => {
           if (!b.alive) {
             b.respawnTimer -= dt;
