@@ -22,7 +22,7 @@
     canvas { display: block; width: 100vw; height: 100vh; }
 
     /* =====================================================================
-       1. BLOXD.IO HOMEPAGE LOBBY (DYNAMIC FRIENDS, PARTY, WORLDS & GAME ROWS)
+       1. BLOXD.IO HOMEPAGE LOBBY
        ===================================================================== */
     #home-screen {
       position: fixed;
@@ -34,7 +34,6 @@
     }
     #home-screen.hidden { display: none; }
 
-    /* Dynamic Left Friends & Requests Sidebar */
     .friends-sidebar {
       width: 66px;
       background: #13151b;
@@ -51,82 +50,39 @@
     .sb-count { font-size: 0.76rem; font-weight: 900; color: #f8fafc; line-height: 1.1; }
     .sb-label { font-size: 0.56rem; font-weight: 700; color: #9ca3af; margin-bottom: 2px; }
     .add-friend-btn {
-      width: 38px;
-      height: 30px;
-      border-radius: 6px;
-      background: #2563eb;
-      border: 1px solid #60a5fa;
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.9rem;
-      cursor: pointer;
-      flex-shrink: 0;
+      width: 38px; height: 30px; border-radius: 6px;
+      background: #2563eb; border: 1px solid #60a5fa; color: #fff;
+      font-weight: 900; font-size: 0.9rem; cursor: pointer; flex-shrink: 0;
     }
     .add-friend-btn:hover { background: #3b82f6; }
     .friend-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 7px;
-      background: #272b38;
-      border: 1.5px solid #3f465e;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-      position: relative;
-      cursor: pointer;
-      flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 7px;
+      background: #272b38; border: 1.5px solid #3f465e;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; position: relative; cursor: pointer; flex-shrink: 0;
     }
     .friend-avatar:hover { border-color: #60a5fa; transform: scale(1.06); }
     .online-dot {
-      position: absolute;
-      bottom: -2px;
-      right: -2px;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #22c55e;
-      border: 1.5px solid #13151b;
+      position: absolute; bottom: -2px; right: -2px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #22c55e; border: 1.5px solid #13151b;
     }
 
-    /* Main Home Content */
     .home-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      padding: 10px 18px 40px;
-      gap: 12px;
+      flex: 1; display: flex; flex-direction: column;
+      overflow-y: auto; padding: 10px 18px 40px; gap: 12px;
     }
 
     .home-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
     }
-
-    .top-left-group, .top-right-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .top-left-group, .top-right-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .ui-pill {
-      background: #2a2d3a;
-      border: 1px solid #3e4356;
-      color: #f8fafc;
-      border-radius: 6px;
-      padding: 6px 11px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      background: #2a2d3a; border: 1px solid #3e4356; color: #f8fafc;
+      border-radius: 6px; padding: 6px 11px; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
     }
     .ui-pill:hover { background: #373c4d; }
     .ui-pill.white { background: #f8fafc; color: #111827; border-color: #ffffff; }
@@ -134,362 +90,178 @@
     .ui-pill.purple { background: #7e22ce; color: #fff; border-color: #a855f7; }
 
     .bloxd-logo {
-      font-size: 1.65rem;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-      text-shadow: 0 3px 0 #0f172a;
-      display: flex;
-      align-items: center;
-      gap: 7px;
+      font-size: 1.65rem; font-weight: 900; letter-spacing: -0.03em;
+      color: #ffffff; text-shadow: 0 3px 0 #0f172a;
+      display: flex; align-items: center; gap: 7px;
     }
 
-    /* Party & Action Strip */
     .party-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
     }
 
     .search-input {
-      background: #13151b;
-      border: 1.5px solid #3e4356;
-      color: #fff;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      width: 175px;
+      background: #13151b; border: 1.5px solid #3e4356; color: #fff;
+      border-radius: 6px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; width: 175px;
     }
 
-    /* Recently Played Row */
     .recent-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px;
     }
     .recent-strip::-webkit-scrollbar { height: 4px; }
     .recent-chip {
-      background: #272b38;
-      border: 1px solid #3e4356;
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      white-space: nowrap;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+      background: #272b38; border: 1px solid #3e4356; border-radius: 6px;
+      padding: 5px 10px; font-size: 0.74rem; font-weight: 800;
+      white-space: nowrap; cursor: pointer; display: flex; align-items: center; gap: 6px;
     }
     .recent-chip:hover { border-color: #60a5fa; background: #313748; }
 
-    /* Game Sections & Thumbnails */
-    .section-title {
-      font-size: 0.96rem;
-      font-weight: 900;
-      color: #f8fafc;
-      margin-top: 4px;
-    }
+    .section-title { font-size: 0.96rem; font-weight: 900; color: #f8fafc; margin-top: 4px; }
 
     .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px;
     }
 
     .game-tile {
-      background: #262936;
-      border-radius: 8px;
-      overflow: hidden;
-      cursor: pointer;
-      position: relative;
-      border: 2px solid transparent;
-      transition: transform 0.12s, border-color 0.12s;
-      display: flex;
-      flex-direction: column;
+      background: #262936; border-radius: 8px; overflow: hidden; cursor: pointer;
+      position: relative; border: 2px solid transparent;
+      transition: transform 0.12s, border-color 0.12s; display: flex; flex-direction: column;
     }
     .game-tile:hover { transform: translateY(-3px); border-color: #60a5fa; }
 
     .tile-art {
-      height: 92px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.35rem;
-      position: relative;
+      height: 92px; display: flex; align-items: center; justify-content: center;
+      font-size: 2.35rem; position: relative;
     }
-
     .tile-badge {
-      position: absolute;
-      top: 5px;
-      left: 5px;
-      font-size: 0.56rem;
-      font-weight: 900;
-      padding: 2px 5px;
-      border-radius: 4px;
-      text-transform: uppercase;
+      position: absolute; top: 5px; left: 5px; font-size: 0.56rem; font-weight: 900;
+      padding: 2px 5px; border-radius: 4px; text-transform: uppercase;
     }
     .badge-popular { background: #facc15; color: #111827; }
     .badge-updated { background: #22c55e; color: #052e16; }
     .badge-limited { background: #ef4444; color: #ffffff; }
-    .badge-new { background: #38bdf8; color: #082f49; }
 
     .tile-players {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      background: rgba(15, 23, 42, 0.78);
-      padding: 2px 5px;
-      border-radius: 4px;
-      font-size: 0.62rem;
-      font-weight: 800;
-      color: #e2e8f0;
+      position: absolute; top: 5px; right: 5px; background: rgba(15, 23, 42, 0.78);
+      padding: 2px 5px; border-radius: 4px; font-size: 0.62rem; font-weight: 800; color: #e2e8f0;
     }
-
     .tile-footer {
-      background: rgba(17, 20, 28, 0.92);
-      padding: 6px 8px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      background: rgba(17, 20, 28, 0.92); padding: 6px 8px; font-size: 0.75rem;
+      font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     /* =====================================================================
-       2. EXACT IN-GAME BLOXD.IO HUD (MATCHING SCREENSHOT 2)
+       2. IN-GAME BLOXD.IO HUD
        ===================================================================== */
     #game-hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
     #game-hud.hidden { display: none; }
 
-    /* Top-Left "bloxd.io | Mode | Lobby | FPS" Bar */
     .ingame-topleft {
-      position: fixed;
-      top: 8px;
-      left: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      pointer-events: auto;
+      position: fixed; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
     }
 
     .bloxd-status-bar {
-      display: inline-flex;
-      align-items: center;
-      background: rgba(30, 34, 45, 0.85);
-      border-radius: 4px;
-      overflow: hidden;
-      font-size: 0.76rem;
-      font-weight: 800;
+      display: inline-flex; align-items: center; background: rgba(30, 34, 45, 0.85);
+      border-radius: 4px; overflow: hidden; font-size: 0.76rem; font-weight: 800;
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
     .bloxd-status-bar span, .bloxd-status-bar button {
-      padding: 4px 8px;
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
-      background: transparent;
-      color: #fff;
-      border-top: none;
-      border-bottom: none;
-      border-left: none;
-      font-weight: 800;
-      font-size: 0.75rem;
+      padding: 4px 8px; border-right: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent; color: #fff; border-top: none; border-bottom: none; border-left: none;
+      font-weight: 800; font-size: 0.75rem;
     }
     .bloxd-status-bar button { cursor: pointer; }
     .bloxd-status-bar button:hover { background: rgba(255, 255, 255, 0.12); }
 
-    /* Translucent Join/Leave & Kill Chat Feed */
-    .chat-feed {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      max-width: 280px;
-      pointer-events: none;
-    }
+    .chat-feed { display: flex; flex-direction: column; gap: 2px; max-width: 310px; pointer-events: none; }
     .chat-line {
-      background: rgba(20, 24, 34, 0.58);
-      padding: 2px 7px;
-      border-radius: 3px;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #f1f5f9;
+      background: rgba(20, 24, 34, 0.62); padding: 2px 7px; border-radius: 3px;
+      font-size: 0.7rem; font-weight: 700; color: #f1f5f9;
     }
 
-    /* Top-Right Camera / Settings / Players Icons */
+    .mode-objective-box {
+      background: rgba(17, 24, 39, 0.84); border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 6px; padding: 6px 9px; font-size: 0.72rem; font-weight: 800;
+      display: flex; flex-direction: column; gap: 3px; max-width: 260px;
+    }
+    .mode-objective-box.hidden { display: none; }
+
     .ingame-topright {
-      position: fixed;
-      top: 8px;
-      right: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      pointer-events: auto;
+      position: fixed; top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; pointer-events: auto;
     }
     .hud-icon-btn {
-      background: rgba(30, 34, 45, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      border-radius: 6px;
-      padding: 6px 9px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
+      background: rgba(30, 34, 45, 0.85); border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff; border-radius: 6px; padding: 6px 9px; font-size: 0.82rem; font-weight: 800; cursor: pointer;
     }
     .hud-icon-btn:hover { background: rgba(59, 130, 246, 0.8); }
 
-    /* Bottom-Left Wardrobe & Menu Icons */
     .ingame-bottomleft {
-      position: fixed;
-      bottom: 10px;
-      left: 10px;
-      display: flex;
-      gap: 6px;
-      pointer-events: auto;
+      position: fixed; bottom: 10px; left: 10px; display: flex; gap: 6px; pointer-events: auto;
     }
 
-    /* Bottom-Center Blue-Framed 9-Slot Hotbar + Shop (Left) + Backpack (Right) */
     .ingame-bottomcenter {
-      position: fixed;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      pointer-events: auto;
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 5px; pointer-events: auto;
     }
 
     .hp-strip {
-      width: 396px;
-      max-width: 88vw;
-      height: 16px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1.5px solid #3b82f6;
-      border-radius: 4px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 396px; max-width: 88vw; height: 16px;
+      background: rgba(15, 23, 42, 0.88); border: 1.5px solid #3b82f6;
+      border-radius: 4px; position: relative; display: flex; align-items: center; justify-content: center;
     }
     .hp-bar-fill {
-      position: absolute;
-      left: 1px; top: 1px; bottom: 1px;
-      background: #22c55e;
-      transition: width 0.1s;
+      position: absolute; left: 1px; top: 1px; bottom: 1px;
+      background: #22c55e; transition: width 0.1s;
     }
     .hp-bar-label {
-      position: relative;
-      z-index: 2;
-      font-size: 0.65rem;
-      font-weight: 900;
-      text-shadow: 0 1px 2px #000;
+      position: relative; z-index: 2; font-size: 0.65rem; font-weight: 900; text-shadow: 0 1px 2px #000;
     }
 
-    .hotbar-wrapper {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .hotbar-wrapper { display: flex; align-items: center; gap: 6px; }
     .side-action-box {
-      width: 44px;
-      height: 44px;
-      background: rgba(30, 58, 138, 0.88);
-      border: 2px solid #60a5fa;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      cursor: pointer;
+      width: 44px; height: 44px; background: rgba(30, 58, 138, 0.88);
+      border: 2px solid #60a5fa; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.25rem; cursor: pointer;
     }
     .side-action-box:hover { background: #2563eb; }
 
     .bloxd-hotbar {
-      display: flex;
-      background: rgba(23, 37, 84, 0.88);
-      border: 2px solid #60a5fa;
-      border-radius: 6px;
-      padding: 2px;
-      gap: 2px;
+      display: flex; background: rgba(23, 37, 84, 0.88);
+      border: 2px solid #60a5fa; border-radius: 6px; padding: 2px; gap: 2px;
     }
-
     .hb-slot {
-      width: 42px;
-      height: 42px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1.5px solid rgba(147, 197, 253, 0.35);
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
+      width: 42px; height: 42px; background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(147, 197, 253, 0.35); border-radius: 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; cursor: pointer;
     }
-    .hb-slot.active {
-      border: 2px solid #ffffff;
-      background: rgba(59, 130, 246, 0.45);
-    }
+    .hb-slot.active { border: 2px solid #ffffff; background: rgba(59, 130, 246, 0.45); }
     .hb-qty {
-      position: absolute;
-      bottom: 1px;
-      right: 3px;
-      font-size: 0.62rem;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 1px 1px #000;
+      position: absolute; bottom: 1px; right: 3px; font-size: 0.62rem;
+      font-weight: 900; color: #fff; text-shadow: 0 1px 1px #000;
     }
 
     .crosshair {
-      position: fixed;
-      top: 50%; left: 50%;
-      width: 14px; height: 14px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 15;
+      position: fixed; top: 50%; left: 50%; width: 14px; height: 14px;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 15;
     }
     .crosshair::before, .crosshair::after {
-      content: "";
-      position: absolute;
-      background: #ffffff;
-      box-shadow: 0 0 2px #000;
+      content: ""; position: absolute; background: #ffffff; box-shadow: 0 0 2px #000;
     }
     .crosshair::before { top: 6px; left: 0; width: 14px; height: 2px; }
     .crosshair::after { left: 6px; top: 0; width: 2px; height: 14px; }
+    .crosshair.crit::before, .crosshair.crit::after { background: #facc15; transform: scale(1.25); }
 
-    /* MODALS (SETTINGS, FRIENDS, WORLDS, SHOP/CRAFTING) */
+    /* MODALS */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 12, 18, 0.82);
-      backdrop-filter: blur(6px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 60;
-      padding: 1rem;
+      position: fixed; inset: 0; background: rgba(10, 12, 18, 0.82);
+      backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center;
+      z-index: 60; padding: 1rem;
     }
     .modal-overlay.hidden { display: none; }
-
     .modal-card {
-      background: #1f2330;
-      border: 2px solid #3e455c;
-      border-radius: 14px;
-      padding: 1.3rem;
-      width: 100%;
-      max-width: 580px;
-      max-height: 88vh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
+      background: #1f2330; border: 2px solid #3e455c; border-radius: 14px;
+      padding: 1.3rem; width: 100%; max-width: 660px; max-height: 88vh;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem;
     }
   </style>
 </head>
@@ -500,15 +272,13 @@
        1. BLOXD.IO HOMEPAGE LOBBY
        ===================================================================== -->
   <div id="home-screen">
-    <!-- Left Dynamic Friends & Requests Sidebar -->
     <aside class="friends-sidebar" id="friends-sidebar"></aside>
 
-    <!-- Main Lobby Browser -->
     <div class="home-main">
       <div class="home-topbar">
         <div class="top-left-group">
           <a href="index.html" class="ui-pill">🏠 Arcade</a>
-          <button class="ui-pill white" id="btn-edit-name">👤 <span id="player-name-display">Player8527</span></button>
+          <button class="ui-pill white" id="btn-edit-name">👤 <span id="player-name-display">RaspyCactus8527</span></button>
           <span class="ui-pill gold">🪙 <span id="home-coins">0</span></span>
         </div>
 
@@ -525,34 +295,29 @@
         </div>
       </div>
 
-      <!-- Party & Super Rank Strip -->
       <div class="party-strip">
-        <span class="ui-pill" style="background:#13151b;">👥 <span id="online-count-badge">17.6k</span> online</span>
+        <span class="ui-pill" style="background:#13151b;">👥 17.6k online</span>
         <button class="ui-pill gold" id="btn-cosmetic-shop">🛍️ Cosmetic Shop</button>
         <span class="ui-pill" style="background:#13151b;"># Party: <strong id="party-code-text" style="color:#60a5fa;">NONE</strong></span>
         <button class="ui-pill purple" id="btn-join-party">🔗 Join Party</button>
         <button class="ui-pill purple" id="btn-create-party">➕ Create Party</button>
       </div>
 
-      <!-- Recently Played Strip -->
       <div class="recent-strip" id="recent-strip"></div>
 
-      <!-- Top Games -->
       <div class="section-title">Top Games</div>
       <div class="games-grid" id="grid-top-games"></div>
 
-      <!-- Top Custom Games -->
       <div class="section-title">Top Custom Games →</div>
       <div class="games-grid" id="grid-custom-games"></div>
 
-      <!-- Minigames Games -->
       <div class="section-title">Minigames Games →</div>
       <div class="games-grid" id="grid-minigames"></div>
     </div>
   </div>
 
   <!-- =====================================================================
-       2. EXACT IN-GAME HUD
+       2. IN-GAME HUD
        ===================================================================== -->
   <div id="game-hud" class="hidden">
     <div class="ingame-topleft">
@@ -562,6 +327,7 @@
         <span id="hud-lobby-num">7</span>
         <span id="hud-fps" style="color:#a3e635;">FPS 60</span>
       </div>
+      <div class="mode-objective-box hidden" id="mode-objective-box"></div>
       <div class="chat-feed" id="chat-feed"></div>
     </div>
 
@@ -579,7 +345,7 @@
     <div class="ingame-bottomcenter">
       <div class="hp-strip">
         <div class="hp-bar-fill" id="hp-bar-fill" style="width:100%;"></div>
-        <div class="hp-bar-label" id="hp-bar-label">100 / 100 HP</div>
+        <div class="hp-bar-label" id="hp-bar-label">100 / 100 HP • 🛡️ Leather</div>
       </div>
       <div class="hotbar-wrapper">
         <div class="side-action-box" id="btn-open-shop" title="Shop & Crafting (B)">🛒</div>
@@ -590,7 +356,7 @@
   </div>
 
   <!-- =====================================================================
-       3. SETTINGS MODAL (MOUSE SENSITIVITY SAVES RELIABLY)
+       3. SETTINGS MODAL
        ===================================================================== -->
   <div class="modal-overlay hidden" id="settings-modal">
     <div class="modal-card" style="max-width:460px;">
@@ -605,7 +371,6 @@
           <span id="sens-readout" style="color:#facc15;">1.00x</span>
         </div>
         <input type="range" id="sens-range" min="0.1" max="3.0" step="0.05" style="width:100%; accent-color:#3b82f6; cursor:pointer;" />
-        <div style="font-size:0.68rem; color:#9ca3af;">Saved automatically to your browser profile.</div>
       </div>
 
       <div style="background:#13151b; padding:0.85rem; border-radius:10px; display:flex; flex-direction:column; gap:0.5rem;">
@@ -617,7 +382,7 @@
       </div>
 
       <div style="font-size:0.72rem; color:#cbd5e1; line-height:1.5;">
-        <strong>Controls:</strong> <strong>WASD</strong> Move • <strong>Ctrl / Double-W</strong> Sprint (W-Tap Reset) • <strong>Shift</strong> Edge-Lock Crouch Bridge • <strong>Hold Right-Click / E</strong> Continuous Block Place • <strong>Left-Click</strong> Attack (Jump Crit) / Mine • <strong>B</strong> Shop/Craft • <strong>F</strong> 3rd-Person View
+        <strong>Controls:</strong> <strong>WASD</strong> Move • <strong>Ctrl / Double-W</strong> Sprint (W-Tap Reset) • <strong>Shift</strong> Edge-Lock Crouch Bridge • <strong>Hold Right-Click / E</strong> Continuous Block Place / Fire Bow • <strong>Left-Click</strong> Attack (Jump Crit) / Mine • <strong>B</strong> Workbench & Shop • <strong>F</strong> 3rd-Person View
       </div>
     </div>
   </div>
@@ -631,22 +396,19 @@
         <h2 style="font-size:1.2rem; font-weight:900;">👥 Friends & Requests</h2>
         <button class="ui-pill" id="btn-close-friends">✕ Close</button>
       </div>
-
       <div style="display:flex; gap:6px;">
         <input type="text" id="new-friend-input" class="search-input" style="flex:1;" placeholder="Enter player username to add..." />
         <button class="ui-pill" style="background:#2563eb;" id="btn-submit-friend">➕ Add Friend</button>
       </div>
-
       <div style="font-size:0.78rem; font-weight:900; color:#facc15;">Incoming Friend Requests (<span id="modal-req-count">0</span>)</div>
       <div id="requests-list" style="display:flex; flex-direction:column; gap:6px;"></div>
-
       <div style="font-size:0.78rem; font-weight:900; color:#4ade80;">Your Friends (<span id="modal-friend-count">0</span>)</div>
       <div id="friends-list" style="display:flex; flex-direction:column; gap:6px;"></div>
     </div>
   </div>
 
   <!-- =====================================================================
-       5. WORLDS & LOBBY BROWSER MODAL
+       5. WORLDS BROWSER MODAL
        ===================================================================== -->
   <div class="modal-overlay hidden" id="worlds-modal">
     <div class="modal-card" style="max-width:520px;">
@@ -663,46 +425,52 @@
   </div>
 
   <!-- =====================================================================
-       6. SHOP / CRAFTING / SKINS MODAL (B / E / 👕)
+       6. WORKBENCH CRAFTING, SHOP, PIRATE KITS & SKINS MODAL
        ===================================================================== -->
   <div class="modal-overlay hidden" id="shop-modal">
-    <div class="modal-card" style="max-width:640px;">
+    <div class="modal-card" style="max-width:680px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <h2 style="font-size:1.2rem; font-weight:900; color:#fde047;">🛒 Shop, Crafting & Skins</h2>
-          <p style="font-size:0.74rem; color:#9ca3af;" id="shop-res-text">Resources: 0 Iron • 0 Gold • 0 Diamond</p>
+          <h2 style="font-size:1.2rem; font-weight:900; color:#fde047;">🛠️ Workbench, Shop, Kits & Skins</h2>
+          <p style="font-size:0.74rem; color:#9ca3af;" id="shop-res-text">Inventory: 0 Wood • 0 Stone • 0 Iron • 0 Gold • 0 Diamond</p>
         </div>
         <button class="ui-pill" id="btn-close-shop">✕ Close</button>
       </div>
 
-      <!-- Skin Selector -->
+      <div style="font-size:0.75rem; font-weight:900; color:#60a5fa;">👕 Character Skins:</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;" id="skin-selector-row"></div>
 
-      <!-- Items & Upgrades -->
+      <div style="font-size:0.75rem; font-weight:900; color:#facc15;">🏴‍☠️ Pirates Kit (Applies in Pirates Mode):</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;" id="pirate-kits-row"></div>
+
+      <div style="font-size:0.75rem; font-weight:900; color:#4ade80;">⚔️ Weapons, Armor & Blocks (Craft / Buy):</div>
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;" id="ingame-shop-grid"></div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. PERSISTENT PROFILE, DYNAMIC FRIENDS SYSTEM & SAVED SETTINGS
+    // 1. PERSISTENT PROFILE, DYNAMIC FRIENDS & SAVED SETTINGS
     // =========================================================================
     let coins = parseInt(localStorage.getItem("rb_coins") || "150", 10);
+    let shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
     let playerUsername = localStorage.getItem("bloxd_username") || "RaspyCactus8527";
     let equippedSkinId = localStorage.getItem("bloxd_skin") || "default_blue";
+    let selectedPirateKit = localStorage.getItem("bloxd_pirate_kit") || "swash";
 
-    // Dynamic Friends & Requests (starts small and updates whenever you add/accept friends!)
     let friendsData = JSON.parse(localStorage.getItem("bloxd_friends") || '[{"name":"OQAQO","skin":"🧑‍🚀","status":"In Bedwars"},{"name":"SkyBridger99","skin":"🥷","status":"In Pirates"}]');
     let requestsData = JSON.parse(localStorage.getItem("bloxd_requests") || '[{"name":"VoxelKnight","skin":"🧙"},{"name":"MapleBuilder","skin":"👷"}]');
-    let recentModes = JSON.parse(localStorage.getItem("bloxd_recent") || '["Pirates","Bedwars","Sandbox Creative","Evil Tower"]');
+    let recentModes = JSON.parse(localStorage.getItem("bloxd_recent") || '["Pirates","Bedwars","Evil Tower","Infection","Murder Mystery","One Block"]');
 
     function saveSocial() {
       localStorage.setItem("bloxd_friends", JSON.stringify(friendsData));
       localStorage.setItem("bloxd_requests", JSON.stringify(requestsData));
       localStorage.setItem("bloxd_username", playerUsername);
       localStorage.setItem("bloxd_skin", equippedSkinId);
+      localStorage.setItem("bloxd_pirate_kit", selectedPirateKit);
       localStorage.setItem("bloxd_recent", JSON.stringify(recentModes));
       localStorage.setItem("rb_coins", coins.toString());
+      localStorage.setItem("os_shards", shards.toString());
 
       document.getElementById("player-name-display").textContent = playerUsername;
       document.getElementById("home-coins").textContent = coins.toLocaleString();
@@ -723,7 +491,7 @@
       friendsData.forEach((f) => {
         const av = document.createElement("div");
         av.className = "friend-avatar";
-        av.title = `${f.name} (${f.status || "Online"}) — Click to manage`;
+        av.title = `${f.name} (${f.status || "Online"})`;
         av.innerHTML = `${f.skin || "🧑"}<span class="online-dot"></span>`;
         av.onclick = openFriendsModal;
         sb.appendChild(av);
@@ -788,11 +556,7 @@
       if (!raw) return;
       if (!friendsData.some((f) => f.name.toLowerCase() === raw.toLowerCase())) {
         const icons = ["🧑", "🥷", "🧑‍🚀", "🧙", "🦸", "🏴‍☠️"];
-        friendsData.push({
-          name: raw,
-          skin: icons[friendsData.length % icons.length],
-          status: "Online"
-        });
+        friendsData.push({ name: raw, skin: icons[friendsData.length % icons.length], status: "Online" });
         saveSocial();
         openFriendsModal();
       }
@@ -800,7 +564,6 @@
     };
     document.getElementById("btn-close-friends").onclick = () => document.getElementById("friends-modal").classList.add("hidden");
 
-    // Username & Party Controls
     document.getElementById("btn-edit-name").onclick = () => {
       const next = prompt("Enter your Bloxd.io username:", playerUsername);
       if (next && next.trim()) {
@@ -808,22 +571,15 @@
         saveSocial();
       }
     };
-
     document.getElementById("btn-create-party").onclick = () => {
-      const code = Math.random().toString(36).substring(2, 7).toUpperCase();
-      document.getElementById("party-code-text").textContent = code;
+      document.getElementById("party-code-text").textContent = Math.random().toString(36).substring(2, 7).toUpperCase();
     };
-
     document.getElementById("btn-join-party").onclick = () => {
       const code = prompt("Enter 5-letter Party Code:");
-      if (code && code.trim()) {
-        document.getElementById("party-code-text").textContent = code.trim().toUpperCase().slice(0, 6);
-      }
+      if (code && code.trim()) document.getElementById("party-code-text").textContent = code.trim().toUpperCase().slice(0, 6);
     };
 
-    // =========================================================================
-    // 2. SINGLE NON-STACKING MOUSE SENSITIVITY & FOV SETTINGS
-    // =========================================================================
+    // Mouse Sensitivity & FOV Settings
     let mouseSensitivity = parseFloat(localStorage.getItem("bloxd_sens") || "1.0");
     if (Number.isNaN(mouseSensitivity)) mouseSensitivity = 1.0;
 
@@ -862,34 +618,34 @@
     document.getElementById("btn-close-settings").onclick = () => document.getElementById("settings-modal").classList.add("hidden");
 
     // =========================================================================
-    // 3. ALL BLOXD.IO GAMES CATALOG (MATCHING SCREENSHOT 1)
+    // 2. COMPLETE BLOXD.IO GAME CATALOG (DEDICATED ARENAS FOR EVERY MODE)
     // =========================================================================
     const GAME_CATALOG = [
       // Top Games
       { id: "worlds", title: "Worlds", cat: "top", icon: "🌍", bg: "linear-gradient(135deg,#0284c7,#16a34a)", players: "2.1k", engine: "survival" },
       { id: "survival", title: "Sandbox Survival", cat: "top", icon: "🌲", bg: "linear-gradient(135deg,#16a34a,#15803d)", badge: "POPULAR", badgeType: "popular", players: "1.4k", engine: "survival" },
-      { id: "daynight", title: "Day & Night Survival", cat: "top", icon: "🌗", bg: "linear-gradient(135deg,#1e3a8a,#ea580c)", badge: "LIMITED TIME", badgeType: "limited", players: "309", engine: "survival" },
+      { id: "daynight", title: "Day & Night Survival", cat: "top", icon: "🌗", bg: "linear-gradient(135deg,#1e3a8a,#ea580c)", badge: "LIMITED TIME", badgeType: "limited", players: "309", engine: "daynight" },
       { id: "smp", title: "The Bloxd SMP", cat: "top", icon: "💎", bg: "linear-gradient(135deg,#0ea5e9,#2563eb)", players: "382", engine: "survival" },
       { id: "factory", title: "Build a Factory", cat: "top", icon: "⚙️", bg: "linear-gradient(135deg,#475569,#16a34a)", players: "197", engine: "creative" },
-      { id: "peaceful", title: "Sandbox Peaceful", cat: "top", icon: "🏡", bg: "linear-gradient(135deg,#22c55e,#65a30d)", players: "325", engine: "creative" },
+      { id: "peaceful", title: "Sandbox Peaceful", cat: "top", icon: "🏡", bg: "linear-gradient(135deg,#22c55e,#65a30d)", players: "325", engine: "peaceful" },
       { id: "creative", title: "Sandbox Creative", cat: "top", icon: "🧱", bg: "linear-gradient(135deg,#38bdf8,#4ade80)", players: "429", engine: "creative" },
       { id: "oneblock", title: "One Block", cat: "top", icon: "🐷", bg: "linear-gradient(135deg,#22c55e,#f472b6)", badge: "POPULAR", badgeType: "popular", players: "905", engine: "oneblock" },
       { id: "bedwars", title: "Bedwars", cat: "top", icon: "🛏️", bg: "linear-gradient(135deg,#dc2626,#991b1b)", badge: "POPULAR", badgeType: "popular", players: "1.2k", engine: "bedwars" },
       { id: "skywars", title: "Skywars", cat: "top", icon: "🏝️", bg: "linear-gradient(135deg,#0284c7,#38bdf8)", players: "153", engine: "skywars" },
-      { id: "99nights", title: "99 Nights", cat: "top", icon: "👁️", bg: "linear-gradient(135deg,#090d16,#7f1d1d)", badge: "POPULAR", badgeType: "popular", players: "396", engine: "survival" },
-      { id: "guns", title: "Survival with Guns", cat: "top", icon: "🔫", bg: "linear-gradient(135deg,#15803d,#ca8a04)", players: "136", engine: "skywars" },
-      { id: "cubewarfare", title: "Cube Warfare", cat: "top", icon: "💥", bg: "linear-gradient(135deg,#ea580c,#b91c1c)", players: "208", engine: "pirates" },
-      { id: "infection", title: "Infection", cat: "top", icon: "🧟", bg: "linear-gradient(135deg,#166534,#3f6212)", players: "150", engine: "survival" },
+      { id: "99nights", title: "99 Nights", cat: "top", icon: "👁️", bg: "linear-gradient(135deg,#090d16,#7f1d1d)", badge: "POPULAR", badgeType: "popular", players: "396", engine: "daynight" },
+      { id: "guns", title: "Survival with Guns", cat: "top", icon: "🔫", bg: "linear-gradient(135deg,#15803d,#ca8a04)", players: "136", engine: "guns" },
+      { id: "cubewarfare", title: "Cube Warfare", cat: "top", icon: "💥", bg: "linear-gradient(135deg,#ea580c,#b91c1c)", players: "208", engine: "guns" },
+      { id: "infection", title: "Infection", cat: "top", icon: "🧟", bg: "linear-gradient(135deg,#166534,#3f6212)", players: "150", engine: "infection" },
       { id: "pirates", title: "Pirates", cat: "top", icon: "🏴‍☠️", bg: "linear-gradient(135deg,#1d4ed8,#0f172a)", players: "199", engine: "pirates" },
       { id: "luckyblocks", title: "Lucky Blocks Battle", cat: "top", icon: "❓", bg: "linear-gradient(135deg,#7e22ce,#eab308)", badge: "POPULAR", badgeType: "popular", players: "353", engine: "skywars" },
-      { id: "greenville", title: "Greenville", cat: "top", icon: "🏘️", bg: "linear-gradient(135deg,#2563eb,#22c55e)", players: "373", engine: "creative" },
+      { id: "greenville", title: "Greenville", cat: "top", icon: "🏘️", bg: "linear-gradient(135deg,#2563eb,#22c55e)", players: "373", engine: "peaceful" },
       { id: "plots", title: "Plots", cat: "top", icon: "📐", bg: "linear-gradient(135deg,#16a34a,#854d0e)", players: "357", engine: "creative" },
-      { id: "eviltower", title: "Evil Tower", cat: "top", icon: "🗼", bg: "linear-gradient(135deg,#9333ea,#dc2626)", players: "143", engine: "bloxdhop" },
+      { id: "eviltower", title: "Evil Tower", cat: "top", icon: "🗼", bg: "linear-gradient(135deg,#9333ea,#dc2626)", players: "143", engine: "eviltower" },
       { id: "bloxdhop", title: "BloxdHop Parkour", cat: "top", icon: "🏃", bg: "linear-gradient(135deg,#0284c7,#22c55e)", players: "264", engine: "bloxdhop" },
 
       // Top Custom Games
-      { id: "lucky", title: "Lucky Towers", cat: "custom", icon: "🟨", bg: "linear-gradient(135deg,#eab308,#ca8a04)", players: "377", engine: "bloxdhop" },
-      { id: "imposter", title: "Imposter Game", cat: "custom", icon: "🕵️", bg: "linear-gradient(135deg,#dc2626,#1e293b)", players: "272", engine: "pirates" },
+      { id: "murder", title: "Murder Mystery", cat: "custom", icon: "🔪", bg: "linear-gradient(135deg,#7f1d1d,#111827)", players: "131", engine: "murder" },
+      { id: "lucky", title: "Lucky Towers", cat: "custom", icon: "🟨", bg: "linear-gradient(135deg,#eab308,#ca8a04)", players: "377", engine: "eviltower" },
       { id: "randomdrops", title: "Random Drops!", cat: "custom", icon: "🎁", bg: "linear-gradient(135deg,#22c55e,#0284c7)", players: "248", engine: "oneblock" },
       { id: "skyblock", title: "Classic Skyblock!", cat: "custom", icon: "🌳", bg: "linear-gradient(135deg,#38bdf8,#16a34a)", players: "240", engine: "oneblock" },
       { id: "2pobby", title: "2-player-obby", cat: "custom", icon: "🧗", bg: "linear-gradient(135deg,#4f46e5,#06b6d4)", players: "198", engine: "bloxdhop" },
@@ -898,17 +654,15 @@
       // Minigames
       { id: "glassrush", title: "Glass Rush UPDATE", cat: "mini", icon: "🌈", bg: "linear-gradient(135deg,#ec4899,#8b5cf6)", badge: "UPDATED", badgeType: "updated", players: "141", engine: "bloxdhop" },
       { id: "randomsky", title: "Random Skyblock", cat: "mini", icon: "🏝️", bg: "linear-gradient(135deg,#10b981,#3b82f6)", players: "91", engine: "oneblock" },
-      { id: "football", title: "Football-Soccer", cat: "mini", icon: "⚽", bg: "linear-gradient(135deg,#16a34a,#2563eb)", players: "71", engine: "creative" },
-      { id: "dungeons", title: "Dungeons", cat: "mini", icon: "🐉", bg: "linear-gradient(135deg,#7f1d1d,#4c1d95)", players: "46", engine: "pirates" }
+      { id: "football", title: "Football-Soccer", cat: "mini", icon: "⚽", bg: "linear-gradient(135deg,#16a34a,#2563eb)", players: "71", engine: "peaceful" },
+      { id: "dungeons", title: "Dungeons", cat: "mini", icon: "🐉", bg: "linear-gradient(135deg,#7f1d1d,#4c1d95)", players: "46", engine: "infection" }
     ];
 
     function renderHomeCatalog(filter = "") {
       const topEl = document.getElementById("grid-top-games");
       const custEl = document.getElementById("grid-custom-games");
       const miniEl = document.getElementById("grid-minigames");
-      topEl.innerHTML = "";
-      custEl.innerHTML = "";
-      miniEl.innerHTML = "";
+      topEl.innerHTML = ""; custEl.innerHTML = ""; miniEl.innerHTML = "";
 
       const q = filter.trim().toLowerCase();
       GAME_CATALOG.filter((g) => !q || g.title.toLowerCase().includes(q)).forEach((g) => {
@@ -922,13 +676,7 @@
           </div>
           <div class="tile-footer">${g.title}</div>
         `;
-        card.onclick = () => {
-          if (g.id === "worlds") {
-            openWorldsModal();
-          } else {
-            launchGame(g);
-          }
-        };
+        card.onclick = () => (g.id === "worlds" ? openWorldsModal() : launchGame(g));
         if (g.cat === "top") topEl.appendChild(card);
         else if (g.cat === "custom") custEl.appendChild(card);
         else miniEl.appendChild(card);
@@ -950,17 +698,15 @@
 
     document.getElementById("game-search").oninput = (e) => renderHomeCatalog(e.target.value);
 
-    // Worlds Browser Modal
     function openWorldsModal() {
       const list = document.getElementById("worlds-preset-list");
       list.innerHTML = "";
-      const presets = [
+      [
         { name: "survival_lobby_1", mode: "Sandbox Survival", engine: "survival", pop: "28/30" },
         { name: "pirates_fleet_7", mode: "Pirates", engine: "pirates", pop: "16/16" },
-        { name: "bedwars_pro_4v4", mode: "Bedwars", engine: "bedwars", pop: "14/16" },
-        { name: "creative_city_build", mode: "Sandbox Creative", engine: "creative", pop: "19/30" }
-      ];
-      presets.forEach((w) => {
+        { name: "evil_tower_ascend", mode: "Evil Tower", engine: "eviltower", pop: "22/30" },
+        { name: "bedwars_pro_4v4", mode: "Bedwars", engine: "bedwars", pop: "14/16" }
+      ].forEach((w) => {
         const row = document.createElement("div");
         row.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#13151b; padding:8px 10px; border-radius:8px;";
         row.innerHTML = `
@@ -988,46 +734,32 @@
     };
 
     // =========================================================================
-    // 4. BLOXD.IO PLUS-PATTERN GRASS & PIXEL TEXTURE ATLAS (MATCHING SCREENSHOT 2 & 3)
+    // 3. BLOXD.IO PIXEL ATLAS & FACE-CULLED CHUNK MESHER
     // =========================================================================
     const BLOCK = {
-      AIR: 0,
-      GRASS: 1,
-      DIRT: 2,
-      STONE: 3,
-      PLANKS: 4,
-      LOG: 5,
-      LEAVES: 6,
-      WOOL_BLUE: 7,
-      WOOL_RED: 8,
-      WOOL_GREEN: 9,
-      WOOL_YELLOW: 10,
-      LIME_GLASS: 11,
-      CANNON_BLUE: 12,
-      BED_RED: 13,
-      DIAMOND: 14,
-      MOONSTONE: 15
+      AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, PLANKS: 4, LOG: 5, LEAVES: 6,
+      WOOL_BLUE: 7, WOOL_RED: 8, WOOL_GREEN: 9, WOOL_YELLOW: 10,
+      LIME_GLASS: 11, CANNON_BLUE: 12, BED_RED: 13, DIAMOND: 14, MOONSTONE: 15, LAVA: 17
     };
 
-    const ATLAS_COUNT = 18;
+    const ATLAS_COUNT = 19;
     function buildBloxdAtlas() {
       const c = document.createElement("canvas");
       c.width = ATLAS_COUNT * 16;
       c.height = 16;
       const g = c.getContext("2d");
 
-      // Slot 16: Signature Bloxd.io Bright Green Grass Top with Darker "+" Crosses (Screenshot 2 & 3!)
-      const grassTopOx = 16 * 16;
+      // Slot 16: Bloxd.io signature bright green grass with "+" crosses
+      const gOx = 16 * 16;
       g.fillStyle = "#52c43b";
-      g.fillRect(grassTopOx, 0, 16, 16);
+      g.fillRect(gOx, 0, 16, 16);
       g.fillStyle = "#369624";
-      // Two crisp "+" patterns on the 16x16 grass tile
       [[4, 4], [11, 11], [12, 3], [3, 12]].forEach(([cx, cy]) => {
-        g.fillRect(grassTopOx + cx, cy, 1, 1);
-        g.fillRect(grassTopOx + cx - 1, cy, 1, 1);
-        g.fillRect(grassTopOx + cx + 1, cy, 1, 1);
-        g.fillRect(grassTopOx + cx, cy - 1, 1, 1);
-        g.fillRect(grassTopOx + cx, cy + 1, 1, 1);
+        g.fillRect(gOx + cx, cy, 1, 1);
+        g.fillRect(gOx + cx - 1, cy, 1, 1);
+        g.fillRect(gOx + cx + 1, cy, 1, 1);
+        g.fillRect(gOx + cx, cy - 1, 1, 1);
+        g.fillRect(gOx + cx, cy + 1, 1, 1);
       });
 
       const palette = {
@@ -1045,10 +777,12 @@
         [BLOCK.CANNON_BLUE]: "#1d4ed8",
         [BLOCK.BED_RED]: "#dc2626",
         [BLOCK.DIAMOND]: "#38bdf8",
-        [BLOCK.MOONSTONE]: "#60a5fa"
+        [BLOCK.MOONSTONE]: "#60a5fa",
+        [BLOCK.LAVA]: "#f97316"
       };
 
-      for (let id = 1; id <= 15; id++) {
+      for (let id = 1; id <= 17; id++) {
+        if (id === 16) continue;
         const ox = id * 16;
         const base = palette[id] || "#7b838e";
         for (let y = 0; y < 16; y++) {
@@ -1060,18 +794,14 @@
         }
         if (id === BLOCK.GRASS) {
           g.fillStyle = "#52c43b";
-          for (let x = 0; x < 16; x++) {
-            g.fillRect(ox + x, 0, 1, 3 + (x % 3));
-          }
+          for (let x = 0; x < 16; x++) g.fillRect(ox + x, 0, 1, 3 + (x % 3));
         }
         if (id === BLOCK.PLANKS) {
           g.fillStyle = "#8a5724";
-          g.fillRect(ox, 3, 16, 1);
-          g.fillRect(ox, 7, 16, 1);
-          g.fillRect(ox, 11, 16, 1);
-          g.fillRect(ox, 15, 16, 1);
+          g.fillRect(ox, 3, 16, 1); g.fillRect(ox, 7, 16, 1);
+          g.fillRect(ox, 11, 16, 1); g.fillRect(ox, 15, 16, 1);
         }
-        if (id === BLOCK.LIME_GLASS || id === BLOCK.CANNON_BLUE || id === BLOCK.BED_RED || id === BLOCK.DIAMOND) {
+        if (id === BLOCK.LIME_GLASS || id === BLOCK.CANNON_BLUE || id === BLOCK.BED_RED || id === BLOCK.DIAMOND || id === BLOCK.MOONSTONE) {
           g.strokeStyle = "#ffffff";
           g.lineWidth = 2;
           g.strokeRect(ox + 1, 1, 14, 14);
@@ -1095,9 +825,6 @@
     const atlasTex = buildBloxdAtlas();
     const chunkMat = new THREE.MeshLambertMaterial({ map: atlasTex, vertexColors: true });
 
-    // =========================================================================
-    // 5. THREE.JS SCENE & FACE-CULLED CHUNK MESHER
-    // =========================================================================
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#7dd3fc");
     scene.fog = new THREE.FogExp2("#bae6fd", 0.007);
@@ -1114,7 +841,8 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const ambLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambLight);
     const sun = new THREE.DirectionalLight(0xfffbeb, 0.62);
     sun.position.set(45, 95, 35);
     scene.add(sun);
@@ -1157,7 +885,6 @@
           const face = FACES[f];
           if (getBlock(x + face.dir[0], y + face.dir[1], z + face.dir[2]) !== BLOCK.AIR) continue;
 
-          // Use Slot 16 (Plus-pattern bright green grass) for top of grass blocks!
           const slot = (id === BLOCK.GRASS && f === 0) ? 16 : id;
           const u0 = slot / ATLAS_COUNT + 0.001;
           const u1 = (slot + 1) / ATLAS_COUNT - 0.001;
@@ -1189,13 +916,14 @@
     }
 
     // =========================================================================
-    // 6. AUTHENTIC 3D BLOXD.IO PLAYER SKINS, FLOATING NAMETAGS & PIXEL SWORDS
+    // 4. 3D SKINNED CHARACTERS, NAMETAGS & PIXEL SWORDS
     // =========================================================================
     const SKINS = [
       { id: "default_blue", name: "Blue Shirt", hair: "#3b2314", shirt: "#2563eb", pants: "#1e293b", skin: "#f1c29b" },
       { id: "cactus_girl", name: "Cactus Top", hair: "#3b2314", shirt: "#bae6fd", pants: "#1e3a5f", skin: "#eab68f" },
       { id: "red_knight", name: "Red Striker", hair: "#1f1510", shirt: "#dc2626", pants: "#1e293b", skin: "#f1c29b" },
-      { id: "diamond_pro", name: "Diamond Skin", hair: "#0f172a", shirt: "#38bdf8", pants: "#0284c7", skin: "#e0f2fe" }
+      { id: "diamond_pro", name: "Diamond Skin", hair: "#0f172a", shirt: "#38bdf8", pants: "#0284c7", skin: "#e0f2fe" },
+      { id: "zombie_skin", name: "Infected", hair: "#14532d", shirt: "#15803d", pants: "#3f3f46", skin: "#4ade80" }
     ];
 
     function makeFaceTexture(skinSpec) {
@@ -1204,16 +932,14 @@
       const g = c.getContext("2d");
       g.fillStyle = skinSpec.skin;
       g.fillRect(0, 0, 16, 16);
-      // Hair bangs
       g.fillStyle = skinSpec.hair;
       g.fillRect(0, 0, 16, 4);
       g.fillRect(0, 4, 2, 4);
       g.fillRect(14, 4, 2, 4);
-      // Bloxd.io white sclera + blue/purple pupils
       g.fillStyle = "#ffffff";
       g.fillRect(3, 7, 3, 3);
       g.fillRect(10, 7, 3, 3);
-      g.fillStyle = "#3b82f6";
+      g.fillStyle = skinSpec.id === "zombie_skin" ? "#ef4444" : "#3b82f6";
       g.fillRect(4, 7, 2, 3);
       g.fillRect(10, 7, 2, 3);
       const tex = new THREE.CanvasTexture(c);
@@ -1234,7 +960,6 @@
       pixels.forEach(([x, y]) => g.fillRect(x - 1, y - 1, 3, 3));
       g.fillStyle = bladeColor;
       pixels.forEach(([x, y]) => g.fillRect(x, y, 1, 1));
-      // Hilt & Handle
       g.fillStyle = "#78350f";
       g.fillRect(3, 10, 3, 3);
       g.fillRect(2, 12, 2, 2);
@@ -1282,7 +1007,6 @@
       const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.62, 0.2), skinMat);
       rightArm.position.set(0.36, 0.94, 0);
 
-      // 2D Pixel-Art Held Diamond Sword (Screenshot 3!)
       const swordPlane = new THREE.Mesh(
         new THREE.PlaneGeometry(0.55, 0.55),
         new THREE.MeshBasicMaterial({ map: makePixelSwordTexture("#38bdf8"), transparent: true, side: THREE.DoubleSide })
@@ -1305,7 +1029,6 @@
     playerRig.group.visible = false;
     scene.add(playerRig.group);
 
-    // First-Person Pixel Sword / Block Viewmodel
     const fpHeld = new THREE.Mesh(
       new THREE.PlaneGeometry(0.48, 0.48),
       new THREE.MeshBasicMaterial({ map: makePixelSwordTexture("#38bdf8"), transparent: true, side: THREE.DoubleSide })
@@ -1316,30 +1039,39 @@
     scene.add(camera);
 
     // =========================================================================
-    // 7. GAMEPLAY, HOLD-TO-PLACE BRIDGING & 100-HP W-TAP/CRIT PVP
+    // 5. AUTHENTIC BLOXD.IO WEAPONS, CRAFTING, ARMOR & ALL GAME MODES
     // =========================================================================
+    const PIRATE_KITS = [
+      { id: "swash", name: "Swashbuckler", icon: "⚔️", desc: "Iron Cutlass (32 DMG)" },
+      { id: "cannoneer", name: "Cannoneer", icon: "💣", desc: "Double Cannon + Fireballs" },
+      { id: "scout", name: "Scout", icon: "🪶", desc: "Double Jump + Speed" },
+      { id: "medic", name: "Medic", icon: "🍏", desc: "130 HP + 4 G-Apples" }
+    ];
+
+    const ARMOR_TIERS = [
+      { name: "Leather", mult: 0.90 },
+      { name: "Iron", mult: 0.72 },
+      { name: "Diamond", mult: 0.55 },
+      { name: "Moonstone", mult: 0.42 }
+    ];
+
     let activeGame = GAME_CATALOG[1];
     let inGame = false;
     let pointerLocked = false;
     let thirdPerson = false;
-    let yaw = 0;
-    let pitch = 0;
-    let swingTimer = 0;
-    let rightMouseDown = false;
-    let placeCooldown = 0;
-    let lastSpaceTap = 0;
-    let lastWTap = 0;
-    let wTapPrimed = false;
-    let cannonTimer = 0;
+    let yaw = 0, pitch = 0, swingTimer = 0;
+    let rightMouseDown = false, placeCooldown = 0;
+    let lastSpaceTap = 0, lastWTap = 0, wTapPrimed = false;
+    let cannonTimer = 0, evilLavaY = 8, dayCycleTimer = 0;
 
     const player = {
       x: 0.5, y: 12, z: 0.5,
       vx: 0, vy: 0, vz: 0,
       hp: 100, maxHp: 100,
-      onGround: false,
-      flying: false,
+      armorIdx: 0,
+      onGround: false, doubleJumpReady: false, flying: false,
       checkpoint: { x: 0.5, y: 12, z: 0.5 },
-      iron: 24, gold: 8, diamond: 2
+      res: { wood: 16, stone: 12, iron: 8, gold: 4, diamond: 1 }
     };
 
     let hotbar = Array(9).fill(null);
@@ -1347,6 +1079,7 @@
     const bots = [];
     const projectiles = [];
     const pirateSpawns = { blue: [], red: [] };
+    const bedsAlive = { blue: true, red: true };
 
     function pushChat(msg) {
       const feed = document.getElementById("chat-feed");
@@ -1373,7 +1106,7 @@
       }
 
       const cur = hotbar[selectedSlot];
-      if (cur && cur.kind === "sword") {
+      if (cur && (cur.kind === "sword" || cur.kind === "knife")) {
         fpHeld.material.map = makePixelSwordTexture(cur.bladeColor || "#38bdf8");
         fpHeld.material.needsUpdate = true;
       }
@@ -1382,9 +1115,50 @@
     function updateHPBar() {
       const pct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
       document.getElementById("hp-bar-fill").style.width = `${pct}%`;
-      document.getElementById("hp-bar-label").textContent = `${Math.ceil(player.hp)} / ${player.maxHp} HP`;
+      document.getElementById("hp-bar-label").textContent =
+        `${Math.ceil(player.hp)} / ${player.maxHp} HP • 🛡️ ${ARMOR_TIERS[player.armorIdx].name}`;
       document.getElementById("shop-res-text").textContent =
-        `Resources: ${player.iron} Iron • ${player.gold} Gold • ${player.diamond} Diamond`;
+        `Resources: ${player.res.wood} Wood • ${player.res.stone} Stone • ${player.res.iron} Iron • ${player.res.gold} Gold • ${player.res.diamond} Diamond`;
+    }
+
+    function updateObjectiveBox() {
+      const box = document.getElementById("mode-objective-box");
+      const eng = activeGame.engine;
+      if (eng === "pirates") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#60a5fa;">🟦 Blue Spawns: ${pirateSpawns.blue.length} Lime Glass</div>
+          <div style="color:#f87171;">🟥 Red Spawns: ${pirateSpawns.red.length} Lime Glass</div>
+          <div style="color:#fde047;">💣 Cannons: ${cannonTimer > 0 ? `${cannonTimer.toFixed(1)}s` : "READY (Click Blue Glass)"}</div>
+        `;
+      } else if (eng === "bedwars") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#60a5fa;">🟦 Blue Bed: ${bedsAlive.blue ? "SAFE" : "DESTROYED"}</div>
+          <div style="color:#f87171;">🟥 Red Bed: ${bedsAlive.red ? "SAFE" : "DESTROYED"}</div>
+        `;
+      } else if (eng === "eviltower") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#f97316;">🔥 Rising Lava Height: Y=${Math.floor(evilLavaY)}</div>
+          <div style="color:#a78bfa;">🗼 Your Height: Y=${Math.floor(player.y)} / 42</div>
+        `;
+      } else if (eng === "infection") {
+        const infectedCount = bots.filter((b) => b.isInfected).length;
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#4ade80;">🧬 Survivors Alive: ${bots.length - infectedCount + 1}</div>
+          <div style="color:#f87171;">🧟 Infected Runners: ${infectedCount}</div>
+        `;
+      } else if (eng === "murder") {
+        box.classList.remove("hidden");
+        box.innerHTML = `
+          <div style="color:#facc15;">🔪 Role: Innocent / Sheriff</div>
+          <div style="color:#94a3b8;">Find & eliminate the Murderer before everyone is tagged!</div>
+        `;
+      } else {
+        box.classList.add("hidden");
+      }
     }
 
     function buildPlatform(cx, cy, cz, rx, rz, topId, fillId = BLOCK.STONE) {
@@ -1396,7 +1170,7 @@
       }
     }
 
-    function spawnBot(name, skinIdx, x, y, z, dmg = 24) {
+    function spawnBot(name, skinIdx, x, y, z, dmg = 24, extra = {}) {
       const rig = buildSkinnedRig(SKINS[skinIdx % SKINS.length], name);
       rig.group.position.set(x, y, z);
       scene.add(rig.group);
@@ -1407,7 +1181,8 @@
         strafeDir: Math.random() < 0.5 ? 1 : -1,
         strafeTimer: 1.0,
         alive: true, respawnTimer: 0,
-        spawn: { x, y, z }
+        spawn: { x, y, z },
+        ...extra
       });
     }
 
@@ -1420,25 +1195,26 @@
       projectiles.forEach((p) => scene.remove(p.mesh));
       projectiles.length = 0;
 
-      // Record in Recently Played
       recentModes = [gameObj.title, ...recentModes.filter((t) => t !== gameObj.title)].slice(0, 6);
       saveSocial();
 
       document.getElementById("home-screen").classList.add("hidden");
       document.getElementById("game-hud").classList.remove("hidden");
       document.getElementById("hud-mode-label").textContent = gameObj.title;
-      document.getElementById("hud-lobby-num").textContent = Math.floor(1 + Math.random() * 12);
+      document.getElementById("hud-lobby-num").textContent = Math.floor(1 + Math.random() * 14);
       document.getElementById("chat-feed").innerHTML = "";
       pushChat(`${playerUsername} joined`);
-      pushChat(`Tip: Hold Right-Click + Shift to speed-bridge!`);
-
-      player.hp = 100;
-      player.flying = false;
-      player.vx = 0; player.vy = 0; player.vz = 0;
 
       const eng = gameObj.engine;
+      player.maxHp = (eng === "pirates" && selectedPirateKit === "medic") ? 130 : 100;
+      player.hp = player.maxHp;
+      player.armorIdx = 0;
+      player.flying = false;
+      player.vx = 0; player.vy = 0; player.vz = 0;
+      cannonTimer = 0;
+      scene.background = new THREE.Color("#7dd3fc");
+
       if (eng === "pirates") {
-        // Two Galleon Ships + Center Diamond Island
         buildPlatform(0, 10, 22, 4, 7, BLOCK.PLANKS, BLOCK.LOG);
         setBlock(-2, 11, 16, BLOCK.CANNON_BLUE);
         setBlock(2, 11, 16, BLOCK.CANNON_BLUE);
@@ -1457,17 +1233,17 @@
         player.x = 0.5; player.y = 11.2; player.z = 22.5;
         player.checkpoint = { x: 0.5, y: 11.2, z: 22.5 };
         hotbar = [
-          { kind: "sword", icon: "💎", dmg: 34, bladeColor: "#38bdf8", count: 1 },
+          { kind: "sword", icon: "⚔️", dmg: 32, bladeColor: "#e2e8f0", count: 1 },
           { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 64 },
-          { kind: "gapple", icon: "🍏", count: 3 },
-          { kind: "fireball", icon: "🔥", count: 2 },
-          null, null, null, null, null
+          { kind: "bow", icon: "🏹", count: 1 },
+          { kind: "gapple", icon: "🍏", count: selectedPirateKit === "medic" ? 4 : 2 },
+          selectedPirateKit === "cannoneer" ? { kind: "fireball", icon: "🔥", count: 3 } : null,
+          null, null, null, null
         ];
         spawnBot("Capt_Scarlet", 2, -1.5, 11.2, -21.5, 25);
         spawnBot("ProudCitizen8702", 1, 2.5, 11.2, -21.5, 24);
-        pushChat("Capt_Scarlet joined");
-        pushChat("ProudCitizen8702 joined");
       } else if (eng === "bedwars") {
+        bedsAlive.blue = true; bedsAlive.red = true;
         buildPlatform(0, 10, 26, 4, 4, BLOCK.WOOL_BLUE);
         setBlock(0, 11, 29, BLOCK.BED_RED);
         buildPlatform(0, 10, -26, 4, 4, BLOCK.WOOL_RED);
@@ -1478,21 +1254,66 @@
         player.x = 0.5; player.y = 11.2; player.z = 25.5;
         player.checkpoint = { x: 0.5, y: 11.2, z: 25.5 };
         hotbar = [
-          { kind: "sword", icon: "🗡️", dmg: 26, bladeColor: "#facc15", count: 1 },
+          { kind: "sword", icon: "🗡️", dmg: 22, bladeColor: "#b45309", count: 1 },
           { kind: "block", blockId: BLOCK.WOOL_BLUE, icon: "🟦", count: 64 },
           { kind: "gapple", icon: "🍏", count: 2 },
           null, null, null, null, null, null
         ];
-        spawnBot("Red_Bridger", 2, 0.5, 11.2, -25.5, 25);
+        spawnBot("Red_Bridger", 2, 0.5, 11.2, -25.5, 24);
         spawnBot("DiamondPro77", 3, 2.5, 11.2, -25.5, 26);
-        pushChat("Red_Bridger joined");
+      } else if (eng === "eviltower") {
+        evilLavaY = 7;
+        buildPlatform(0, 10, 0, 3, 3, BLOCK.STONE, BLOCK.STONE);
+        let py = 11, angle = 0;
+        for (let step = 1; step <= 32; step++) {
+          angle += 0.65;
+          py += 1;
+          const px = Math.round(Math.cos(angle) * 4);
+          const pz = Math.round(Math.sin(angle) * 4);
+          setBlock(px, py, pz, step === 32 ? BLOCK.MOONSTONE : step % 8 === 0 ? BLOCK.WOOL_YELLOW : BLOCK.WOOL_RED);
+          if (step === 32) buildPlatform(px, py, pz, 2, 2, BLOCK.MOONSTONE, BLOCK.DIAMOND);
+        }
+        player.x = 0.5; player.y = 11.2; player.z = 0.5;
+        player.checkpoint = { x: 0.5, y: 11.2, z: 0.5 };
+        hotbar = Array(9).fill(null);
+        pushChat("Climb Evil Tower before the rising lava reaches you!");
+      } else if (eng === "infection") {
+        buildPlatform(0, 10, 0, 16, 16, BLOCK.GRASS, BLOCK.STONE);
+        [[-7,-7],[7,-7],[-7,7],[7,7],[0,0]].forEach(([bx, bz]) => {
+          setBlock(bx, 11, bz, BLOCK.PLANKS);
+          setBlock(bx, 12, bz, BLOCK.PLANKS);
+        });
+        player.x = 0.5; player.y = 11.5; player.z = 10.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 10.5 };
+        hotbar = [
+          { kind: "sword", icon: "💎", dmg: 40, bladeColor: "#38bdf8", count: 1 },
+          { kind: "bow", icon: "🏹", count: 1 },
+          { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 32 },
+          { kind: "gapple", icon: "🍏", count: 3 },
+          null, null, null, null, null
+        ];
+        spawnBot("Zombie_Alpha", 4, -8.5, 11.5, -8.5, 22, { isInfected: true, speedMult: 1.25 });
+        spawnBot("Survivor_Max", 0, 6.5, 11.5, 6.5, 20, { isInfected: false });
+        spawnBot("Survivor_Lily", 1, -6.5, 11.5, 6.5, 20, { isInfected: false });
+      } else if (eng === "murder") {
+        buildPlatform(0, 10, 0, 14, 14, BLOCK.PLANKS, BLOCK.STONE);
+        player.x = 0.5; player.y = 11.5; player.z = 8.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 8.5 };
+        hotbar = [
+          { kind: "bow", icon: "🔫", count: 1 },
+          { kind: "gapple", icon: "🍏", count: 2 },
+          null, null, null, null, null, null, null
+        ];
+        spawnBot("ShadyPlayer", 2, -6.5, 11.5, -6.5, 50, { isMurderer: true });
+        spawnBot("Innocent_Kai", 0, 6.5, 11.5, -4.5, 12);
+        spawnBot("Innocent_Mia", 1, -4.5, 11.5, 4.5, 12);
       } else if (eng === "oneblock") {
         buildPlatform(0, 10, 0, 1, 1, BLOCK.GRASS, BLOCK.DIRT);
         setBlock(0, 10, 0, BLOCK.DIAMOND);
         player.x = 0.5; player.y = 11.2; player.z = 0.5;
         player.checkpoint = { x: 0.5, y: 11.2, z: 0.5 };
         hotbar = [
-          { kind: "sword", icon: "⛏️", dmg: 28, bladeColor: "#facc15", count: 1 },
+          { kind: "sword", icon: "⛏️", dmg: 30, bladeColor: "#facc15", count: 1 },
           { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 32 },
           null, null, null, null, null, null, null
         ];
@@ -1508,14 +1329,31 @@
         player.x = 0.5; player.y = 11.2; player.z = 0.5;
         player.checkpoint = { x: 0.5, y: 11.2, z: 0.5 };
         hotbar = Array(9).fill(null);
+      } else if (eng === "guns") {
+        buildPlatform(0, 10, 0, 15, 15, BLOCK.STONE, BLOCK.DIRT);
+        [[-6,-6],[6,-6],[-6,6],[6,6],[0,-4],[0,4]].forEach(([cx, cz]) => {
+          setBlock(cx, 11, cz, BLOCK.PLANKS);
+          setBlock(cx, 12, cz, BLOCK.PLANKS);
+        });
+        player.x = 0.5; player.y = 11.5; player.z = 11.5;
+        player.checkpoint = { x: 0.5, y: 11.5, z: 11.5 };
+        hotbar = [
+          { kind: "bow", icon: "🔫", count: 1 },
+          { kind: "fireball", icon: "🚀", count: 5 },
+          { kind: "sword", icon: "🗡️", dmg: 32, bladeColor: "#94a3b8", count: 1 },
+          { kind: "gapple", icon: "🍏", count: 3 },
+          null, null, null, null, null
+        ];
+        spawnBot("Sniper_Zed", 2, -9.5, 11.5, -9.5, 24);
+        spawnBot("Gunner_Nova", 3, 9.5, 11.5, -9.5, 24);
       } else {
-        // Rolling Bloxd.io Grass Hills & Trees (Screenshot 2!)
+        // Sandbox Survival, Day & Night, Peaceful, Creative
         for (let x = -20; x <= 20; x++) {
           for (let z = -20; z <= 20; z++) {
             const h = 10 + Math.round(Math.sin(x * 0.2) * 1.6 + Math.cos(z * 0.2) * 1.6);
             setBlock(x, h, z, BLOCK.GRASS);
             setBlock(x, h - 1, z, BLOCK.DIRT);
-            setBlock(x, h - 2, z, BLOCK.STONE);
+            setBlock(x, h - 2, z, Math.random() < 0.08 ? BLOCK.DIAMOND : BLOCK.STONE);
           }
         }
         [[-7, -7], [8, -6], [-8, 8], [7, 7]].forEach(([tx, tz]) => {
@@ -1531,7 +1369,7 @@
         player.x = 0.5; player.y = 13.5; player.z = 0.5;
         player.checkpoint = { x: 0.5, y: 13.5, z: 0.5 };
         hotbar = [
-          { kind: "sword", icon: "💎", dmg: 38, bladeColor: "#38bdf8", count: 1 },
+          { kind: "sword", icon: "💎", dmg: 40, bladeColor: "#38bdf8", count: 1 },
           { kind: "block", blockId: BLOCK.GRASS, icon: "🟩", count: 999 },
           { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 999 },
           { kind: "block", blockId: BLOCK.STONE, icon: "🪨", count: 999 },
@@ -1540,16 +1378,17 @@
           { kind: "gapple", icon: "🍏", count: 5 },
           null, null
         ];
-        spawnBot("RaspyCactus8527268", 1, -5.5, 13.5, -5.5, 22);
-        spawnBot("PrimalRaccoon773", 0, 6.5, 13.5, 6.5, 22);
-        pushChat("RaspyCactus8527268 joined");
-        pushChat("PrimalRaccoon773 joined");
+        if (eng !== "peaceful" && eng !== "creative") {
+          spawnBot("RaspyCactus8527268", 1, -6.5, 13.5, -6.5, 22);
+          spawnBot("PrimalRaccoon773", 0, 7.5, 13.5, 7.5, 22);
+        }
       }
 
       rebuildWorldMesh();
       selectedSlot = 0;
       updateHotbarUI();
       updateHPBar();
+      updateObjectiveBox();
     }
 
     // Raycast & Actions
@@ -1571,7 +1410,7 @@
       swingTimer = 0.18;
       const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
       const cur = hotbar[selectedSlot];
-      const baseDmg = cur && cur.kind === "sword" ? cur.dmg : 14;
+      const baseDmg = cur && cur.kind === "sword" ? cur.dmg : 15;
       const isCrit = !player.onGround && player.vy < -0.5;
       const dmg = isCrit ? Math.round(baseDmg * 1.35) : baseDmg;
 
@@ -1583,6 +1422,11 @@
           const kb = wTapPrimed ? 12.2 : 8.0;
           wTapPrimed = false;
           b.vx += fwd.x * kb; b.vz += fwd.z * kb; b.vy = 5.0;
+          if (isCrit) {
+            const ch = document.getElementById("crosshair");
+            ch.classList.add("crit");
+            setTimeout(() => ch.classList.remove("crit"), 180);
+          }
           if (b.hp <= 0) {
             b.alive = false;
             b.rig.group.visible = false;
@@ -1603,11 +1447,14 @@
           pushChat(`⏳ Cannon reloading (${cannonTimer.toFixed(1)}s)`);
         } else {
           cannonTimer = 15;
-          pushChat("💥 Ship Cannons Fired!");
-          const m = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), new THREE.MeshBasicMaterial({ color: "#111827" }));
-          m.position.set(0, 13, 17);
-          scene.add(m);
-          projectiles.push({ kind: "cannon", mesh: m, vx: 0, vy: 5, vz: -32, life: 3 });
+          const shots = selectedPirateKit === "cannoneer" ? 2 : 1;
+          pushChat(`💥 Fired ${shots}x Ship Cannon!`);
+          for (let s = 0; s < shots; s++) {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), new THREE.MeshBasicMaterial({ color: "#111827" }));
+            m.position.set((s - (shots - 1) / 2) * 2.5, 13, 17);
+            scene.add(m);
+            projectiles.push({ kind: "cannon", mesh: m, vx: 0, vy: 5, vz: -32, life: 3 });
+          }
         }
         return;
       }
@@ -1617,11 +1464,23 @@
         if (pirateSpawns.blue.includes(key)) return;
         pirateSpawns.red = pirateSpawns.red.filter((s) => s !== key);
         pushChat(`🟩 Smashed Red Spawn Glass! (${pirateSpawns.red.length} left)`);
+        updateObjectiveBox();
       }
+
+      if (hit.id === BLOCK.BED_RED && hit.bz < 0) {
+        bedsAlive.red = false;
+        pushChat("🛏️ DESTROYED RED BED!");
+        updateObjectiveBox();
+      }
+
+      // Gather Survival/Workbench resources when mining
+      if (hit.id === BLOCK.LOG || hit.id === BLOCK.PLANKS) player.res.wood += 2;
+      else if (hit.id === BLOCK.STONE) player.res.stone += 2;
+      else if (hit.id === BLOCK.DIAMOND || hit.id === BLOCK.MOONSTONE) player.res.diamond += 1;
+      else player.res.iron += 1;
 
       setBlock(hit.bx, hit.by, hit.bz, BLOCK.AIR);
 
-      // Regenerate One Block infinitely!
       if (activeGame.engine === "oneblock" && hit.bx === 0 && hit.by === 10 && hit.bz === 0) {
         const pool = [BLOCK.GRASS, BLOCK.PLANKS, BLOCK.STONE, BLOCK.DIAMOND, BLOCK.MOONSTONE];
         setBlock(0, 10, 0, pool[Math.floor(Math.random() * pool.length)]);
@@ -1634,7 +1493,6 @@
 
       if (cur.kind === "block") {
         let hit = raycastBlock(5.4);
-        // Smart Crouch/Speed-Bridge Assist when looking down at block edges
         if (!hit && pitch > 0.32) {
           const fx = Math.floor(player.x), fy = Math.floor(player.y - 0.15), fz = Math.floor(player.z);
           if (getBlock(fx, fy, fz) !== BLOCK.AIR) {
@@ -1662,25 +1520,31 @@
           if (cur.count <= 0) hotbar[selectedSlot] = null;
           updateHotbarUI();
         }
+      } else if (cur.kind === "bow" || cur.kind === "fireball") {
+        const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
+        const m = new THREE.Mesh(
+          new THREE.SphereGeometry(cur.kind === "fireball" ? 0.28 : 0.14, 8, 8),
+          new THREE.MeshBasicMaterial({ color: cur.kind === "fireball" ? "#f97316" : "#fde047" })
+        );
+        m.position.set(player.x + fwd.x * 0.7, player.y + 1.5, player.z + fwd.z * 0.7);
+        scene.add(m);
+        const spd = cur.kind === "fireball" ? 24 : 38;
+        projectiles.push({ kind: cur.kind, mesh: m, vx: fwd.x * spd, vy: fwd.y * spd + 1.5, vz: fwd.z * spd, life: 3 });
+        if (cur.kind === "fireball") {
+          cur.count--;
+          if (cur.count <= 0) hotbar[selectedSlot] = null;
+          updateHotbarUI();
+        }
       } else if (cur.kind === "gapple") {
         player.hp = Math.min(player.maxHp, player.hp + 40);
         updateHPBar();
         cur.count--;
         if (cur.count <= 0) hotbar[selectedSlot] = null;
         updateHotbarUI();
-      } else if (cur.kind === "fireball") {
-        const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(pitch, yaw, 0, "YXZ"));
-        const m = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshBasicMaterial({ color: "#f97316" }));
-        m.position.set(player.x + fwd.x * 0.7, player.y + 1.5, player.z + fwd.z * 0.7);
-        scene.add(m);
-        projectiles.push({ kind: "fireball", mesh: m, vx: fwd.x * 24, vy: fwd.y * 24, vz: fwd.z * 24, life: 3 });
-        cur.count--;
-        if (cur.count <= 0) hotbar[selectedSlot] = null;
-        updateHotbarUI();
       }
     }
 
-    // In-Game Buttons & Shop/Skin Modal
+    // Workbench, Shop, Kits & Skins Modal
     document.getElementById("btn-back-home").onclick = () => {
       inGame = false;
       if (document.pointerLockElement) document.exitPointerLock();
@@ -1692,6 +1556,7 @@
     function openShopModal() {
       if (document.pointerLockElement) document.exitPointerLock();
       updateHPBar();
+
       const skinRow = document.getElementById("skin-selector-row");
       skinRow.innerHTML = "";
       SKINS.forEach((sk) => {
@@ -1711,20 +1576,37 @@
         skinRow.appendChild(btn);
       });
 
+      const kitsRow = document.getElementById("pirate-kits-row");
+      kitsRow.innerHTML = "";
+      PIRATE_KITS.forEach((pk) => {
+        const btn = document.createElement("div");
+        btn.style.cssText = `background:${selectedPirateKit === pk.id ? "#2563eb" : "#13151b"}; border:1px solid #3e455c; border-radius:8px; padding:6px; cursor:pointer; text-align:center;`;
+        btn.innerHTML = `<div style="font-size:1.1rem;">${pk.icon}</div><div style="font-size:0.72rem; font-weight:900;">${pk.name}</div><div style="font-size:0.6rem; color:#cbd5e1;">${pk.desc}</div>`;
+        btn.onclick = () => {
+          selectedPirateKit = pk.id;
+          saveSocial();
+          openShopModal();
+        };
+        kitsRow.appendChild(btn);
+      });
+
       const grid = document.getElementById("ingame-shop-grid");
       grid.innerHTML = "";
       const items = [
+        { name: "Wood Sword (22/30 DMG)", icon: "🗡️", action: () => { hotbar[0] = { kind: "sword", icon: "🗡️", dmg: 22, bladeColor: "#b45309", count: 1 }; updateHotbarUI(); } },
+        { name: "Iron Sword (32/43 DMG)", icon: "⚔️", action: () => { hotbar[0] = { kind: "sword", icon: "⚔️", dmg: 32, bladeColor: "#e2e8f0", count: 1 }; updateHotbarUI(); } },
+        { name: "Diamond Sword (40/54 DMG)", icon: "💎", action: () => { hotbar[0] = { kind: "sword", icon: "💎", dmg: 40, bladeColor: "#38bdf8", count: 1 }; updateHotbarUI(); } },
+        { name: "Knight Sword (43/58 DMG)", icon: "🔮", action: () => { hotbar[0] = { kind: "sword", icon: "🔮", dmg: 43, bladeColor: "#60a5fa", count: 1 }; updateHotbarUI(); } },
+        { name: "Power Bow + Arrows", icon: "🏹", action: () => { hotbar[2] = { kind: "bow", icon: "🏹", count: 1 }; updateHotbarUI(); } },
+        { name: "Upgrade Armor Tier", icon: "🛡️", action: () => { if (player.armorIdx < 3) player.armorIdx++; updateHPBar(); } },
         { name: "64x Maple Planks", icon: "🪵", action: () => { hotbar[1] = { kind: "block", blockId: BLOCK.PLANKS, icon: "🪵", count: 64 }; updateHotbarUI(); } },
-        { name: "64x Blue Wool", icon: "🟦", action: () => { hotbar[1] = { kind: "block", blockId: BLOCK.WOOL_BLUE, icon: "🟦", count: 64 }; updateHotbarUI(); } },
-        { name: "Diamond Sword (42 DMG)", icon: "💎", action: () => { hotbar[0] = { kind: "sword", icon: "💎", dmg: 42, bladeColor: "#38bdf8", count: 1 }; updateHotbarUI(); } },
-        { name: "Gold Pickaxe", icon: "⛏️", action: () => { hotbar[0] = { kind: "sword", icon: "⛏️", dmg: 30, bladeColor: "#facc15", count: 1 }; updateHotbarUI(); } },
-        { name: "3x Golden Apple", icon: "🍏", action: () => { hotbar[2] = { kind: "gapple", icon: "🍏", count: 3 }; updateHotbarUI(); } },
-        { name: "2x Fireball", icon: "🔥", action: () => { hotbar[3] = { kind: "fireball", icon: "🔥", count: 2 }; updateHotbarUI(); } }
+        { name: "3x Golden Apple (+40 HP)", icon: "🍏", action: () => { hotbar[3] = { kind: "gapple", icon: "🍏", count: 3 }; updateHotbarUI(); } },
+        { name: "2x Fireball", icon: "🔥", action: () => { hotbar[4] = { kind: "fireball", icon: "🔥", count: 2 }; updateHotbarUI(); } }
       ];
       items.forEach((it) => {
         const card = document.createElement("div");
         card.style.cssText = "background:#13151b; padding:8px; border-radius:8px; display:flex; flex-direction:column; gap:6px; justify-content:space-between;";
-        card.innerHTML = `<div style="font-size:0.8rem; font-weight:800;">${it.icon} ${it.name}</div><button class="ui-pill" style="background:#2563eb; justify-content:center;">Equip / Craft</button>`;
+        card.innerHTML = `<div style="font-size:0.78rem; font-weight:800;">${it.icon} ${it.name}</div><button class="ui-pill" style="background:#2563eb; justify-content:center;">Craft / Equip</button>`;
         card.querySelector("button").onclick = it.action;
         grid.appendChild(card);
       });
@@ -1761,9 +1643,14 @@
         playerRig.group.visible = thirdPerson;
         fpHeld.visible = !thirdPerson;
       }
-      if (e.code === "Space" && inGame && activeGame.engine === "creative") {
+      if (e.code === "Space" && inGame) {
         const now = performance.now();
-        if (now - lastSpaceTap < 260) { player.flying = !player.flying; player.vy = 0; }
+        if (activeGame.engine === "creative" && now - lastSpaceTap < 260) {
+          player.flying = !player.flying; player.vy = 0;
+        } else if (!player.onGround && activeGame.engine === "pirates" && selectedPirateKit === "scout" && player.doubleJumpReady) {
+          player.vy = 8.8;
+          player.doubleJumpReady = false;
+        }
         lastSpaceTap = now;
       }
     };
@@ -1812,7 +1699,6 @@
     };
     window.oncontextmenu = (e) => e.preventDefault();
 
-    // Collision & Edge-Lock Support
     function collides(px, py, pz) {
       const hw = 0.28;
       for (let x = Math.floor(px - hw); x <= Math.floor(px + hw); x++) {
@@ -1835,10 +1721,7 @@
       );
     }
 
-    // Main Render & Physics Loop
-    let lastTime = performance.now();
-    let frameCount = 0;
-    let fpsTimer = 0;
+    let lastTime = performance.now(), frameCount = 0, fpsTimer = 0;
 
     function loop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -1848,14 +1731,42 @@
       fpsTimer += dt;
       if (fpsTimer >= 0.5) {
         document.getElementById("hud-fps").textContent = `FPS ${Math.round(frameCount / fpsTimer)}`;
-        frameCount = 0;
-        fpsTimer = 0;
+        frameCount = 0; fpsTimer = 0;
       }
 
       if (inGame) {
         if (meshDirty) rebuildWorldMesh();
-        if (cannonTimer > 0) cannonTimer = Math.max(0, cannonTimer - dt);
+        if (cannonTimer > 0) {
+          cannonTimer = Math.max(0, cannonTimer - dt);
+          if (activeGame.engine === "pirates") updateObjectiveBox();
+        }
 
+        // Day & Night Cycle in Day & Night Survival / 99 Nights
+        if (activeGame.engine === "daynight") {
+          dayCycleTimer += dt * 0.08;
+          const isNight = Math.sin(dayCycleTimer) < 0;
+          scene.background.set(isNight ? "#090d16" : "#7dd3fc");
+          ambLight.intensity = isNight ? 0.35 : 0.8;
+        }
+
+        // Evil Tower Rising Lava
+        if (activeGame.engine === "eviltower") {
+          evilLavaY += 0.65 * dt;
+          updateObjectiveBox();
+          if (player.y < evilLavaY) {
+            pushChat("🔥 Consumed by Evil Tower Lava! Resetting...");
+            launchGame(activeGame);
+            return;
+          }
+          if (player.y >= 42.5) {
+            coins += 90; shards += 2; saveSocial();
+            pushChat("🏆 EVIL TOWER SUMMIT CLEARED! +90 🪙 & +2 💠");
+            launchGame(activeGame);
+            return;
+          }
+        }
+
+        // Hold-to-Place Continuous Block Bridging
         if (placeCooldown > 0) placeCooldown = Math.max(0, placeCooldown - dt);
         const cur = hotbar[selectedSlot];
         if (pointerLocked && (rightMouseDown || keys["KeyE"]) && cur && cur.kind === "block" && placeCooldown <= 0) {
@@ -1875,7 +1786,7 @@
 
         const crouching = keys["ShiftLeft"] || keys["ShiftRight"] || keys["KeyC"];
         const sprinting = (keys["ControlLeft"] || keys["SprintToggle"]) && !crouching && mag > 0;
-        const speed = crouching ? 2.7 : sprinting ? 7.8 : 5.5;
+        const speed = (crouching ? 2.7 : sprinting ? 7.8 : 5.5) * (activeGame.engine === "pirates" && selectedPirateKit === "scout" ? 1.15 : 1.0);
 
         player.vx = mx * speed;
         player.vz = mz * speed;
@@ -1891,7 +1802,9 @@
         if (player.flying) {
           player.vy = keys["Space"] ? 7.5 : crouching ? -7.5 : 0;
         } else {
-          if (keys["Space"] && player.onGround) { player.vy = 8.6; player.onGround = false; }
+          if (keys["Space"] && player.onGround) {
+            player.vy = 8.6; player.onGround = false; player.doubleJumpReady = true;
+          }
           player.vy -= 23 * dt;
         }
 
@@ -1900,14 +1813,12 @@
           player.y = nextY;
           player.onGround = false;
         } else {
-          if (player.vy < 0) player.onGround = true;
+          if (player.vy < 0) { player.onGround = true; player.doubleJumpReady = true; }
           player.vy = 0;
         }
 
         if (player.y < -12) {
-          player.x = player.checkpoint.x;
-          player.y = player.checkpoint.y;
-          player.z = player.checkpoint.z;
+          player.x = player.checkpoint.x; player.y = player.checkpoint.y; player.z = player.checkpoint.z;
           player.hp = player.maxHp;
           updateHPBar();
         }
@@ -1946,8 +1857,23 @@
           p.mesh.position.y += p.vy * dt;
           p.mesh.position.z += p.vz * dt;
           const bx = Math.floor(p.mesh.position.x), by = Math.floor(p.mesh.position.y), bz = Math.floor(p.mesh.position.z);
-          if (getBlock(bx, by, bz) !== BLOCK.AIR || p.life <= 0) {
-            if (getBlock(bx, by, bz) !== BLOCK.AIR) {
+
+          let hitBot = false;
+          bots.forEach((b) => {
+            if (!b.alive) return;
+            if (Math.hypot(p.mesh.position.x - b.x, p.mesh.position.y - (b.y + 0.9), p.mesh.position.z - b.z) < 1.1) {
+              b.hp -= p.kind === "cannon" ? 60 : p.kind === "fireball" ? 40 : 28;
+              b.vx += p.vx * 0.3; b.vz += p.vz * 0.3; b.vy = 5;
+              if (b.hp <= 0) {
+                b.alive = false; b.rig.group.visible = false; b.respawnTimer = 4;
+                pushChat(`🏹 ${playerUsername} sniped ${b.name}!`);
+              }
+              hitBot = true;
+            }
+          });
+
+          if (hitBot || getBlock(bx, by, bz) !== BLOCK.AIR || p.life <= 0) {
+            if (getBlock(bx, by, bz) !== BLOCK.AIR && (p.kind === "cannon" || p.kind === "fireball")) {
               for (let dx = -1; dx <= 1; dx++) {
                 for (let dy = -1; dy <= 1; dy++) {
                   for (let dz = -1; dz <= 1; dz++) {
@@ -1968,9 +1894,7 @@
           if (!b.alive) {
             b.respawnTimer -= dt;
             if (b.respawnTimer <= 0) {
-              b.alive = true;
-              b.rig.group.visible = true;
-              b.hp = b.maxHp;
+              b.alive = true; b.rig.group.visible = true; b.hp = b.maxHp;
               b.x = b.spawn.x; b.y = b.spawn.y; b.z = b.spawn.z;
             }
             return;
@@ -1987,7 +1911,7 @@
           b.rig.group.rotation.y = Math.atan2(dirX, dirZ);
 
           const strafe = dist < 4.5 ? b.strafeDir * 2.6 : 0;
-          const spd = dist > 2.3 ? 4.4 : 1.0;
+          const spd = (dist > 2.3 ? 4.4 : 1.0) * (b.speedMult || 1.0);
           b.vx += ((dirX * spd - dirZ * strafe) - b.vx) * Math.min(1, dt * 8);
           b.vz += ((dirZ * spd + dirX * strafe) - b.vz) * Math.min(1, dt * 8);
           b.vy -= 23 * dt;
@@ -2009,9 +1933,11 @@
 
           if (dist < 2.4 && Math.abs(player.y - b.y) < 1.8 && b.attackCd <= 0) {
             b.attackCd = 0.85;
-            player.hp = Math.max(0, player.hp - b.dmg);
+            const rawDmg = b.dmg * ARMOR_TIERS[player.armorIdx].mult;
+            player.hp = Math.max(0, player.hp - rawDmg);
             updateHPBar();
             if (player.hp <= 0) {
+              pushChat(`💀 ${playerUsername} was tagged by ${b.name}!`);
               player.x = player.checkpoint.x; player.y = player.checkpoint.y; player.z = player.checkpoint.z;
               player.hp = player.maxHp;
               updateHPBar();
