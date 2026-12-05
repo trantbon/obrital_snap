@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CASHFLOW — Digital Board & Live Financial Sheet</title>
+  <title>CASHFLOW — Digital Board & Live Financial Statement</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #141722;
+      background: #090d16;
       color: #f8fafc;
       height: 100vh;
       width: 100vw;
@@ -20,121 +20,335 @@
       flex-direction: column;
     }
 
-    /* TOP BAR */
-    .topbar {
-      height: 48px;
-      background: #1e2233;
-      border-bottom: 1px solid #333952;
+    /* =====================================================================
+       SETUP LOBBY & FACE-DOWN CARD PICKER
+       ===================================================================== */
+    .setup-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #172038 0%, #070a12 100%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .setup-screen.hidden { display: none; }
+
+    .setup-box {
+      width: 100%;
+      max-width: 920px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(74, 222, 128, 0.35);
+      border-radius: 22px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .setup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 14px;
+    }
+    .setup-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #4ade80, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .setup-controls {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .control-group label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .name-input {
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      width: 210px;
+    }
+    .name-input:focus { outline: none; border-color: #4ade80; }
+
+    .player-count-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .count-btn {
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .count-btn.active {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+
+    /* MYSTERY PROFESSION CARDS */
+    .cards-deck-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 740px) {
+      .cards-deck-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .mystery-card {
+      height: 155px;
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .mystery-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .mystery-card.flipped .mystery-card-inner {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .card-back {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border: 2px solid #6366f1;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .card-back:hover {
+      border-color: #facc15;
+      transform: translateY(-2px);
+    }
+    .card-front {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 2px solid #4ade80;
+      transform: rotateY(180deg);
+      align-items: flex-start;
+      text-align: left;
+      justify-content: space-between;
+    }
+    .card-front.ai-picked {
+      border-color: #64748b;
+      opacity: 0.78;
+    }
+
+    .start-game-btn {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      border: 2px solid #86efac;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 13px 28px;
+      border-radius: 12px;
+      cursor: pointer;
+      align-self: flex-end;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
+    }
+    .start-game-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* =====================================================================
+       TOP PLAYERS HUD BAR
+       ===================================================================== */
+    .players-topbar {
+      background: #0f172a;
+      border-bottom: 1.5px solid #1e293b;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
+      gap: 10px;
       flex-shrink: 0;
+      overflow-x: auto;
     }
-    .brand {
+    .players-strip {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 900;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
+      flex: 1;
     }
-    .pill-btn {
-      background: #2b3147;
-      border: 1px solid #454f73;
-      color: #fff;
-      border-radius: 6px;
-      padding: 5px 11px;
+    .player-hud-card {
+      background: #162033;
+      border: 1.5px solid #29354d;
+      border-radius: 10px;
+      padding: 6px 11px;
+      min-width: 205px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .player-hud-card.active-turn {
+      border-color: #facc15;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.28);
+      background: #1b2840;
+    }
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .hud-money-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: #4ade80;
+      font-weight: 700;
+    }
+    .hud-stocks-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-height: 18px;
+    }
+    .stock-mini-tag {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .nav-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      white-space: nowrap;
     }
-    .pill-btn:hover { background: #38405c; }
-    .pill-btn.primary { background: #16a34a; border-color: #4ade80; }
-    .pill-btn.primary:hover { background: #15803d; }
-    .pill-btn.purple { background: #7e22ce; border-color: #c084fc; }
+    .nav-pill:hover { background: #29364f; }
 
-    /* MAIN SPLIT WORKSPACE */
-    .workspace {
+    /* =====================================================================
+       MAIN SPLIT WORKSPACE (ANIMATED BOARD LEFT + DIGITAL SHEET RIGHT)
+       ===================================================================== */
+    .main-arena {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.1fr 0.9fr;
       overflow: hidden;
     }
     @media (max-width: 960px) {
       body { overflow-y: auto; height: auto; }
-      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .main-arena { grid-template-columns: 1fr; overflow: visible; }
     }
 
-    /* LEFT: DIGITAL BOARD */
-    .board-pane {
-      background: radial-gradient(circle at center, #252b42 0%, #161926 100%);
+    /* LEFT: ANIMATED BOARD */
+    .board-section {
+      background: radial-gradient(circle at center, #18233c 0%, #090d16 100%);
+      border-right: 1.5px solid #1e293b;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 12px;
-      border-right: 2px solid #2e344d;
+      padding: 10px 14px;
       position: relative;
-      overflow-y: auto;
     }
 
-    .progress-banner {
+    .escape-bar-wrap {
       width: 100%;
-      max-width: 620px;
+      max-width: 580px;
       background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #3b4466;
+      border: 1px solid #29354d;
       border-radius: 10px;
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+      padding: 7px 12px;
     }
-    .progress-header {
+    .escape-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
+      margin-bottom: 4px;
     }
-    .progress-track {
-      height: 12px;
-      background: #0f172a;
+    .escape-track {
+      height: 10px;
+      background: #090d16;
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid #334155;
     }
-    .progress-fill {
+    .escape-fill {
       height: 100%;
       background: linear-gradient(90deg, #22c55e, #facc15);
       width: 0%;
-      transition: width 0.35s ease;
+      transition: width 0.4s ease;
     }
 
-    .board-wrapper {
+    .board-stage {
       position: relative;
       width: 100%;
-      max-width: 560px;
+      max-width: 530px;
       aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 6px 0;
     }
-    canvas#board-canvas {
+    canvas#cashflow-board {
       width: 100%;
       height: 100%;
       display: block;
     }
 
-    .board-center-controls {
+    .center-hub {
       position: absolute;
-      width: 44%;
-      height: 44%;
-      background: rgba(17, 21, 34, 0.92);
+      width: 42%;
+      height: 42%;
+      background: radial-gradient(circle, #172038 0%, #0b101d 100%);
       border: 2px solid #4f46e5;
       border-radius: 50%;
       display: flex;
@@ -142,431 +356,427 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 12px;
+      padding: 10px;
       gap: 6px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
     }
-    .dice-display {
-      font-size: 1.7rem;
+    .dice-box {
+      font-size: 1.55rem;
       font-weight: 900;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
     }
-    .roll-btn {
-      background: linear-gradient(135deg, #22c55e, #15803d);
+    .roll-dice-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
       border: 2px solid #86efac;
       color: #fff;
       font-weight: 900;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       padding: 8px 18px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.4);
-      transition: transform 0.1s;
+      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+      transition: transform 0.12s;
     }
-    .roll-btn:hover:not(:disabled) { transform: scale(1.05); }
-    .roll-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .roll-dice-btn:hover:not(:disabled) { transform: scale(1.06); }
+    .roll-dice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .event-log {
+    .feed-banner {
       width: 100%;
-      max-width: 620px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 7px 11px;
+      max-width: 580px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #29354d;
+      border-radius: 9px;
+      padding: 7px 12px;
       font-size: 0.76rem;
       color: #e2e8f0;
-      min-height: 44px;
-      max-height: 62px;
-      overflow-y: auto;
+      min-height: 40px;
       line-height: 1.4;
     }
 
-    /* RIGHT: GOOGLE SHEETS STYLE LIVE FINANCIAL LEDGER */
-    .sheet-pane {
-      background: #ffffff;
-      color: #111827;
+    /* =====================================================================
+       RIGHT: DIGITAL FINANCIAL STATEMENT SHEET (AUTO-UPDATING)
+       ===================================================================== */
+    .statement-panel {
+      background: #0d1322;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow-y: auto;
+      padding: 12px 14px;
+      gap: 10px;
     }
-    .sheet-toolbar {
-      background: #f1f5f9;
-      border-bottom: 1px solid #cbd5e1;
-      padding: 6px 10px;
+
+    .statement-header {
+      background: linear-gradient(135deg, #162036, #111827);
+      border: 1px solid #2c3a57;
+      border-radius: 12px;
+      padding: 10px 14px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      align-items: center;
       flex-wrap: wrap;
-    }
-    .sheet-title-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .sheet-fx-bar {
-      background: #ffffff;
-      border-bottom: 1px solid #cbd5e1;
-      padding: 4px 10px;
-      font-family: "Roboto Mono", monospace;
-      font-size: 0.74rem;
-      color: #334155;
-      display: flex;
-      align-items: center;
       gap: 8px;
     }
-    .sheet-scroll {
-      flex: 1;
-      overflow: auto;
+    .stmt-prof-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #f8fafc;
     }
-
-    table.gsheet {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 0.84rem;
-    }
-    table.gsheet th {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      color: #475569;
-      font-weight: 700;
-      font-size: 0.74rem;
-      padding: 4px;
-      text-align: center;
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-    table.gsheet th.active-col {
-      background: #dbeafe;
-      color: #1d4ed8;
-      border-bottom: 2px solid #2563eb;
-    }
-    table.gsheet td {
-      border: 1px solid #e2e8f0;
-      padding: 4px 7px;
-      height: 27px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    td.row-num {
-      width: 32px;
-      background: #f8fafc;
-      color: #64748b;
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px;
-    }
-    td.num {
-      text-align: right;
-      font-family: "Roboto Mono", monospace;
-      font-size: 0.8rem;
-    }
-    td.bold { font-weight: 800; }
-    td.underline-bottom { border-bottom: 2px solid #111827 !important; }
-    td.selected-cell {
-      border: 2px solid #2563eb !important;
-      background: #eff6ff;
-      position: relative;
-    }
-    td.neg { color: #dc2626; }
-    td.pos { color: #15803d; }
-
-    .debt-action-btn {
-      background: #e0f2fe;
-      border: 1px solid #7dd3fc;
-      color: #0369a1;
-      font-size: 0.68rem;
+    .stmt-cash-badge {
+      font-family: "JetBrains Mono", monospace;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid #4ade80;
+      color: #4ade80;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.92rem;
       font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      cursor: pointer;
     }
-    .debt-action-btn:hover { background: #bae6fd; }
 
-    .assets-portfolio {
-      background: #f8fafc;
-      border-top: 2px solid #cbd5e1;
-      padding: 8px 10px;
-      max-height: 155px;
-      overflow-y: auto;
+    .sheet-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .assets-portfolio h4 {
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: #334155;
-      margin-bottom: 5px;
+    @media (max-width: 640px) {
+      .sheet-grid-2col { grid-template-columns: 1fr; }
+    }
+
+    .ledger-card {
+      background: #131b2e;
+      border: 1px solid #25314d;
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 6px;
     }
-    .asset-chip {
+    .ledger-card h3 {
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      border-bottom: 1px solid #25314d;
+      padding-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+    }
+    .ledger-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 3px 4px;
       border-radius: 5px;
-      padding: 4px 8px;
-      margin-bottom: 4px;
-      font-size: 0.74rem;
+    }
+    .ledger-row.total {
+      border-top: 1px solid #334155;
+      padding-top: 6px;
+      margin-top: 2px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+    }
+    .pos { color: #4ade80; }
+    .neg { color: #f87171; }
+    .gold { color: #facc15; }
+
+    .mini-btn {
+      background: #1e293b;
+      border: 1px solid #3b4b6b;
+      color: #93c5fd;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .mini-btn:hover:not(:disabled) { background: #293854; }
+    .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .asset-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0d1322;
+      border: 1px solid #222e47;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
     }
 
-    /* MODALS (CARD DRAW & PROFESSION SETUP) */
-    .modal-overlay {
+    .history-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tx-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #0d1322;
+      border: 1px solid #25314d;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       INTERACTIVE EVENT & CROSS-PLAYER STOCK SELL MODAL
+       ===================================================================== */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(10, 13, 22, 0.78);
+      background: rgba(5, 8, 17, 0.82);
       backdrop-filter: blur(5px);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 80;
       padding: 16px;
     }
-    .modal-overlay.hidden { display: none; }
-    .card-modal {
-      background: #1e2336;
-      border: 2px solid #60a5fa;
-      border-radius: 14px;
+    .modal-backdrop.hidden { display: none; }
+    .modal-box {
+      background: #131b2e;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
       padding: 20px;
       width: 100%;
-      max-width: 460px;
+      max-width: 470px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
-    .card-badge {
+    .modal-tag {
       align-self: flex-start;
       padding: 3px 9px;
-      border-radius: 5px;
+      border-radius: 6px;
       font-size: 0.7rem;
       font-weight: 900;
       text-transform: uppercase;
     }
-    .card-stats {
-      background: #131622;
-      border: 1px solid #333b57;
-      border-radius: 8px;
-      padding: 10px;
+    .modal-grid {
+      background: #0b101d;
+      border: 1px solid #25314d;
+      border-radius: 10px;
+      padding: 10px 12px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       font-size: 0.8rem;
     }
-    .card-actions {
+    .modal-btns {
       display: flex;
-      gap: 8px;
       justify-content: flex-end;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .prof-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .prof-card {
-      background: #131622;
-      border: 1.5px solid #333b57;
-      border-radius: 8px;
-      padding: 10px;
-      cursor: pointer;
-      text-align: left;
+    .action-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
       color: #fff;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .prof-card:hover { border-color: #4ade80; background: #1a2033; }
+    .action-btn.primary {
+      background: #16a34a;
+      border-color: #4ade80;
+    }
+    .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <!-- TOP NAVIGATION -->
-  <header class="topbar">
-    <div class="brand">
-      <span style="background:#16a34a; padding:2px 8px; border-radius:6px;">💵</span>
-      <span>CASHFLOW</span>
-      <span id="track-badge" style="background:#7e22ce; font-size:0.7rem; padding:2px 8px; border-radius:999px;">RAT RACE</span>
-    </div>
+  <!-- =======================================================================
+       1. PRE-GAME LOBBY: CHOOSE PLAYER COUNT & PICK FACE-DOWN PROFESSION CARD
+       ======================================================================= -->
+  <div class="setup-screen" id="setup-screen">
+    <div class="setup-box">
+      <div class="setup-header">
+        <div>
+          <div class="setup-title">💵 CASHFLOW — Choose Your Destiny</div>
+          <p style="font-size:0.84rem; color:#94a3b8; margin-top:3px;">
+            Select how many players, then pick <strong>1 face-down card</strong> to reveal your starting profession!
+          </p>
+        </div>
+        <a href="index.html" class="nav-pill">🏠 Popular Games</a>
+      </div>
 
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <button class="pill-btn" id="btn-choose-prof">👤 Profession: <span id="top-prof-name">Kevin (Pilot)</span></button>
-      <button class="pill-btn purple" id="btn-borrow-loan">🏦 Bank Loan (+$1k)</button>
-      <button class="pill-btn" id="btn-new-game">🔄 New Game</button>
-      <a href="index.html" class="pill-btn">🏠 Arcade</a>
+      <div class="setup-controls">
+        <div class="control-group">
+          <label>Your Name</label>
+          <input type="text" id="player-name-input" class="name-input" value="Kevin" maxlength="16" />
+        </div>
+
+        <div class="control-group">
+          <label>Total Players (You + AI)</label>
+          <div class="player-count-btns" id="player-count-btns">
+            <button class="count-btn active" data-count="2">2 Players</button>
+            <button class="count-btn" data-count="3">3 Players</button>
+            <button class="count-btn" data-count="4">4 Players</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.78rem; font-weight:800; color:#facc15; margin-bottom:8px;" id="pick-instruction">
+          👇 Click any mystery card below to draw your profession:
+        </div>
+        <div class="cards-deck-grid" id="cards-deck-grid"></div>
+      </div>
+
+      <button class="start-game-btn" id="btn-start-game" disabled>▶ Start Game</button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       2. TOP BAR: ALL PLAYERS, CASH, PROFESSION & STOCK HOLDINGS
+       ======================================================================= -->
+  <header class="players-topbar">
+    <div class="players-strip" id="players-strip"></div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button class="nav-pill" id="btn-restart-lobby">🔄 New Setup</button>
+      <a href="index.html" class="nav-pill">🏠 Hub</a>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE: BOARD LEFT + LIVE SHEET RIGHT -->
-  <main class="workspace">
-    <!-- LEFT: DIGITAL BOARD -->
-    <section class="board-pane">
-      <div class="progress-banner">
-        <div class="progress-header">
-          <span>🏃 Escape Rat Race: Passive Income vs. Expenses</span>
-          <span id="escape-ratio-text" style="color:#4ade80;">$220 / $6,000 (4%)</span>
+  <!-- =======================================================================
+       3. MAIN SPLIT VIEW: ANIMATED DIGITAL BOARD + LIVE FINANCIAL STATEMENT
+       ======================================================================= -->
+  <main class="main-arena">
+    <!-- LEFT: ANIMATED DIGITAL BOARD -->
+    <section class="board-section">
+      <div class="escape-bar-wrap">
+        <div class="escape-labels">
+          <span>🏃 Escape Rat Race: Passive Income > Total Expenses</span>
+          <span class="pos" id="escape-progress-label">$0 / $0 (0%)</span>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="escape-progress-fill" style="width:4%;"></div>
-        </div>
-      </div>
-
-      <div class="board-wrapper">
-        <canvas id="board-canvas" width="600" height="600"></canvas>
-        <div class="board-center-controls">
-          <div style="font-size:0.68rem; font-weight:800; color:#94a3b8;" id="turn-indicator">YOUR TURN</div>
-          <div class="dice-display" id="dice-display">🎲 4</div>
-          <button class="roll-btn" id="btn-roll-dice">ROLL DICE</button>
-          <div style="font-size:0.66rem; color:#cbd5e1;" id="ai-status-text">🤖 AI Rival: $2,500 Cash</div>
+        <div class="escape-track">
+          <div class="escape-fill" id="escape-fill-bar"></div>
         </div>
       </div>
 
-      <div class="event-log" id="event-log">
-        Welcome to <strong>Cashflow</strong>! You started as <strong>Kevin (Pilot)</strong> with $2,500.00 Savings. Roll the dice to land on Paydays, Opportunities, and Markets!
+      <div class="board-stage">
+        <canvas id="cashflow-board" width="600" height="600"></canvas>
+        <div class="center-hub">
+          <div style="font-size:0.68rem; font-weight:900; color:#facc15;" id="turn-badge">YOUR TURN</div>
+          <div class="dice-box" id="dice-box">🎲 —</div>
+          <button class="roll-dice-btn" id="btn-roll">ROLL DICE</button>
+          <div style="font-size:0.65rem; color:#94a3b8;" id="track-status-label">RAT RACE TRACK</div>
+        </div>
+      </div>
+
+      <div class="feed-banner" id="feed-banner">
+        Roll the dice to begin your journey out of the Rat Race!
       </div>
     </section>
 
-    <!-- RIGHT: GOOGLE SHEETS LIVE FINANCIAL LEDGER -->
-    <section class="sheet-pane">
-      <div class="sheet-toolbar">
-        <div class="sheet-title-badge">
-          <span style="background:#16a34a; color:#fff; padding:2px 6px; border-radius:4px; font-size:0.72rem;">⊞ SHEETS</span>
-          <span>Live Statement — <span id="sheet-header-summary">Cash: $2,500.00</span></span>
+    <!-- RIGHT: AUTO-UPDATING DIGITAL FINANCIAL SHEET -->
+    <section class="statement-panel">
+      <div class="statement-header">
+        <div>
+          <div class="stmt-prof-title" id="stmt-player-header">Kevin — Airline Pilot</div>
+          <div style="font-size:0.74rem; color:#94a3b8;" id="stmt-sub-header">Auto-synced live with every move, asset & stock</div>
         </div>
-        <div style="display:flex; gap:5px;">
-          <button class="debt-action-btn" id="btn-pay-cc">Pay Credit Card (-$1k)</button>
-          <button class="debt-action-btn" id="btn-pay-car">Pay Car Loan (-$1k)</button>
+        <div class="stmt-cash-badge" id="stmt-cash-display">Cash: $2,500</div>
+      </div>
+
+      <!-- INCOME & EXPENSE STATEMENT -->
+      <div class="sheet-grid-2col">
+        <div class="ledger-card">
+          <h3><span>📈 Income</span><span class="pos">Monthly</span></h3>
+          <div class="ledger-row"><span>Salary</span><span class="mono" id="val-salary">$0</span></div>
+          <div class="ledger-row"><span>Passive Income</span><span class="mono pos" id="val-passive">$0</span></div>
+          <div class="ledger-row total"><span>Total Income</span><span class="mono pos" id="val-total-income">$0</span></div>
+        </div>
+
+        <div class="ledger-card">
+          <h3><span>📉 Expenses & Payday</span><span class="gold">Net</span></h3>
+          <div class="ledger-row"><span>Total Expenses</span><span class="mono neg" id="val-expenses">$0</span></div>
+          <div class="ledger-row"><span>Children (<span id="val-kids">0</span>)</span><span class="mono" id="val-kid-cost">$0</span></div>
+          <div class="ledger-row total"><span>Monthly Cashflow</span><span class="mono gold" id="val-payday">$0</span></div>
         </div>
       </div>
 
-      <div class="sheet-fx-bar">
-        <strong style="color:#2563eb;" id="fx-cell-ref">D12</strong>
-        <span>|</span>
-        <span style="color:#64748b;">fx</span>
-        <span id="fx-formula-text">=SUM(D2:D11) → $2,500.00</span>
+      <!-- ASSETS (REAL ESTATE, BUSINESSES & STOCKS) + LIABILITIES -->
+      <div class="sheet-grid-2col">
+        <div class="ledger-card">
+          <h3><span>🏦 Assets & Stocks</span><span class="pos" id="val-asset-total">$0</span></h3>
+          <div id="assets-container" style="display:flex; flex-direction:column; gap:5px; max-height:175px; overflow-y:auto;"></div>
+        </div>
+
+        <div class="ledger-card">
+          <h3>
+            <span>💳 Liabilities</span>
+            <button class="mini-btn" id="btn-take-loan">+ $1k Loan</button>
+          </h3>
+          <div class="ledger-row">
+            <span>Home Mortgage</span>
+            <span class="mono" id="val-mortgage">$0</span>
+          </div>
+          <div class="ledger-row">
+            <span>Car Loan <button class="mini-btn" id="btn-pay-car">Pay $1k</button></span>
+            <span class="mono" id="val-car">$0</span>
+          </div>
+          <div class="ledger-row">
+            <span>Credit Card <button class="mini-btn" id="btn-pay-cc">Pay $1k</button></span>
+            <span class="mono" id="val-cc">$0</span>
+          </div>
+          <div class="ledger-row">
+            <span>Bank Loan <button class="mini-btn" id="btn-pay-loan">Pay $1k</button></span>
+            <span class="mono" id="val-bank-loan">$0</span>
+          </div>
+        </div>
       </div>
 
-      <div class="sheet-scroll">
-        <table class="gsheet" id="financial-sheet-table">
-          <thead>
-            <tr>
-              <th style="width:32px;"></th>
-              <th style="width:24%;">A</th>
-              <th style="width:24%;">B</th>
-              <th style="width:8%;">C</th>
-              <th style="width:24%;" class="active-col">D</th>
-              <th style="width:12%;">E</th>
-              <th style="width:8%;">F</th>
-            </tr>
-          </thead>
-          <tbody id="sheet-tbody"></tbody>
-        </table>
-      </div>
-
-      <div class="assets-portfolio">
-        <h4>
-          <span>📦 Owned Assets & Passive Cashflow</span>
-          <span id="portfolio-total-label">Total Asset Value: $18,940.00</span>
-        </h4>
-        <div id="portfolio-list"></div>
+      <!-- LIVE CASH LEDGER HISTORY -->
+      <div class="ledger-card">
+        <h3><span>🧾 Live Cash Ledger</span><span style="font-size:0.68rem; color:#64748b;">Recent Transactions</span></h3>
+        <div class="history-strip" id="tx-history-strip"></div>
       </div>
     </section>
   </main>
 
-  <!-- DEAL / EVENT CARD MODAL -->
-  <div class="modal-overlay hidden" id="card-modal">
-    <div class="card-modal">
-      <span class="card-badge" id="modal-badge">OPPORTUNITY</span>
-      <h2 id="modal-title" style="font-size:1.25rem; font-weight:900;">3Br/2Ba Rental House</h2>
-      <p id="modal-desc" style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;"></p>
-      <div class="card-stats" id="modal-stats"></div>
-      <div class="card-actions" id="modal-actions"></div>
-    </div>
-  </div>
-
-  <!-- PROFESSION PICKER MODAL -->
-  <div class="modal-overlay hidden" id="prof-modal">
-    <div class="card-modal" style="max-width:540px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 style="font-size:1.2rem; font-weight:900;">👤 Choose Your Profession</h2>
-        <button class="pill-btn" id="btn-close-prof">✕ Close</button>
-      </div>
-      <div class="prof-grid" id="prof-grid"></div>
+  <!-- EVENT / DEAL / CROSS-PLAYER STOCK SELL MODAL -->
+  <div class="modal-backdrop hidden" id="event-modal">
+    <div class="modal-box">
+      <span class="modal-tag" id="m-tag">OPPORTUNITY</span>
+      <h2 id="m-title" style="font-size:1.2rem; font-weight:900;">Deal Card</h2>
+      <p id="m-desc" style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;"></p>
+      <div class="modal-grid" id="m-grid"></div>
+      <div class="modal-btns" id="m-btns"></div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. PROFESSIONS (DEFAULTING TO KEVIN - PILOT FROM YOUR SCREENSHOT)
+    // 1. AUTHENTIC CASHFLOW PROFESSIONS
     // =========================================================================
     const PROFESSIONS = [
-      {
-        id: "pilot",
-        playerName: "Kevin",
-        role: "Pilot",
-        salary: 9500,
-        baseExpense: 6000,
-        startingSavings: 2500,
-        mortgage: 90000,
-        mortgageNote: "90000+3300",
-        carLoan: 15000,
-        creditCard: 22000,
-        bankLoan: 0,
-        startingAssets: [
-          { id: "init_fund", name: "Starter Dividend Index", type: "stock", cost: 18940, cashflow: 220, shares: 1, symbol: "INDEX" }
-        ]
-      },
-      {
-        id: "engineer",
-        playerName: "Alex",
-        role: "Engineer",
-        salary: 4900,
-        baseExpense: 3210,
-        startingSavings: 1400,
-        mortgage: 75000,
-        mortgageNote: "$75,000.00",
-        carLoan: 7000,
-        creditCard: 4000,
-        bankLoan: 0,
-        startingAssets: []
-      },
-      {
-        id: "teacher",
-        playerName: "Maya",
-        role: "Teacher",
-        salary: 3300,
-        baseExpense: 2190,
-        startingSavings: 1200,
-        mortgage: 50000,
-        mortgageNote: "$50,000.00",
-        carLoan: 5000,
-        creditCard: 3000,
-        bankLoan: 0,
-        startingAssets: []
-      },
-      {
-        id: "doctor",
-        playerName: "Dr. Sam",
-        role: "Doctor",
-        salary: 13200,
-        baseExpense: 9650,
-        startingSavings: 3500,
-        mortgage: 202000,
-        mortgageNote: "$202,000.00",
-        carLoan: 19000,
-        creditCard: 9000,
-        bankLoan: 0,
-        startingAssets: []
-      }
+      { role: "Airline Pilot", icon: "✈️", salary: 9500, taxes: 2350, otherExp: 2210, mortgage: 90000, mortgagePay: 900, carLoan: 15000, carPay: 300, cc: 22000, ccPay: 660, savings: 2500, kidCost: 480 },
+      { role: "Doctor (MD)", icon: "🩺", salary: 13200, taxes: 3420, otherExp: 2880, mortgage: 202000, mortgagePay: 1900, carLoan: 19000, carPay: 380, cc: 9000, ccPay: 270, savings: 3500, kidCost: 640 },
+      { role: "Engineer", icon: "⚙️", salary: 4900, taxes: 1050, otherExp: 1090, mortgage: 75000, mortgagePay: 700, carLoan: 7000, carPay: 140, cc: 4000, ccPay: 120, savings: 1400, kidCost: 250 },
+      { role: "Lawyer", icon: "⚖️", salary: 7500, taxes: 1830, otherExp: 1650, mortgage: 115000, mortgagePay: 1100, carLoan: 11000, carPay: 220, cc: 6000, ccPay: 180, savings: 2000, kidCost: 380 },
+      { role: "Teacher (K-12)", icon: "📚", salary: 3300, taxes: 630, otherExp: 760, mortgage: 50000, mortgagePay: 500, carLoan: 5000, carPay: 100, cc: 3000, ccPay: 90, savings: 1200, kidCost: 180 },
+      { role: "Police Officer", icon: "🚓", salary: 3000, taxes: 580, otherExp: 690, mortgage: 46000, mortgagePay: 400, carLoan: 5000, carPay: 100, cc: 2000, ccPay: 60, savings: 1000, kidCost: 160 },
+      { role: "Truck Driver", icon: "🚛", salary: 2500, taxes: 460, otherExp: 570, mortgage: 38000, mortgagePay: 400, carLoan: 4000, carPay: 80, cc: 2000, ccPay: 60, savings: 950, kidCost: 140 },
+      { role: "Janitor", icon: "🧹", salary: 1600, taxes: 280, otherExp: 300, mortgage: 20000, mortgagePay: 200, carLoan: 4000, carPay: 80, cc: 2000, ccPay: 60, savings: 800, kidCost: 100 }
     ];
 
+    const PLAYER_COLORS = ["#38bdf8", "#f43f5e", "#facc15", "#a855f7"];
+
     // =========================================================================
-    // 2. RAT RACE BOARD SPACES (24 SPACES) & FAST TRACK SPACES (16 SPACES)
+    // 2. BOARD SPACES & CARD DECKS
     // =========================================================================
-    const RAT_RACE_SPACES = [
+    const RAT_RACE = [
       { type: "PAYDAY", label: "PAYDAY", color: "#facc15", text: "#111827" },
       { type: "DEAL", label: "DEAL", color: "#22c55e", text: "#052e16" },
       { type: "DOODAD", label: "DOODAD", color: "#ef4444", text: "#ffffff" },
@@ -593,7 +803,7 @@
       { type: "MARKET", label: "MARKET", color: "#3b82f6", text: "#ffffff" }
     ];
 
-    const FAST_TRACK_SPACES = [
+    const FAST_TRACK = [
       { type: "CASHFLOW_DAY", label: "CASHFLOW DAY", color: "#22c55e", text: "#052e16" },
       { type: "FT_BIZ", label: "TECH STARTUP", color: "#3b82f6", text: "#fff", cost: 150000, cashflow: 15000 },
       { type: "DREAM", label: "PRIVATE ISLAND", color: "#facc15", text: "#111", cost: 300000 },
@@ -605,282 +815,417 @@
       { type: "CASHFLOW_DAY", label: "CASHFLOW DAY", color: "#22c55e", text: "#052e16" },
       { type: "FT_BIZ", label: "SOLAR FARM", color: "#3b82f6", text: "#fff", cost: 180000, cashflow: 19000 },
       { type: "DREAM", label: "WORLD CHARITY", color: "#facc15", text: "#111", cost: 400000 },
-      { type: "FT_BIZ", label: "COFFEE FRANCHISE", color: "#3b82f6", text: "#fff", cost: 120000, cashflow: 12000 }
+      { type: "FT_BIZ", label: "COFFEE CHAIN", color: "#3b82f6", text: "#fff", cost: 120000, cashflow: 12000 }
+    ];
+
+    const STOCK_POOL = [
+      { symbol: "OK4U", name: "OK4U Biotech", prices: [5, 10, 20, 30, 40] },
+      { symbol: "MYT4U", name: "MYT4U Electronics", prices: [5, 10, 15, 25, 35] },
+      { symbol: "ON2U", name: "ON2U Entertainment", prices: [5, 10, 20, 30] },
+      { symbol: "GRO4US", name: "GRO4US Fund", prices: [10, 20, 30, 40] }
+    ];
+
+    const REAL_ESTATE_SMALL = [
+      { title: "3Br/2Ba Starter House", kind: "house", cost: 50000, down: 5000, mortgage: 45000, cashflow: 320, desc: "Foreclosed 3Br/2Ba home in a solid school district." },
+      { title: "2-Plex Rental Property", kind: "duplex", cost: 60000, down: 6000, mortgage: 54000, cashflow: 450, desc: "Two-unit duplex with long-term tenants." },
+      { title: "2Br/1Ba City Condo", kind: "condo", cost: 35000, down: 3500, mortgage: 31500, cashflow: 240, desc: "Low-maintenance condo near downtown transit." },
+      { title: "Neighborhood Laundromat", kind: "business", cost: 25000, down: 4000, mortgage: 21000, cashflow: 380, desc: "Automated coin-op machines generating steady cash." }
+    ];
+
+    const REAL_ESTATE_BIG = [
+      { title: "8-Plex Apartment Building", kind: "apartment", cost: 220000, down: 22000, mortgage: 198000, cashflow: 1650, desc: "8-unit building with 100% occupancy." },
+      { title: "16-Plex Luxury Flats", kind: "apartment", cost: 400000, down: 40000, mortgage: 360000, cashflow: 3200, desc: "Prime downtown apartment complex." },
+      { title: "Express Car Wash", kind: "business", cost: 150000, down: 18000, mortgage: 132000, cashflow: 1450, desc: "High-volume automated tunnel car wash." },
+      { title: "4-Plex Brick Townhomes", kind: "duplex", cost: 120000, down: 12000, mortgage: 108000, cashflow: 950, desc: "Four newly remodeled brick townhomes." }
+    ];
+
+    const DOODADS = [
+      { title: "Designer Watch & Fine Dining", cost: 1500 },
+      { title: "Weekend Jet-Ski & Boat Rental", cost: 2000 },
+      { title: "85-Inch OLED Home Theater", cost: 1800 },
+      { title: "Impulse Tropical Flight", cost: 1200 }
+    ];
+
+    const MARKET_EVENTS = [
+      { title: "3Br/2Ba House Buyer!", kind: "house", offer: 95000, desc: "A buyer offers $95,000 cash for any 3Br/2Ba house!" },
+      { title: "Duplex / Townhome Buyer!", kind: "duplex", offer: 110000, desc: "An investor offers $110,000 for any Duplex or Townhome!" },
+      { title: "Apartment REIT Buyer!", kind: "apartment", offer: 360000, desc: "A real estate fund offers $360,000 for any Apartment building!" }
     ];
 
     // =========================================================================
-    // 3. DEAL, DOODAD & MARKET CARD DECKS
+    // 3. SETUP SCREEN: SHUFFLED FACE-DOWN CARDS & PLAYER SELECTION
     // =========================================================================
-    const SMALL_DEALS = [
-      { title: "3Br/2Ba Starter Rental", type: "house", desc: "Motivated seller offers a solid 3Br/2Ba house in a growing neighborhood.", cost: 50000, down: 5000, mortgage: 45000, cashflow: 320 },
-      { title: "2-Plex Rental Property", type: "duplex", desc: "Well-maintained duplex near a university with reliable tenants.", cost: 60000, down: 6000, mortgage: 54000, cashflow: 450 },
-      { title: "OK4U Biotech Stock ($10/sh)", type: "stock", symbol: "OK4U", price: 10, desc: "Clinical trial results are coming soon! Buy shares at $10 each.", cashflow: 0 },
-      { title: "MYT4U Tech Stock ($5/sh)", type: "stock", symbol: "MYT4U", price: 5, desc: "Undervalued software company trading near its 52-week low.", cashflow: 0 },
-      { title: "Condo Foreclosure (2Br/1Ba)", type: "condo", desc: "Bank foreclosure condo ready to rent immediately.", cost: 35000, down: 3500, mortgage: 31500, cashflow: 240 },
-      { title: "Laundromat Side Business", type: "business", desc: "Automated neighborhood laundromat generating steady weekly quarters.", cost: 25000, down: 4000, mortgage: 21000, cashflow: 380 }
-    ];
+    let selectedPlayerCount = 2;
+    let shuffledDeck = [];
+    let humanPickedCardIdx = null;
+    let aiPickedIndices = [];
 
-    const BIG_DEALS = [
-      { title: "8-Plex Apartment Building", type: "apartment", desc: "8-unit apartment complex with 100% occupancy and low maintenance.", cost: 220000, down: 22000, mortgage: 198000, cashflow: 1650 },
-      { title: "16-Plex Luxury Flats", type: "apartment", desc: "Prime downtown 16-plex with huge monthly net cashflow.", cost: 400000, down: 40000, mortgage: 360000, cashflow: 3200 },
-      { title: "Automated Car Wash", type: "business", desc: "High-traffic express car wash on main boulevard.", cost: 150000, down: 18000, mortgage: 132000, cashflow: 1450 },
-      { title: "4-Plex Brick Townhomes", type: "duplex", desc: "Four newly renovated townhomes with long-term leases.", cost: 120000, down: 12000, mortgage: 108000, cashflow: 950 }
-    ];
-
-    const DOODAD_CARDS = [
-      { title: "Designer Watch & Dinner", cost: 1500, desc: "You treated yourself to a luxury watch and fine dining." },
-      { title: "Weekend Jet-Ski & Boat Rental", cost: 2000, desc: "Impulse weekend trip on the water! Fun, zero cashflow." },
-      { title: "85-Inch Home Theater TV", cost: 1800, desc: "Upgraded your living room screen." },
-      { title: "Last-Minute Resort Flight", cost: 1200, desc: "Spontaneous tropical getaway." }
-    ];
-
-    const MARKET_CARDS = [
-      { title: "3Br/2Ba House Buyer!", targetType: "house", offerPrice: 95000, desc: "A relocating family offers $95,000 cash for any 3Br/2Ba house!" },
-      { title: "Duplex / Townhome Investor!", targetType: "duplex", offerPrice: 110000, desc: "An investor offers $110,000 for any Duplex or Townhome!" },
-      { title: "Apartment Complex REIT Buyer!", targetType: "apartment", offerPrice: 360000, desc: "A real estate fund offers $360,000 for any Apartment building!" },
-      { title: "OK4U Biotech Surges to $40/sh!", targetSymbol: "OK4U", shareOffer: 40, desc: "FDA approval! Sell OK4U shares for $40 each!" },
-      { title: "MYT4U Tech Booms to $30/sh!", targetSymbol: "MYT4U", shareOffer: 30, desc: "Major acquisition! Sell MYT4U shares for $30 each!" }
-    ];
-
-    // =========================================================================
-    // 4. GAME STATE & LIVE SHEET SYNCHRONIZATION
-    // =========================================================================
-    let state = null;
-    let selectedCell = "D12";
-
-    function fmtMoney(n) {
-      const abs = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return n < 0 ? `- $${abs}` : `$${abs}`;
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
-    function fmtPlain(n) {
-      const abs = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return n < 0 ? `- ${abs}` : abs;
-    }
+    function buildSetupDeck() {
+      shuffledDeck = shuffle(PROFESSIONS);
+      humanPickedCardIdx = null;
+      aiPickedIndices = [];
+      document.getElementById("btn-start-game").disabled = true;
+      document.getElementById("pick-instruction").innerHTML =
+        `👇 Click any mystery card below to draw your profession:`;
 
-    function initGame(prof = PROFESSIONS[0]) {
-      const initialAssets = prof.startingAssets.map((a) => ({ ...a }));
-      state = {
-        prof,
-        playerName: prof.playerName,
-        role: prof.role,
-        salary: prof.salary,
-        baseExpense: prof.baseExpense,
-        mortgage: prof.mortgage,
-        mortgageNote: prof.mortgageNote,
-        carLoan: prof.carLoan,
-        creditCard: prof.creditCard,
-        bankLoan: prof.bankLoan,
-        assets: initialAssets,
-        // Pre-populate savings ledger entries so it looks alive immediately
-        ledger: [prof.startingSavings],
-        spaceIdx: 0,
-        onFastTrack: false,
-        fastTrackIdx: 0,
-        ftStartCashflow: 0,
-        charityTurns: 0,
-        skipTurns: 0,
-        babies: 0,
-        ai: { pos: 0, cash: 2500, passive: 0, expense: 3200 },
-        turnLock: false
-      };
+      const grid = document.getElementById("cards-deck-grid");
+      grid.innerHTML = "";
 
-      document.getElementById("top-prof-name").textContent = `${prof.playerName} (${prof.role})`;
-      document.getElementById("track-badge").textContent = "RAT RACE";
-      document.getElementById("track-badge").style.background = "#7e22ce";
-      logEvent(`Started new game as <strong>${prof.playerName} (${prof.role})</strong> with ${fmtMoney(prof.startingSavings)} in Savings.`);
-      renderAll();
-    }
-
-    function getPassiveIncome() {
-      return state.assets.reduce((sum, a) => sum + (a.cashflow || 0), 0);
-    }
-
-    function getTotalIncome() {
-      return state.salary + getPassiveIncome();
-    }
-
-    function getTotalExpense() {
-      const loanInterest = Math.round(state.bankLoan * 0.1);
-      const babyCost = state.babies * 350;
-      return state.baseExpense + loanInterest + babyCost;
-    }
-
-    function getNetPayday() {
-      return getTotalIncome() - getTotalExpense();
-    }
-
-    function getCash() {
-      return state.ledger.reduce((sum, v) => sum + v, 0);
-    }
-
-    function getTotalAssetValue() {
-      return state.assets.reduce((sum, a) => sum + (a.cost || 0), 0);
-    }
-
-    function recordLedger(amount, reason) {
-      state.ledger.push(amount);
-      selectedCell = `D${state.ledger.length + 1}`;
-      renderSheet();
-      updateEscapeProgress();
-    }
-
-    function logEvent(html) {
-      const el = document.getElementById("event-log");
-      el.innerHTML = html;
-    }
-
-    // =========================================================================
-    // 5. RENDER LIVE GOOGLE SHEET (MATCHING YOUR SCREENSHOT COLUMNS A-F)
-    // =========================================================================
-    function renderSheet() {
-      const tbody = document.getElementById("sheet-tbody");
-      tbody.innerHTML = "";
-
-      const passive = getPassiveIncome();
-      const totalInc = getTotalIncome();
-      const expense = getTotalExpense();
-      const net = getNetPayday();
-      const cash = getCash();
-      const assetVal = getTotalAssetValue();
-
-      document.getElementById("sheet-header-summary").textContent = `Cash: ${fmtMoney(cash)}`;
-      document.getElementById("fx-cell-ref").textContent = selectedCell;
-      document.getElementById("fx-formula-text").textContent = `=SUM(D2:D${Math.max(2, state.ledger.length + 1)}) → ${fmtMoney(cash)}`;
-
-      // Left column rows (Rows 1..18 matching screenshot structure)
-      const leftRows = [
-        { a: state.playerName, b: state.role, aBold: true, bBold: true },
-        { a: "", b: "" },
-        { a: "Income", b: fmtMoney(state.salary), bNum: true },
-        { a: "Passive", b: fmtMoney(passive), bNum: true, underline: true },
-        { a: "Total income", b: fmtMoney(totalInc), bNum: true },
-        { a: "", b: "" },
-        { a: "Expense", b: fmtMoney(expense), bNum: true },
-        { a: "", b: "" },
-        { a: "Net", b: fmtMoney(net), bNum: true, bBold: true },
-        { a: "", b: "" },
-        { a: "", b: "" },
-        { a: "Liability", b: "", aBold: true },
-        { a: "Mortgage", b: state.mortgage > 0 ? state.mortgageNote : "$0.00", bNum: state.mortgage === 0 },
-        { a: "Car loan", b: fmtMoney(state.carLoan), bNum: true },
-        { a: "Credit card", b: fmtMoney(state.creditCard), bNum: true },
-        { a: "Bank loan", b: state.bankLoan > 0 ? fmtMoney(state.bankLoan) : "", bNum: true },
-        { a: "Asset", b: fmtMoney(assetVal), aBold: true, bBold: true, bNum: true },
-        { a: "", b: "" }
-      ];
-
-      // Right Column D: Row 1 = "Savings", Rows 2..N = individual ledger entries
-      const maxRows = Math.max(leftRows.length, state.ledger.length + 3);
-
-      for (let r = 0; r < maxRows; r++) {
-        const tr = document.createElement("tr");
-        const lr = leftRows[r] || { a: "", b: "" };
-
-        // Col D value
-        let dText = "";
-        let dClass = "";
-        if (r === 0) {
-          dText = "Savings";
-        } else if (r - 1 < state.ledger.length) {
-          const val = state.ledger[r - 1];
-          dText = fmtPlain(val);
-          dClass = `num ${val < 0 ? "neg" : ""}`;
-        }
-
-        const dRef = `D${r + 1}`;
-        if (dRef === selectedCell) dClass += " selected-cell";
-
-        tr.innerHTML = `
-          <td class="row-num">${r + 1}</td>
-          <td class="${lr.aBold ? "bold" : ""} ${lr.underline ? "underline-bottom" : ""}">${lr.a}</td>
-          <td class="${lr.bNum ? "num" : ""} ${lr.bBold ? "bold" : ""} ${lr.underline ? "underline-bottom" : ""}">${lr.b}</td>
-          <td></td>
-          <td class="${dClass}" data-ref="${dRef}">${dText}</td>
-          <td></td>
-          <td></td>
+      shuffledDeck.forEach((prof, idx) => {
+        const card = document.createElement("div");
+        card.className = "mystery-card";
+        card.dataset.idx = idx;
+        card.innerHTML = `
+          <div class="mystery-card-inner">
+            <div class="card-face card-back">
+              <div style="font-size:2rem; margin-bottom:6px;">🎴</div>
+              <div style="font-size:0.82rem; font-weight:900; color:#e0e7ff;">PROFESSION</div>
+              <div style="font-size:0.68rem; color:#a5b4fc;">Click to Draw</div>
+            </div>
+            <div class="card-face card-front" id="card-front-${idx}">
+              <div>
+                <div style="font-size:0.66rem; font-weight:900; color:#4ade80;" id="card-owner-${idx}">YOUR CARD</div>
+                <div style="font-size:1rem; font-weight:900; margin-top:2px;">${prof.icon} ${prof.role}</div>
+              </div>
+              <div style="font-size:0.72rem; color:#cbd5e1; line-height:1.35;">
+                Salary: <strong>$${prof.salary.toLocaleString()}</strong><br/>
+                Savings: <strong>$${prof.savings.toLocaleString()}</strong>
+              </div>
+            </div>
+          </div>
         `;
 
-        tr.querySelector(`td[data-ref="${dRef}"]`).onclick = () => {
-          selectedCell = dRef;
-          renderSheet();
+        card.onclick = () => {
+          if (humanPickedCardIdx !== null) return;
+          humanPickedCardIdx = idx;
+          card.classList.add("flipped");
+          document.getElementById(`card-owner-${idx}`).textContent = "★ YOUR PROFESSION";
+
+          // Pick random cards for AI players
+          const remaining = shuffledDeck.map((_, i) => i).filter((i) => i !== idx);
+          aiPickedIndices = shuffle(remaining).slice(0, selectedPlayerCount - 1);
+          aiPickedIndices.forEach((aiCardIdx, aiNum) => {
+            const aiEl = grid.children[aiCardIdx];
+            aiEl.classList.add("flipped");
+            document.getElementById(`card-front-${aiCardIdx}`).classList.add("ai-picked");
+            const ownerTag = document.getElementById(`card-owner-${aiCardIdx}`);
+            ownerTag.textContent = `🤖 AI ${aiNum + 1}`;
+            ownerTag.style.color = "#94a3b8";
+          });
+
+          document.getElementById("pick-instruction").innerHTML =
+            `✅ You drew <strong>${prof.icon} ${prof.role}</strong>! Click <strong>Start Game</strong> to enter the board.`;
+          document.getElementById("btn-start-game").disabled = false;
         };
 
-        tbody.appendChild(tr);
-      }
-
-      // Render owned assets list below sheet
-      const pList = document.getElementById("portfolio-list");
-      document.getElementById("portfolio-total-label").textContent = `Total Asset Value: ${fmtMoney(assetVal)}`;
-      pList.innerHTML = "";
-      if (state.assets.length === 0) {
-        pList.innerHTML = `<div style="font-size:0.74rem; color:#64748b;">No assets yet — land on green DEAL spaces to buy cash-flowing investments!</div>`;
-      } else {
-        state.assets.forEach((a) => {
-          const row = document.createElement("div");
-          row.className = "asset-chip";
-          const detail = a.type === "stock" && a.symbol !== "INDEX"
-            ? `${a.shares} shares of ${a.symbol} ($${a.price}/sh)`
-            : `Value: ${fmtMoney(a.cost)} • Passive: +${fmtMoney(a.cashflow)}/mo`;
-          row.innerHTML = `
-            <div>
-              <strong>${a.name}</strong>
-              <div style="font-size:0.68rem; color:#64748b;">${detail}</div>
-            </div>
-            <span style="color:#16a34a; font-weight:800;">+${fmtMoney(a.cashflow)}/mo</span>
-          `;
-          pList.appendChild(row);
-        });
-      }
+        grid.appendChild(card);
+      });
     }
 
-    function updateEscapeProgress() {
-      const passive = getPassiveIncome();
-      const expense = getTotalExpense();
-      const pct = Math.min(100, Math.round((passive / Math.max(1, expense)) * 100));
-      document.getElementById("escape-ratio-text").textContent = `${fmtMoney(passive)} / ${fmtMoney(expense)} (${pct}%)`;
-      document.getElementById("escape-progress-fill").style.width = `${pct}%`;
+    document.querySelectorAll("#player-count-btns .count-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#player-count-btns .count-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedPlayerCount = parseInt(btn.dataset.count, 10);
+        buildSetupDeck();
+      };
+    });
 
-      if (!state.onFastTrack && passive > expense) {
-        state.onFastTrack = true;
-        state.ftStartCashflow = passive * 100;
-        recordLedger(state.ftStartCashflow, "Fast Track Entry Bonus");
-        document.getElementById("track-badge").textContent = "FAST TRACK 🏆";
-        document.getElementById("track-badge").style.background = "#eab308";
-        document.getElementById("track-badge").style.color = "#111827";
-        logEvent(`🎉 <strong>YOU ESCAPED THE RAT RACE!</strong> Passive income (${fmtMoney(passive)}) exceeds expenses (${fmtMoney(expense)})! Welcome to the <strong>FAST TRACK</strong>!`);
-      }
+    // =========================================================================
+    // 4. GAME STATE, PLAYERS & FINANCIAL CALCULATIONS
+    // =========================================================================
+    let game = null;
+    let floatingPopups = [];
+
+    function fmt(n) {
+      return "$" + Math.round(n).toLocaleString("en-US");
+    }
+
+    function createPlayer(id, name, isHuman, prof, color) {
+      return {
+        id,
+        name,
+        isHuman,
+        color,
+        prof,
+        cash: prof.savings,
+        salary: prof.salary,
+        taxes: prof.taxes,
+        otherExp: prof.otherExp,
+        mortgage: prof.mortgage,
+        mortgagePay: prof.mortgagePay,
+        carLoan: prof.carLoan,
+        carPay: prof.carPay,
+        cc: prof.cc,
+        ccPay: prof.ccPay,
+        bankLoan: 0,
+        babies: 0,
+        assets: [], // { id, name, kind, cost, mortgage, cashflow }
+        stocks: {}, // { OK4U: { shares: 100, avgPrice: 10 } }
+        pos: 0,
+        visualPos: 0,
+        onFastTrack: false,
+        ftPos: 0,
+        ftVisualPos: 0,
+        ftBaseCashflow: 0,
+        charityTurns: 0,
+        txLog: [`+${fmt(prof.savings)} Start`]
+      };
+    }
+
+    function getPassiveIncome(p) {
+      return p.assets.reduce((sum, a) => sum + a.cashflow, 0);
+    }
+
+    function getTotalIncome(p) {
+      return p.salary + getPassiveIncome(p);
+    }
+
+    function getTotalExpenses(p) {
+      const loanPay = Math.round(p.bankLoan * 0.1);
+      const kidsPay = p.babies * p.prof.kidCost;
+      return p.taxes + p.otherExp + p.mortgagePay + p.carPay + p.ccPay + loanPay + kidsPay;
+    }
+
+    function getPayday(p) {
+      return getTotalIncome(p) - getTotalExpenses(p);
+    }
+
+    function addCash(p, amount, label) {
+      p.cash += amount;
+      const sign = amount >= 0 ? "+" : "-";
+      p.txLog.unshift(`${sign}${fmt(Math.abs(amount))} ${label}`);
+      if (p.txLog.length > 14) p.txLog.pop();
+
+      floatingPopups.push({
+        player: p,
+        text: `${sign}${fmt(Math.abs(amount))}`,
+        color: amount >= 0 ? "#4ade80" : "#f87171",
+        alpha: 1,
+        dy: 0
+      });
+    }
+
+    document.getElementById("btn-start-game").onclick = () => {
+      const humanName = (document.getElementById("player-name-input").value || "Player 1").trim();
+      const players = [];
+      players.push(createPlayer(0, humanName, true, shuffledDeck[humanPickedCardIdx], PLAYER_COLORS[0]));
+
+      const aiNames = ["Bot Maya", "Bot Alex", "Bot Sam"];
+      aiPickedIndices.forEach((cardIdx, i) => {
+        players.push(createPlayer(i + 1, aiNames[i], false, shuffledDeck[cardIdx], PLAYER_COLORS[i + 1]));
+      });
+
+      game = {
+        players,
+        turnIdx: 0,
+        animating: false
+      };
+
+      document.getElementById("setup-screen").classList.add("hidden");
+      setFeed(`🎮 Game started! <strong>${humanName} (${players[0].prof.role})</strong> — roll the dice to start!`);
+      renderAll();
+    };
+
+    document.getElementById("btn-restart-lobby").onclick = () => {
+      document.getElementById("setup-screen").classList.remove("hidden");
+      buildSetupDeck();
+    };
+
+    function setFeed(html) {
+      document.getElementById("feed-banner").innerHTML = html;
     }
 
     // =========================================================================
-    // 6. CANVAS BOARD RENDERER (RAT RACE + OUTER FAST TRACK)
+    // 5. RENDER TOP PLAYERS HUD & HUMAN DIGITAL FINANCIAL SHEET
     // =========================================================================
-    const canvas = document.getElementById("board-canvas");
+    function renderTopPlayersHUD() {
+      const strip = document.getElementById("players-strip");
+      strip.innerHTML = "";
+
+      game.players.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = `player-hud-card ${idx === game.turnIdx ? "active-turn" : ""}`;
+
+        const stockEntries = Object.entries(p.stocks).filter(([, s]) => s.shares > 0);
+        const stocksHtml = stockEntries.length === 0
+          ? `<span style="font-size:0.64rem; color:#64748b;">No stocks</span>`
+          : stockEntries.map(([sym, s]) => `<span class="stock-mini-tag">${sym}: ${s.shares}sh</span>`).join("");
+
+        card.innerHTML = `
+          <div class="hud-top-row">
+            <span>
+              <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:${p.color}; margin-right:4px;"></span>
+              ${p.name} ${p.isHuman ? "(You)" : ""}
+            </span>
+            <span style="font-size:0.68rem; color:#94a3b8;">${p.prof.icon} ${p.prof.role}</span>
+          </div>
+          <div class="hud-money-row">
+            <span>Cash: ${fmt(p.cash)}</span>
+            <span style="color:#facc15;">Passive: ${fmt(getPassiveIncome(p))}/mo</span>
+          </div>
+          <div class="hud-stocks-row">${stocksHtml}</div>
+        `;
+        strip.appendChild(card);
+      });
+    }
+
+    function renderDigitalSheet() {
+      const me = game.players[0];
+      const passive = getPassiveIncome(me);
+      const totalInc = getTotalIncome(me);
+      const totalExp = getTotalExpenses(me);
+      const payday = getPayday(me);
+
+      document.getElementById("stmt-player-header").textContent = `${me.prof.icon} ${me.name} — ${me.prof.role}`;
+      document.getElementById("stmt-cash-display").textContent = `Cash: ${fmt(me.cash)}`;
+
+      document.getElementById("val-salary").textContent = fmt(me.salary);
+      document.getElementById("val-passive").textContent = fmt(passive);
+      document.getElementById("val-total-income").textContent = fmt(totalInc);
+
+      document.getElementById("val-expenses").textContent = fmt(totalExp);
+      document.getElementById("val-kids").textContent = me.babies;
+      document.getElementById("val-kid-cost").textContent = fmt(me.babies * me.prof.kidCost);
+      document.getElementById("val-payday").textContent = fmt(payday);
+
+      // Liabilities
+      document.getElementById("val-mortgage").textContent = fmt(me.mortgage);
+      document.getElementById("val-car").textContent = fmt(me.carLoan);
+      document.getElementById("val-cc").textContent = fmt(me.cc);
+      document.getElementById("val-bank-loan").textContent = fmt(me.bankLoan);
+
+      document.getElementById("btn-pay-car").disabled = me.carLoan <= 0 || me.cash < 1000;
+      document.getElementById("btn-pay-cc").disabled = me.cc <= 0 || me.cash < 1000;
+      document.getElementById("btn-pay-loan").disabled = me.bankLoan <= 0 || me.cash < 1000;
+
+      // Assets & Stocks list
+      const assetsBox = document.getElementById("assets-container");
+      assetsBox.innerHTML = "";
+      let totalAssetVal = 0;
+
+      me.assets.forEach((a) => {
+        totalAssetVal += a.cost;
+        const row = document.createElement("div");
+        row.className = "asset-list-item";
+        row.innerHTML = `
+          <div>
+            <strong>${a.name}</strong>
+            <div style="font-size:0.66rem; color:#94a3b8;">Cost: ${fmt(a.cost)}</div>
+          </div>
+          <span class="mono pos">+${fmt(a.cashflow)}/mo</span>
+        `;
+        assetsBox.appendChild(row);
+      });
+
+      Object.entries(me.stocks).forEach(([sym, s]) => {
+        if (s.shares <= 0) return;
+        const val = s.shares * s.avgPrice;
+        totalAssetVal += val;
+        const row = document.createElement("div");
+        row.className = "asset-list-item";
+        row.innerHTML = `
+          <div>
+            <strong>📈 ${sym} Stock</strong>
+            <div style="font-size:0.66rem; color:#7dd3fc;">${s.shares} shares @ ${fmt(s.avgPrice)}/sh</div>
+          </div>
+          <span class="mono gold">${fmt(val)}</span>
+        `;
+        assetsBox.appendChild(row);
+      });
+
+      if (assetsBox.children.length === 0) {
+        assetsBox.innerHTML = `<div style="font-size:0.74rem; color:#64748b;">No assets or stocks yet. Land on green DEAL spaces!</div>`;
+      }
+      document.getElementById("val-asset-total").textContent = fmt(totalAssetVal);
+
+      // Escape Rat Race progress bar
+      const pct = Math.min(100, Math.round((passive / Math.max(1, totalExp)) * 100));
+      document.getElementById("escape-progress-label").textContent = `${fmt(passive)} / ${fmt(totalExp)} (${pct}%)`;
+      document.getElementById("escape-fill-bar").style.width = `${pct}%`;
+
+      if (!me.onFastTrack && passive > totalExp) {
+        me.onFastTrack = true;
+        me.ftBaseCashflow = passive * 100;
+        addCash(me, me.ftBaseCashflow, "Fast Track Entry!");
+        document.getElementById("track-status-label").textContent = "🏆 FAST TRACK";
+        document.getElementById("track-status-label").style.color = "#facc15";
+        setFeed(`🎉 <strong>${me.name} ESCAPED THE RAT RACE!</strong> Passive income (${fmt(passive)}) > Expenses (${fmt(totalExp)})!`);
+      }
+
+      // Transaction log strip
+      const strip = document.getElementById("tx-history-strip");
+      strip.innerHTML = me.txLog.map((t) => {
+        const cls = t.startsWith("+") ? "pos" : "neg";
+        return `<span class="tx-chip ${cls}">${t}</span>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderTopPlayersHUD();
+      renderDigitalSheet();
+    }
+
+    // =========================================================================
+    // 6. ANIMATED 60FPS CANVAS BOARD
+    // =========================================================================
+    const canvas = document.getElementById("cashflow-board");
     const ctx = canvas.getContext("2d");
 
-    function drawBoard() {
+    function boardLoop() {
+      if (game) {
+        // Smooth token interpolation
+        game.players.forEach((p) => {
+          if (!p.onFastTrack) {
+            let diff = p.pos - p.visualPos;
+            if (diff < -12) diff += RAT_RACE.length;
+            if (diff > 12) diff -= RAT_RACE.length;
+            p.visualPos = (p.visualPos + diff * 0.18 + RAT_RACE.length) % RAT_RACE.length;
+          } else {
+            let diff = p.ftPos - p.ftVisualPos;
+            if (diff < -6) diff += FAST_TRACK.length;
+            p.ftVisualPos = (p.ftVisualPos + diff * 0.18 + FAST_TRACK.length) % FAST_TRACK.length;
+          }
+        });
+        drawBoardCanvas();
+      }
+      requestAnimationFrame(boardLoop);
+    }
+
+    function drawBoardCanvas() {
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
       const cy = h / 2;
       ctx.clearRect(0, 0, w, h);
 
-      // Outer Fast Track Ring
-      const ftCount = FAST_TRACK_SPACES.length;
+      const me = game.players[0];
+
+      // Outer Fast Track
+      const ftCount = FAST_TRACK.length;
       const ftR1 = 236;
       const ftR2 = 290;
       for (let i = 0; i < ftCount; i++) {
         const a0 = (i / ftCount) * Math.PI * 2 - Math.PI / 2;
         const a1 = ((i + 1) / ftCount) * Math.PI * 2 - Math.PI / 2;
-        const sp = FAST_TRACK_SPACES[i];
+        const sp = FAST_TRACK[i];
 
         ctx.beginPath();
         ctx.arc(cx, cy, ftR2, a0, a1);
         ctx.arc(cx, cy, ftR1, a1, a0, true);
         ctx.closePath();
-        ctx.fillStyle = state.onFastTrack ? sp.color : "#1e2438";
+        ctx.fillStyle = me.onFastTrack ? sp.color : "#141c2e";
         ctx.fill();
-        ctx.strokeStyle = "#0f172a";
+        ctx.strokeStyle = "#090d16";
         ctx.lineWidth = 2;
         ctx.stroke();
 
@@ -890,21 +1235,22 @@
         ctx.save();
         ctx.translate(tx, ty);
         ctx.rotate(mid + Math.PI / 2);
-        ctx.fillStyle = state.onFastTrack ? sp.text : "#64748b";
-        ctx.font = "800 9px Inter, sans-serif";
+        ctx.fillStyle = me.onFastTrack ? sp.text : "#475569";
+        ctx.font = "800 8.5px Inter, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(sp.label, 0, 3);
         ctx.restore();
       }
 
-      // Inner Rat Race Ring
-      const rrCount = RAT_RACE_SPACES.length;
+      // Inner Rat Race
+      const rrCount = RAT_RACE.length;
       const rrR1 = 152;
       const rrR2 = 224;
       for (let i = 0; i < rrCount; i++) {
         const a0 = (i / rrCount) * Math.PI * 2 - Math.PI / 2;
         const a1 = ((i + 1) / rrCount) * Math.PI * 2 - Math.PI / 2;
-        const sp = RAT_RACE_SPACES[i];
+        const sp = RAT_RACE[i];
+        const isCurrentSpace = !me.onFastTrack && me.pos === i;
 
         ctx.beginPath();
         ctx.arc(cx, cy, rrR2, a0, a1);
@@ -912,8 +1258,8 @@
         ctx.closePath();
         ctx.fillStyle = sp.color;
         ctx.fill();
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = isCurrentSpace ? "#ffffff" : "#090d16";
+        ctx.lineWidth = isCurrentSpace ? 3 : 2;
         ctx.stroke();
 
         const mid = (a0 + a1) / 2;
@@ -929,394 +1275,502 @@
         ctx.restore();
       }
 
-      // AI Token (Rat Race)
-      const aiAngle = ((state.ai.pos + 0.35) / rrCount) * Math.PI * 2 - Math.PI / 2;
-      const aix = cx + Math.cos(aiAngle) * 174;
-      const aiy = cy + Math.sin(aiAngle) * 174;
-      ctx.beginPath();
-      ctx.arc(aix, aiy, 10, 0, Math.PI * 2);
-      ctx.fillStyle = "#f43f5e";
-      ctx.fill();
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Draw Player Pawns
+      game.players.forEach((p, idx) => {
+        let px, py;
+        if (!p.onFastTrack) {
+          const angle = ((p.visualPos + 0.5) / rrCount) * Math.PI * 2 - Math.PI / 2;
+          const radius = 166 + idx * 13;
+          px = cx + Math.cos(angle) * radius;
+          py = cy + Math.sin(angle) * radius;
+        } else {
+          const angle = ((p.ftVisualPos + 0.5) / ftCount) * Math.PI * 2 - Math.PI / 2;
+          px = cx + Math.cos(angle) * 263;
+          py = cy + Math.sin(angle) * 263;
+        }
 
-      // Player Token
-      if (!state.onFastTrack) {
-        const pAngle = ((state.spaceIdx + 0.65) / rrCount) * Math.PI * 2 - Math.PI / 2;
-        const px = cx + Math.cos(pAngle) * 202;
-        const py = cy + Math.sin(pAngle) * 202;
         ctx.beginPath();
-        ctx.arc(px, py, 12, 0, Math.PI * 2);
-        ctx.fillStyle = "#38bdf8";
+        ctx.arc(px, py, p.isHuman ? 11 : 9, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
         ctx.fill();
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.5;
         ctx.stroke();
-      } else {
-        const fAngle = ((state.fastTrackIdx + 0.5) / ftCount) * Math.PI * 2 - Math.PI / 2;
-        const px = cx + Math.cos(fAngle) * 263;
-        const py = cy + Math.sin(fAngle) * 263;
-        ctx.beginPath();
-        ctx.arc(px, py, 13, 0, Math.PI * 2);
-        ctx.fillStyle = "#facc15";
-        ctx.fill();
-        ctx.strokeStyle = "#111827";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-    }
 
-    function renderAll() {
-      renderSheet();
-      updateEscapeProgress();
-      drawBoard();
-    }
-
-    // =========================================================================
-    // 7. DICE ROLL, SPACE EVENTS & INTERACTIVE CARD MODALS
-    // =========================================================================
-    function showCardModal({ badge, badgeBg, title, desc, statsHtml, buttons }) {
-      const m = document.getElementById("card-modal");
-      const b = document.getElementById("modal-badge");
-      b.textContent = badge;
-      b.style.background = badgeBg;
-      document.getElementById("modal-title").textContent = title;
-      document.getElementById("modal-desc").textContent = desc;
-      document.getElementById("modal-stats").innerHTML = statsHtml;
-
-      const act = document.getElementById("modal-actions");
-      act.innerHTML = "";
-      buttons.forEach((btnSpec) => {
-        const btn = document.createElement("button");
-        btn.className = `pill-btn ${btnSpec.primary ? "primary" : ""}`;
-        btn.textContent = btnSpec.label;
-        btn.disabled = !!btnSpec.disabled;
-        btn.onclick = () => {
-          m.classList.add("hidden");
-          btnSpec.onClick();
-          finishPlayerTurn();
-        };
-        act.appendChild(btn);
+        p.lastScreenX = px;
+        p.lastScreenY = py;
       });
-      m.classList.remove("hidden");
+
+      // Floating +$$$ / -$$$ Popups over Tokens
+      floatingPopups = floatingPopups.filter((fp) => fp.alpha > 0.02);
+      floatingPopups.forEach((fp) => {
+        fp.dy -= 0.7;
+        fp.alpha -= 0.014;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fp.alpha);
+        ctx.font = "900 14px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = fp.color;
+        ctx.fillText(fp.text, fp.player.lastScreenX || cx, (fp.player.lastScreenY || cy) - 14 + fp.dy);
+        ctx.restore();
+      });
     }
 
-    function handleRatRaceSpace(sp) {
+    // =========================================================================
+    // 7. MODALS, STOCK BUYING & CROSS-PLAYER STOCK SELLING
+    // =========================================================================
+    function openEventModal({ tag, tagBg, title, desc, gridHtml, buttons }) {
+      const backdrop = document.getElementById("event-modal");
+      const tagEl = document.getElementById("m-tag");
+      tagEl.textContent = tag;
+      tagEl.style.background = tagBg;
+      document.getElementById("m-title").textContent = title;
+      document.getElementById("m-desc").textContent = desc;
+      document.getElementById("m-grid").innerHTML = gridHtml;
+
+      const btnsEl = document.getElementById("m-btns");
+      btnsEl.innerHTML = "";
+      buttons.forEach((b) => {
+        const el = document.createElement("button");
+        el.className = `action-btn ${b.primary ? "primary" : ""}`;
+        el.textContent = b.label;
+        el.disabled = !!b.disabled;
+        el.onclick = () => {
+          backdrop.classList.add("hidden");
+          b.onClick();
+        };
+        btnsEl.appendChild(el);
+      });
+      backdrop.classList.remove("hidden");
+    }
+
+    function promptHumanStockSaleIfOwned(symbol, marketPrice, buyerPlayer, onDone) {
+      const me = game.players[0];
+      const holding = me.stocks[symbol];
+      if (!holding || holding.shares <= 0) {
+        onDone();
+        return;
+      }
+
+      const totalPayout = holding.shares * marketPrice;
+      const profit = totalPayout - holding.shares * holding.avgPrice;
+
+      openEventModal({
+        tag: "📈 STOCK MARKET ALERT",
+        tagBg: "#2563eb",
+        title: `${buyerPlayer.name} triggered ${symbol} @ ${fmt(marketPrice)}/sh!`,
+        desc: `Because ${buyerPlayer.name} drew ${symbol} at ${fmt(marketPrice)}/share, you can sell your ${holding.shares} shares right now for instant cash!`,
+        gridHtml: `
+          <div><strong>Your Shares:</strong> ${holding.shares} ${symbol}</div>
+          <div><strong>Avg Buy Price:</strong> ${fmt(holding.avgPrice)}/sh</div>
+          <div><strong>Sale Payout:</strong> <span class="pos">${fmt(totalPayout)}</span></div>
+          <div><strong>Net Profit:</strong> <span class="${profit >= 0 ? "pos" : "neg"}">${profit >= 0 ? "+" : ""}${fmt(profit)}</span></div>
+        `,
+        buttons: [
+          {
+            label: `Sell All ${holding.shares} Shares (+${fmt(totalPayout)})`,
+            primary: true,
+            onClick: () => {
+              addCash(me, totalPayout, `Sold ${holding.shares} ${symbol}`);
+              delete me.stocks[symbol];
+              setFeed(`💰 Sold ${holding.shares} shares of <strong>${symbol}</strong> at ${fmt(marketPrice)}/sh for <strong>${fmt(totalPayout)}</strong>!`);
+              renderAll();
+              onDone();
+            }
+          },
+          {
+            label: "Hold Shares",
+            onClick: () => onDone()
+          }
+        ]
+      });
+    }
+
+    function handleHumanSpace(sp) {
+      const me = game.players[0];
+
       if (sp.type === "PAYDAY") {
-        const pay = getNetPayday();
-        recordLedger(pay, "Payday");
-        logEvent(`💰 Landed on <strong>PAYDAY</strong>! Collected ${fmtMoney(pay)} (added to Column D).`);
-        finishPlayerTurn();
+        const pay = getPayday(me);
+        addCash(me, pay, "Payday");
+        setFeed(`💰 Landed on <strong>PAYDAY</strong>! Collected ${fmt(pay)}.`);
+        endHumanTurn();
       } else if (sp.type === "DEAL") {
-        showCardModal({
-          badge: "OPPORTUNITY",
-          badgeBg: "#16a34a",
-          title: "Choose Deal Size",
-          desc: "Small Deals cost under $6,000 down (starter houses, condos, stocks). Big Deals require $12,000+ down for massive monthly cashflow.",
-          statsHtml: `<div><strong>Available Cash:</strong> ${fmtMoney(getCash())}</div><div><strong>Current Passive:</strong> ${fmtMoney(getPassiveIncome())}/mo</div>`,
+        openEventModal({
+          tag: "OPPORTUNITY",
+          tagBg: "#16a34a",
+          title: "Small Deal or Big Deal?",
+          desc: "Small Deals include stocks & starter rentals under $6,000 down. Big Deals require $12,000+ down for huge passive cashflow.",
+          gridHtml: `<div><strong>Your Cash:</strong> ${fmt(me.cash)}</div><div><strong>Passive Income:</strong> ${fmt(getPassiveIncome(me))}/mo</div>`,
           buttons: [
-            { label: "Small Deal", primary: true, onClick: () => drawDealCard(SMALL_DEALS) },
-            { label: "Big Deal ($12k+)", onClick: () => drawDealCard(BIG_DEALS) }
+            { label: "Small Deal", primary: true, onClick: () => drawHumanDeal(true) },
+            { label: "Big Deal ($12k+)", onClick: () => drawHumanDeal(false) }
           ]
         });
       } else if (sp.type === "DOODAD") {
-        const card = DOODAD_CARDS[Math.floor(Math.random() * DOODAD_CARDS.length)];
-        recordLedger(-card.cost, card.title);
-        logEvent(`🛍️ <strong>DOODAD (${card.title}):</strong> Spent ${fmtMoney(card.cost)} — logged as -${fmtPlain(card.cost)} in Column D!`);
-        finishPlayerTurn();
+        const d = DOODADS[Math.floor(Math.random() * DOODADS.length)];
+        addCash(me, -d.cost, d.title);
+        setFeed(`🛍️ <strong>DOODAD (${d.title}):</strong> Paid ${fmt(d.cost)}.`);
+        endHumanTurn();
       } else if (sp.type === "MARKET") {
-        const mCard = MARKET_CARDS[Math.floor(Math.random() * MARKET_CARDS.length)];
-        const matchingAssets = state.assets.filter((a) =>
-          (mCard.targetType && a.type === mCard.targetType) || (mCard.targetSymbol && a.symbol === mCard.targetSymbol)
-        );
-        const btns = [{ label: "Done", onClick: () => {} }];
-        if (matchingAssets.length > 0) {
-          const item = matchingAssets[0];
-          const payout = item.type === "stock" ? item.shares * mCard.shareOffer : (mCard.offerPrice - (item.mortgage || 0));
+        const m = MARKET_EVENTS[Math.floor(Math.random() * MARKET_EVENTS.length)];
+        const owned = me.assets.find((a) => a.kind === m.kind);
+        const btns = [{ label: "Done", onClick: () => endHumanTurn() }];
+        if (owned) {
+          const netCash = m.offer - owned.mortgage;
           btns.unshift({
-            label: `Sell ${item.name} (+${fmtMoney(payout)})`,
+            label: `Sell ${owned.name} (+${fmt(netCash)})`,
             primary: true,
             onClick: () => {
-              state.assets = state.assets.filter((x) => x.id !== item.id);
-              recordLedger(payout, `Sold ${item.name}`);
-              logEvent(`📈 Sold <strong>${item.name}</strong> to Market buyer for ${fmtMoney(payout)} net cash!`);
+              me.assets = me.assets.filter((x) => x.id !== owned.id);
+              addCash(me, netCash, `Sold ${owned.name}`);
+              setFeed(`📈 Sold <strong>${owned.name}</strong> for ${fmt(netCash)} net profit!`);
+              endHumanTurn();
             }
           });
         }
-        showCardModal({
-          badge: "MARKET EVENT",
-          badgeBg: "#2563eb",
-          title: mCard.title,
-          desc: mCard.desc,
-          statsHtml: `<div><strong>Matching Assets Owned:</strong> ${matchingAssets.length}</div><div><strong>Your Cash:</strong> ${fmtMoney(getCash())}</div>`,
+        openEventModal({
+          tag: "MARKET BUYER",
+          tagBg: "#2563eb",
+          title: m.title,
+          desc: m.desc,
+          gridHtml: `<div><strong>Matching Property:</strong> ${owned ? owned.name : "None"}</div><div><strong>Your Cash:</strong> ${fmt(me.cash)}</div>`,
           buttons: btns
         });
       } else if (sp.type === "CHARITY") {
-        const gift = Math.round(getTotalIncome() * 0.1);
-        showCardModal({
-          badge: "CHARITY",
-          badgeBg: "#ea580c",
+        const gift = Math.round(getTotalIncome(me) * 0.1);
+        openEventModal({
+          tag: "CHARITY",
+          tagBg: "#ea580c",
           title: "Donate 10% of Total Income?",
-          desc: "Donate 10% to roll 2 dice for the next 3 turns and reach Paydays twice as fast!",
-          statsHtml: `<div><strong>10% Donation:</strong> ${fmtMoney(gift)}</div><div><strong>Your Cash:</strong> ${fmtMoney(getCash())}</div>`,
+          desc: "Donate 10% to roll 2 dice for the next 3 turns!",
+          gridHtml: `<div><strong>10% Gift:</strong> ${fmt(gift)}</div><div><strong>Your Cash:</strong> ${fmt(me.cash)}</div>`,
           buttons: [
             {
-              label: `Donate ${fmtMoney(gift)}`,
+              label: `Donate ${fmt(gift)}`,
               primary: true,
-              disabled: getCash() < gift,
+              disabled: me.cash < gift,
               onClick: () => {
-                recordLedger(-gift, "Charity");
-                state.charityTurns = 3;
-                logEvent(`🧡 Donated ${fmtMoney(gift)} to Charity! Rolling 2 dice for 3 turns.`);
+                addCash(me, -gift, "Charity");
+                me.charityTurns = 3;
+                setFeed(`🧡 Donated ${fmt(gift)}! Rolling 2 dice for 3 turns.`);
+                endHumanTurn();
               }
             },
-            { label: "Pass", onClick: () => {} }
+            { label: "Pass", onClick: () => endHumanTurn() }
           ]
         });
       } else if (sp.type === "BABY") {
-        state.babies++;
-        logEvent(`👶 <strong>NEW BABY!</strong> Monthly expenses increased by $350/mo (Total Expense: ${fmtMoney(getTotalExpense())}).`);
-        renderAll();
-        finishPlayerTurn();
+        me.babies++;
+        setFeed(`👶 <strong>NEW BABY!</strong> Expenses increased by ${fmt(me.prof.kidCost)}/mo.`);
+        endHumanTurn();
       } else if (sp.type === "DOWNSIZED") {
-        const penalty = getTotalExpense();
-        recordLedger(-penalty, "Downsized");
-        logEvent(`📉 <strong>DOWNSIZED!</strong> Paid 1 month of expenses (${fmtMoney(penalty)}).`);
-        finishPlayerTurn();
+        const loss = getTotalExpenses(me);
+        addCash(me, -loss, "Downsized");
+        setFeed(`📉 <strong>DOWNSIZED!</strong> Paid 1 month of expenses (${fmt(loss)}).`);
+        endHumanTurn();
       }
     }
 
-    function drawDealCard(deck) {
-      const card = deck[Math.floor(Math.random() * deck.length)];
-      if (card.type === "stock") {
-        const maxShares = Math.floor(getCash() / card.price);
-        const buyQty = Math.min(200, Math.max(10, Math.floor(maxShares / 2)));
-        const totalCost = buyQty * card.price;
-        showCardModal({
-          badge: "STOCK OPPORTUNITY",
-          badgeBg: "#16a34a",
-          title: card.title,
-          desc: card.desc,
-          statsHtml: `<div><strong>Price/Share:</strong> $${card.price}.00</div><div><strong>Your Cash:</strong> ${fmtMoney(getCash())}</div>`,
+    function drawHumanDeal(isSmall) {
+      const me = game.players[0];
+      // 50% chance of Stock card on Small Deal
+      if (isSmall && Math.random() < 0.5) {
+        const stk = STOCK_POOL[Math.floor(Math.random() * STOCK_POOL.length)];
+        const price = stk.prices[Math.floor(Math.random() * stk.prices.length)];
+        const maxShares = Math.floor(me.cash / price);
+        const qty = Math.min(200, Math.max(10, Math.floor(maxShares / 2)));
+        const cost = qty * price;
+
+        openEventModal({
+          tag: "STOCK OPPORTUNITY",
+          tagBg: "#0284c7",
+          title: `${stk.name} (${stk.symbol}) @ ${fmt(price)}/share`,
+          desc: "Buy shares now — your sheet & top HUD update automatically, and if another player draws this stock later you can sell!",
+          gridHtml: `<div><strong>Price/Share:</strong> ${fmt(price)}</div><div><strong>Your Cash:</strong> ${fmt(me.cash)}</div>`,
           buttons: [
             {
-              label: `Buy ${buyQty} Shares (${fmtMoney(totalCost)})`,
+              label: `Buy ${qty} Shares (${fmt(cost)})`,
               primary: true,
-              disabled: getCash() < totalCost,
+              disabled: me.cash < cost,
               onClick: () => {
-                recordLedger(-totalCost, `Bought ${buyQty} ${card.symbol}`);
-                state.assets.push({
-                  id: `stk_${Date.now()}`,
-                  name: `${card.symbol} Stock`,
-                  type: "stock",
-                  symbol: card.symbol,
-                  price: card.price,
-                  shares: buyQty,
-                  cost: totalCost,
-                  cashflow: 0
-                });
-                logEvent(`📊 Bought ${buyQty} shares of <strong>${card.symbol}</strong> for ${fmtMoney(totalCost)}.`);
+                addCash(me, -cost, `Bought ${qty} ${stk.symbol}`);
+                if (!me.stocks[stk.symbol]) me.stocks[stk.symbol] = { shares: 0, avgPrice: price };
+                const prev = me.stocks[stk.symbol];
+                const newTotalShares = prev.shares + qty;
+                prev.avgPrice = Math.round(((prev.shares * prev.avgPrice) + cost) / newTotalShares);
+                prev.shares = newTotalShares;
+                setFeed(`📊 Bought ${qty} shares of <strong>${stk.symbol}</strong> @ ${fmt(price)}/sh!`);
+                endHumanTurn();
               }
             },
-            { label: "Pass", onClick: () => {} }
+            { label: "Pass", onClick: () => endHumanTurn() }
           ]
         });
       } else {
-        showCardModal({
-          badge: "REAL ESTATE / BUSINESS",
-          badgeBg: "#16a34a",
-          title: card.title,
-          desc: card.desc,
-          statsHtml: `
-            <div><strong>Total Cost:</strong> ${fmtMoney(card.cost)}</div>
-            <div><strong>Down Payment:</strong> ${fmtMoney(card.down)}</div>
-            <div><strong>Passive Cashflow:</strong> <span style="color:#4ade80;">+${fmtMoney(card.cashflow)}/mo</span></div>
-            <div><strong>Your Cash:</strong> ${fmtMoney(getCash())}</div>
+        const pool = isSmall ? REAL_ESTATE_SMALL : REAL_ESTATE_BIG;
+        const deal = pool[Math.floor(Math.random() * pool.length)];
+        openEventModal({
+          tag: isSmall ? "SMALL DEAL" : "BIG DEAL",
+          tagBg: "#16a34a",
+          title: deal.title,
+          desc: deal.desc,
+          gridHtml: `
+            <div><strong>Total Cost:</strong> ${fmt(deal.cost)}</div>
+            <div><strong>Down Payment:</strong> ${fmt(deal.down)}</div>
+            <div><strong>Cashflow:</strong> <span class="pos">+${fmt(deal.cashflow)}/mo</span></div>
+            <div><strong>Your Cash:</strong> ${fmt(me.cash)}</div>
           `,
           buttons: [
             {
-              label: `Buy (${fmtMoney(card.down)} Down)`,
+              label: `Buy (${fmt(deal.down)} Down)`,
               primary: true,
-              disabled: getCash() < card.down,
+              disabled: me.cash < deal.down,
               onClick: () => {
-                recordLedger(-card.down, card.title);
-                state.assets.push({
-                  id: `ast_${Date.now()}`,
-                  name: card.title,
-                  type: card.type,
-                  cost: card.cost,
-                  mortgage: card.mortgage,
-                  cashflow: card.cashflow
-                });
-                logEvent(`🏠 Bought <strong>${card.title}</strong>! Passive income jumped by +${fmtMoney(card.cashflow)}/mo!`);
+                addCash(me, -deal.down, deal.title);
+                me.assets.push({ id: `a_${Date.now()}`, name: deal.title, kind: deal.kind, cost: deal.cost, mortgage: deal.mortgage, cashflow: deal.cashflow });
+                setFeed(`🏠 Bought <strong>${deal.title}</strong>! Passive income +${fmt(deal.cashflow)}/mo.`);
+                endHumanTurn();
               }
             },
-            { label: "Pass", onClick: () => {} }
+            { label: "Pass", onClick: () => endHumanTurn() }
           ]
         });
       }
     }
 
-    function handleFastTrackSpace(sp) {
+    function handleHumanFastTrack(sp) {
+      const me = game.players[0];
       if (sp.type === "CASHFLOW_DAY") {
-        const payout = state.ftStartCashflow + getPassiveIncome();
-        recordLedger(payout, "Fast Track Cashflow Day");
-        logEvent(`💎 <strong>FAST TRACK CASHFLOW DAY!</strong> Collected ${fmtMoney(payout)}!`);
-        finishPlayerTurn();
+        const pay = me.ftBaseCashflow + getPassiveIncome(me);
+        addCash(me, pay, "Fast Track Payday");
+        setFeed(`💎 <strong>CASHFLOW DAY!</strong> Collected ${fmt(pay)}!`);
+        endHumanTurn();
       } else if (sp.type === "DREAM") {
-        showCardModal({
-          badge: "YOUR DREAM GOAL 🏆",
-          badgeBg: "#eab308",
+        openEventModal({
+          tag: "YOUR DREAM GOAL 🏆",
+          tagBg: "#eab308",
           title: sp.label,
-          desc: "Purchase your Dream on the Fast Track to win the entire game!",
-          statsHtml: `<div><strong>Dream Cost:</strong> ${fmtMoney(sp.cost)}</div><div><strong>Your Cash:</strong> ${fmtMoney(getCash())}</div>`,
+          desc: "Buy your Fast Track Dream to win the game!",
+          gridHtml: `<div><strong>Dream Price:</strong> ${fmt(sp.cost)}</div><div><strong>Your Cash:</strong> ${fmt(me.cash)}</div>`,
           buttons: [
             {
-              label: `Buy Dream & WIN (${fmtMoney(sp.cost)})`,
+              label: `Buy Dream & WIN (${fmt(sp.cost)})`,
               primary: true,
-              disabled: getCash() < sp.cost,
+              disabled: me.cash < sp.cost,
               onClick: () => {
-                recordLedger(-sp.cost, `DREAM: ${sp.label}`);
-                alert(`🏆 CONGRATULATIONS ${state.playerName}! You escaped the Rat Race and bought your Dream (${sp.label})!`);
+                addCash(me, -sp.cost, `DREAM: ${sp.label}`);
+                alert(`🏆 YOU WON CASHFLOW! ${me.name} escaped the Rat Race and bought ${sp.label}!`);
+                endHumanTurn();
               }
             },
-            { label: "Keep Rolling", onClick: () => {} }
+            { label: "Keep Playing", onClick: () => endHumanTurn() }
           ]
         });
       } else if (sp.type === "FT_BIZ") {
-        showCardModal({
-          badge: "FAST TRACK BUSINESS",
-          badgeBg: "#2563eb",
+        openEventModal({
+          tag: "FAST TRACK BUSINESS",
+          tagBg: "#2563eb",
           title: sp.label,
-          desc: "Acquire a high-yield Fast Track enterprise to supercharge your Cashflow Days.",
-          statsHtml: `<div><strong>Investment:</strong> ${fmtMoney(sp.cost)}</div><div><strong>Monthly Cashflow:</strong> +${fmtMoney(sp.cashflow)}</div>`,
+          desc: "Invest in a Fast Track business for massive Cashflow Days.",
+          gridHtml: `<div><strong>Cost:</strong> ${fmt(sp.cost)}</div><div><strong>Cashflow:</strong> +${fmt(sp.cashflow)}/mo</div>`,
           buttons: [
             {
-              label: `Invest (${fmtMoney(sp.cost)})`,
+              label: `Invest (${fmt(sp.cost)})`,
               primary: true,
-              disabled: getCash() < sp.cost,
+              disabled: me.cash < sp.cost,
               onClick: () => {
-                recordLedger(-sp.cost, sp.label);
-                state.assets.push({ id: `ft_${Date.now()}`, name: sp.label, type: "ft", cost: sp.cost, cashflow: sp.cashflow });
-                logEvent(`🚀 Acquired <strong>${sp.label}</strong> (+${fmtMoney(sp.cashflow)}/mo)!`);
+                addCash(me, -sp.cost, sp.label);
+                me.assets.push({ id: `ft_${Date.now()}`, name: sp.label, kind: "ft", cost: sp.cost, mortgage: 0, cashflow: sp.cashflow });
+                setFeed(`🚀 Bought <strong>${sp.label}</strong> (+${fmt(sp.cashflow)}/mo)!`);
+                endHumanTurn();
               }
             },
-            { label: "Pass", onClick: () => {} }
+            { label: "Pass", onClick: () => endHumanTurn() }
           ]
         });
       } else {
-        const loss = Math.round(getCash() * 0.25);
-        recordLedger(-loss, "Tax Audit");
-        logEvent(`🧾 <strong>TAX AUDIT!</strong> Paid ${fmtMoney(loss)}.`);
-        finishPlayerTurn();
+        const loss = Math.round(me.cash * 0.25);
+        addCash(me, -loss, "Tax Audit");
+        setFeed(`🧾 <strong>TAX AUDIT!</strong> Paid ${fmt(loss)}.`);
+        endHumanTurn();
       }
     }
 
-    function finishPlayerTurn() {
-      // Simulate AI Rival turn
-      const aiRoll = 1 + Math.floor(Math.random() * 6);
-      state.ai.pos = (state.ai.pos + aiRoll) % RAT_RACE_SPACES.length;
-      const aiSp = RAT_RACE_SPACES[state.ai.pos];
-      if (aiSp.type === "PAYDAY") state.ai.cash += 1600;
-      else if (aiSp.type === "DEAL" && state.ai.cash >= 4000) {
-        state.ai.cash -= 4000;
-        state.ai.passive += 350;
-      }
-      document.getElementById("ai-status-text").textContent =
-        `🤖 AI Rival: ${fmtMoney(state.ai.cash)} Cash • ${fmtMoney(state.ai.passive)}/mo Passive`;
-
-      state.turnLock = false;
-      document.getElementById("btn-roll-dice").disabled = false;
+    // =========================================================================
+    // 8. TURN ENGINE & AI TURNS (INCLUDING CROSS-PLAYER STOCK TRIGGERS)
+    // =========================================================================
+    function endHumanTurn() {
       renderAll();
+      if (game.players.length === 1) {
+        unlockHumanRoll();
+        return;
+      }
+      runAITurns(1);
     }
 
-    document.getElementById("btn-roll-dice").onclick = () => {
-      if (state.turnLock) return;
-      state.turnLock = true;
-      document.getElementById("btn-roll-dice").disabled = true;
+    function runAITurns(aiIdx) {
+      if (aiIdx >= game.players.length) {
+        game.turnIdx = 0;
+        renderAll();
+        unlockHumanRoll();
+        return;
+      }
 
-      const useTwo = state.onFastTrack || state.charityTurns > 0;
-      if (state.charityTurns > 0) state.charityTurns--;
+      game.turnIdx = aiIdx;
+      const ai = game.players[aiIdx];
+      document.getElementById("turn-badge").textContent = `${ai.name.toUpperCase()}'S TURN`;
+      renderTopPlayersHUD();
+
+      setTimeout(() => {
+        const roll = 1 + Math.floor(Math.random() * 6);
+        const oldPos = ai.pos;
+        const newPos = (oldPos + roll) % RAT_RACE.length;
+        const passedPay = [0, 6, 12, 18].some((pIdx) =>
+          oldPos < newPos ? (pIdx > oldPos && pIdx < newPos) : (pIdx > oldPos || pIdx < newPos)
+        );
+        if (passedPay) addCash(ai, getPayday(ai), "Payday");
+        ai.pos = newPos;
+
+        const sp = RAT_RACE[newPos];
+        if (sp.type === "PAYDAY") {
+          addCash(ai, getPayday(ai), "Payday");
+          setFeed(`🤖 <strong>${ai.name}</strong> rolled ${roll} and landed on Payday (+${fmt(getPayday(ai))}).`);
+          renderAll();
+          runAITurns(aiIdx + 1);
+        } else if (sp.type === "DEAL") {
+          // AI either draws a Stock or Real Estate
+          if (Math.random() < 0.55) {
+            const stk = STOCK_POOL[Math.floor(Math.random() * STOCK_POOL.length)];
+            const price = stk.prices[Math.floor(Math.random() * stk.prices.length)];
+            const buyQty = Math.min(100, Math.floor(ai.cash / price));
+            if (buyQty >= 10) {
+              addCash(ai, -(buyQty * price), `Bought ${stk.symbol}`);
+              if (!ai.stocks[stk.symbol]) ai.stocks[stk.symbol] = { shares: 0, avgPrice: price };
+              ai.stocks[stk.symbol].shares += buyQty;
+              ai.stocks[stk.symbol].avgPrice = price;
+              setFeed(`🤖 <strong>${ai.name}</strong> drew <strong>${stk.symbol} @ ${fmt(price)}/sh</strong> and bought ${buyQty} shares!`);
+            } else {
+              setFeed(`🤖 <strong>${ai.name}</strong> drew <strong>${stk.symbol} @ ${fmt(price)}/sh</strong>.`);
+            }
+            renderAll();
+            // Check if human player owns this stock so they can sell!
+            promptHumanStockSaleIfOwned(stk.symbol, price, ai, () => {
+              runAITurns(aiIdx + 1);
+            });
+          } else {
+            const deal = REAL_ESTATE_SMALL[Math.floor(Math.random() * REAL_ESTATE_SMALL.length)];
+            if (ai.cash >= deal.down) {
+              addCash(ai, -deal.down, deal.title);
+              ai.assets.push({ id: `ai_${Date.now()}`, name: deal.title, kind: deal.kind, cost: deal.cost, mortgage: deal.mortgage, cashflow: deal.cashflow });
+              setFeed(`🤖 <strong>${ai.name}</strong> bought <strong>${deal.title}</strong> (+${fmt(deal.cashflow)}/mo).`);
+            } else {
+              setFeed(`🤖 <strong>${ai.name}</strong> passed on ${deal.title}.`);
+            }
+            renderAll();
+            runAITurns(aiIdx + 1);
+          }
+        } else if (sp.type === "DOODAD") {
+          const d = DOODADS[Math.floor(Math.random() * DOODADS.length)];
+          addCash(ai, -d.cost, d.title);
+          setFeed(`🤖 <strong>${ai.name}</strong> hit a Doodad (${d.title}: -${fmt(d.cost)}).`);
+          renderAll();
+          runAITurns(aiIdx + 1);
+        } else {
+          setFeed(`🤖 <strong>${ai.name}</strong> rolled ${roll} onto ${sp.label}.`);
+          renderAll();
+          runAITurns(aiIdx + 1);
+        }
+      }, 650);
+    }
+
+    function unlockHumanRoll() {
+      game.animating = false;
+      document.getElementById("turn-badge").textContent = "YOUR TURN";
+      document.getElementById("btn-roll").disabled = false;
+    }
+
+    document.getElementById("btn-roll").onclick = () => {
+      if (!game || game.animating) return;
+      game.animating = true;
+      document.getElementById("btn-roll").disabled = true;
+
+      const me = game.players[0];
+      const twoDice = me.onFastTrack || me.charityTurns > 0;
+      if (me.charityTurns > 0) me.charityTurns--;
 
       const d1 = 1 + Math.floor(Math.random() * 6);
-      const d2 = useTwo ? 1 + Math.floor(Math.random() * 6) : 0;
-      const totalMove = d1 + d2;
-      document.getElementById("dice-display").textContent = useTwo ? `🎲 ${d1}+${d2}` : `🎲 ${d1}`;
+      const d2 = twoDice ? 1 + Math.floor(Math.random() * 6) : 0;
+      const steps = d1 + d2;
+      document.getElementById("dice-box").textContent = twoDice ? `🎲 ${d1}+${d2}` : `🎲 ${d1}`;
 
-      if (!state.onFastTrack) {
-        const oldIdx = state.spaceIdx;
-        const newIdx = (oldIdx + totalMove) % RAT_RACE_SPACES.length;
-        // Passed Payday?
-        const passedPayday = [0, 6, 12, 18].some((pIdx) =>
-          oldIdx < newIdx ? (pIdx > oldIdx && pIdx < newIdx) : (pIdx > oldIdx || pIdx < newIdx)
-        );
-        if (passedPayday) {
-          const pay = getNetPayday();
-          recordLedger(pay, "Passed Payday");
+      // Step-by-step animated pawn hop
+      let moved = 0;
+      const stepTimer = setInterval(() => {
+        moved++;
+        if (!me.onFastTrack) {
+          me.pos = (me.pos + 1) % RAT_RACE.length;
+          // Passing Payday (if not stopping directly on it)
+          if (moved < steps && [0, 6, 12, 18].includes(me.pos)) {
+            addCash(me, getPayday(me), "Passed Payday");
+            renderDigitalSheet();
+          }
+        } else {
+          me.ftPos = (me.ftPos + 1) % FAST_TRACK.length;
         }
-        state.spaceIdx = newIdx;
-        drawBoard();
-        handleRatRaceSpace(RAT_RACE_SPACES[newIdx]);
-      } else {
-        state.fastTrackIdx = (state.fastTrackIdx + totalMove) % FAST_TRACK_SPACES.length;
-        drawBoard();
-        handleFastTrackSpace(FAST_TRACK_SPACES[state.fastTrackIdx]);
-      }
+
+        if (moved >= steps) {
+          clearInterval(stepTimer);
+          renderAll();
+          if (!me.onFastTrack) handleHumanSpace(RAT_RACE[me.pos]);
+          else handleHumanFastTrack(FAST_TRACK[me.ftPos]);
+        }
+      }, 150);
     };
 
     // =========================================================================
-    // 8. BANK LOAN, DEBT PAYOFF & PROFESSION PICKER CONTROLS
+    // 9. LIABILITY PAYOFF & BANK LOAN BUTTONS ON DIGITAL SHEET
     // =========================================================================
-    document.getElementById("btn-borrow-loan").onclick = () => {
-      state.bankLoan += 1000;
-      recordLedger(1000, "Bank Loan (+10% mo interest)");
-      logEvent(`🏦 Borrowed <strong>$1,000.00</strong> Bank Loan (+$100/mo added to Expense).`);
-    };
-
-    document.getElementById("btn-pay-cc").onclick = () => {
-      if (state.creditCard <= 0 || getCash() < 1000) return;
-      state.creditCard = Math.max(0, state.creditCard - 1000);
-      state.baseExpense = Math.max(500, state.baseExpense - 40);
-      recordLedger(-1000, "Paid Credit Card");
-      logEvent(`💳 Paid off <strong>$1,000.00</strong> of Credit Card debt! Monthly expense dropped by $40/mo.`);
+    document.getElementById("btn-take-loan").onclick = () => {
+      const me = game.players[0];
+      me.bankLoan += 1000;
+      addCash(me, 1000, "Bank Loan");
+      setFeed(`🏦 Took <strong>$1,000</strong> Bank Loan (+$100/mo interest added to Expenses).`);
+      renderAll();
     };
 
     document.getElementById("btn-pay-car").onclick = () => {
-      if (state.carLoan <= 0 || getCash() < 1000) return;
-      state.carLoan = Math.max(0, state.carLoan - 1000);
-      state.baseExpense = Math.max(500, state.baseExpense - 35);
-      recordLedger(-1000, "Paid Car Loan");
-      logEvent(`🚗 Paid off <strong>$1,000.00</strong> of Car Loan! Monthly expense dropped by $35/mo.`);
+      const me = game.players[0];
+      if (me.carLoan <= 0 || me.cash < 1000) return;
+      me.carLoan = Math.max(0, me.carLoan - 1000);
+      if (me.carLoan === 0) me.carPay = 0;
+      addCash(me, -1000, "Paid Car Loan");
+      setFeed(`🚗 Paid <strong>$1,000</strong> toward Car Loan!`);
+      renderAll();
     };
 
-    document.getElementById("btn-new-game").onclick = () => initGame(state.prof);
-
-    document.getElementById("btn-choose-prof").onclick = () => {
-      const grid = document.getElementById("prof-grid");
-      grid.innerHTML = "";
-      PROFESSIONS.forEach((p) => {
-        const card = document.createElement("button");
-        card.className = "prof-card";
-        card.innerHTML = `
-          <div style="font-weight:900; font-size:0.95rem; color:#4ade80;">${p.playerName} — ${p.role}</div>
-          <div style="font-size:0.75rem; color:#cbd5e1; margin-top:4px;">
-            Income: ${fmtMoney(p.salary)} • Expense: ${fmtMoney(p.baseExpense)}<br/>
-            Savings: ${fmtMoney(p.startingSavings)} • Net Payday: ${fmtMoney(p.salary - p.baseExpense)}
-          </div>
-        `;
-        card.onclick = () => {
-          document.getElementById("prof-modal").classList.add("hidden");
-          initGame(p);
-        };
-        grid.appendChild(card);
-      });
-      document.getElementById("prof-modal").classList.remove("hidden");
+    document.getElementById("btn-pay-cc").onclick = () => {
+      const me = game.players[0];
+      if (me.cc <= 0 || me.cash < 1000) return;
+      me.cc = Math.max(0, me.cc - 1000);
+      if (me.cc === 0) me.ccPay = 0;
+      addCash(me, -1000, "Paid Credit Card");
+      setFeed(`💳 Paid <strong>$1,000</strong> toward Credit Card!`);
+      renderAll();
     };
-    document.getElementById("btn-close-prof").onclick = () => document.getElementById("prof-modal").classList.add("hidden");
 
-    // Start immediately with Kevin (Pilot) matching your spreadsheet!
-    initGame(PROFESSIONS[0]);
+    document.getElementById("btn-pay-loan").onclick = () => {
+      const me = game.players[0];
+      if (me.bankLoan <= 0 || me.cash < 1000) return;
+      me.bankLoan = Math.max(0, me.bankLoan - 1000);
+      addCash(me, -1000, "Paid Bank Loan");
+      setFeed(`🏦 Paid off <strong>$1,000</strong> of Bank Loan (-$100/mo expenses)!`);
+      renderAll();
+    };
+
+    // Initialize Lobby Deck & Canvas Loop
+    buildSetupDeck();
+    boardLoop();
   </script>
+  <script src="fullscreen.js"></script>
 </body>
 </html>
