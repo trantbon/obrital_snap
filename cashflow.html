@@ -792,21 +792,21 @@
         <button class="mode-tab" data-mode="online_friends">🌐 Online Friends Room</button>
       </div>
 
-      <!-- PLAYER CONFIG BAR -->
+      <!-- PLAYER CONFIG BAR (ALL NAMES START BLANK!) -->
       <div class="setup-controls" id="setup-controls">
         <div class="control-group">
           <label id="p1-label">Your Name</label>
-          <input type="text" id="p1-name-input" class="name-input" value="Kevin" maxlength="16" />
+          <input type="text" id="p1-name-input" class="name-input" value="" placeholder="Enter your name" maxlength="16" />
         </div>
 
         <div class="control-group hidden" id="p2-name-group">
           <label>Friend 2 Name (Blank = AI Bot)</label>
-          <input type="text" id="p2-name-input" class="name-input" placeholder="Friend 2 or AI" maxlength="16" />
+          <input type="text" id="p2-name-input" class="name-input" value="" placeholder="Friend 2 or AI" maxlength="16" />
         </div>
 
         <div class="control-group hidden" id="p3-name-group">
           <label>Friend 3 Name (Blank = AI Bot)</label>
-          <input type="text" id="p3-name-input" class="name-input" placeholder="Friend 3 or AI" maxlength="16" />
+          <input type="text" id="p3-name-input" class="name-input" value="" placeholder="Friend 3 or AI" maxlength="16" />
         </div>
 
         <div class="control-group" id="total-players-group">
@@ -896,7 +896,7 @@
     <section class="statement-panel">
       <div class="statement-header">
         <div>
-          <div class="stmt-prof-title" id="stmt-player-header">Kevin — Airline Pilot</div>
+          <div class="stmt-prof-title" id="stmt-player-header">Player 1 — Airline Pilot</div>
           <div style="font-size:0.72rem; color:#94a3b8;" id="stmt-sub-header">Auto-synced live with active human player</div>
         </div>
         <div class="stmt-cash-badge" id="stmt-cash-display">Cash: $2,500</div>
@@ -1110,7 +1110,7 @@
     }
 
     function getConfiguredRoster() {
-      const p1Name = (document.getElementById("p1-name-input").value || "Kevin").trim();
+      const p1Name = (document.getElementById("p1-name-input").value || "Player 1").trim();
       if (lobbyMode === "solo_ai") {
         const list = [{ name: p1Name, isHuman: true, isRemote: false }];
         const aiNames = ["Bot Maya", "Bot Alex", "Bot Sam"];
@@ -1133,7 +1133,7 @@
         return list;
       }
       const list = [{ name: p1Name, isHuman: true, isRemote: false }];
-      onlineGuests.forEach((g) => list.push({ name: g.name, isHuman: true, isRemote: true, peerId: g.peerId }));
+      onlineGuests.forEach((g, i) => list.push({ name: g.name || `Friend ${i + 2}`, isHuman: true, isRemote: true, peerId: g.peerId }));
       const aiNames = ["Bot Maya", "Bot Alex", "Bot Sam"];
       while (list.length < selectedPlayerCount) {
         list.push({ name: aiNames[list.length - 1], isHuman: false, isRemote: false });
@@ -1224,10 +1224,20 @@
 
     function updatePickInstruction() {
       const roster = getConfiguredRoster();
-      const who = roster[currentPickerSlot]?.name || "Player";
+      const who = roster[currentPickerSlot]?.name || "Player 1";
       document.getElementById("pick-instruction").innerHTML =
         `👇 <strong>${who}</strong>, click any face-down card below to draw your profession:`;
     }
+
+    document.getElementById("p1-name-input").oninput = () => {
+      if (currentPickerSlot === 0) updatePickInstruction();
+    };
+    document.getElementById("p2-name-input").oninput = () => {
+      if (currentPickerSlot === 1) updatePickInstruction();
+    };
+    document.getElementById("p3-name-input").oninput = () => {
+      if (currentPickerSlot === 2) updatePickInstruction();
+    };
 
     document.querySelectorAll("#mode-tabs .mode-tab").forEach((tab) => {
       tab.onclick = () => {
@@ -1268,15 +1278,20 @@
         peerConns.push(conn);
         conn.on("data", (msg) => {
           if (msg.type === "JOIN_HELLO") {
-            onlineGuests.push({ peerId: conn.peer, name: msg.name, cardIdx: null });
-            document.getElementById("online-status-text").textContent = `✅ ${msg.name} joined!`;
+            const guestLabel = (msg.name || "").trim() || `Friend ${onlineGuests.length + 2}`;
+            onlineGuests.push({ peerId: conn.peer, name: guestLabel, cardIdx: null });
+            document.getElementById("online-status-text").textContent = `✅ ${guestLabel} joined!`;
             conn.send({ type: "SYNC_DECK", deck: shuffledDeck });
           } else if (msg.type === "GUEST_PICKED") {
             const g = onlineGuests.find((x) => x.peerId === conn.peer);
-            if (g) g.cardIdx = msg.cardIdx;
+            const displayLabel = (msg.name || "").trim() || (g ? g.name : "Friend");
+            if (g) {
+              g.name = displayLabel;
+              g.cardIdx = msg.cardIdx;
+            }
             const grid = document.getElementById("cards-deck-grid");
             grid.children[msg.cardIdx].classList.add("flipped");
-            document.getElementById(`card-owner-${msg.cardIdx}`).textContent = `🌐 ${msg.name}`;
+            document.getElementById(`card-owner-${msg.cardIdx}`).textContent = `🌐 ${displayLabel}`;
           } else if (msg.type === "CHAT") {
             appendChat(msg.sender, msg.text, false);
           }
@@ -1293,7 +1308,7 @@
         const conn = peer.connect(`CASHFLOW-${code}`);
         peerConns = [conn];
         conn.on("open", () => {
-          const myName = (document.getElementById("p1-name-input").value || "Friend").trim();
+          const myName = (document.getElementById("p1-name-input").value || "").trim();
           conn.send({ type: "JOIN_HELLO", name: myName });
           document.getElementById("online-status-text").textContent = `Connected to ${code}! Pick a card.`;
         });
@@ -2452,7 +2467,6 @@
       const activeP = game.players[game.turnIdx];
       if (!activeP || !activeP.isHuman) return;
 
-      // Immediately dismiss any active center-screen event popup when rolling
       hideCenterToast();
       clearTimeout(autoRollTimer);
 
