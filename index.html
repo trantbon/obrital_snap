@@ -256,10 +256,10 @@
 
     <div class="section-row">
       <h2>All Popular Games</h2>
-      <span>15 Playable • Shared Wallet Enabled</span>
+      <span>16 Playable • Shared Wallet Enabled</span>
     </div>
 
-    <!-- 15-GAME GRID -->
+    <!-- 16-GAME GRID -->
     <main class="games-grid">
       <!-- 1. ORBIT SNAP -->
       <a href="orbit.html" class="game-card">
@@ -470,7 +470,7 @@
         <div class="play-cta" style="background: linear-gradient(90deg, #f43f5e, #be123c);">▶ Play Swarm Survivor</div>
       </a>
 
-     <!-- 12. SKY TOWER STACKER -->
+      <!-- 12. SKY TOWER STACKER -->
       <a href="towerstack.html" class="game-card">
         <div>
           <div class="card-top">
@@ -507,9 +507,8 @@
         </div>
         <div class="play-cta" style="background: linear-gradient(90deg, #eab308, #c2410c); color:#1c0a00;">▶ Play Level Devil</div>
       </a>
-    
 
-  <!-- 14. TOMB OF THE MASK -->
+      <!-- 14. TOMB OF THE MASK -->
       <a href="tombofthemask.html" class="game-card">
         <div>
           <div class="card-top">
@@ -541,22 +540,33 @@
           </div>
           <div class="card-stats">
             <span>⚔️ Kills: <span id="bloxd-kills">0</span></span>
-            <span style="color:#38bdf8;">• 🛏️ 5 Modes</span>
+            <span style="color:#38bdf8;">• 🛏️ 28+ Modes</span>
           </div>
         </div>
         <div class="play-cta" style="background: linear-gradient(90deg, #0284c7, #2563eb);">▶ Play Bloxd Arena</div>
       </a>
-      </main>
+
+      <!-- 16. CASHFLOW -->
+      <a href="cashflow.html" class="game-card">
+        <div>
+          <div class="card-top">
+            <div class="game-icon" style="background: linear-gradient(135deg, #22c55e, #15803d);">💵</div>
+            <span class="tag-pill new">● NEW</span>
+          </div>
+          <div class="card-info" style="margin-top:0.85rem;">
+            <h3>Cashflow</h3>
+            <p>Escape the Rat Race onto the Fast Track while your live Google Sheets Income & Balance Sheet updates in real time!</p>
+          </div>
+          <div class="card-stats">
+            <span>📊 Live Sheet</span>
+            <span style="color:#4ade80;">• 🎲 Board + AI</span>
+          </div>
+        </div>
+        <div class="play-cta" style="background: linear-gradient(90deg, #16a34a, #15803d);">▶ Play Cashflow</div>
+      </a>
+    </main>
   </div>
 
-  <script>
-    // ... your existing wallet/stats code ...
-    document.getElementById("ld-best").textContent = localStorage.getItem("leveldevil_best") || "1";
-    const bloxdEl = document.getElementById("bloxd-kills");
-if (bloxdEl) bloxdEl.textContent = localStorage.getItem("bloxd_kills") || "0";
-  </script>
-</body>
-</html>
   <script>
     const coins = parseInt(localStorage.getItem("rb_coins") || "50", 10);
     const shards = parseInt(localStorage.getItem("os_shards") || "0", 10);
@@ -572,7 +582,10 @@ if (bloxdEl) bloxdEl.textContent = localStorage.getItem("bloxd_kills") || "0";
     document.getElementById("am-depth").textContent = localStorage.getItem("am_depth") || "0m";
     document.getElementById("mc-mined").textContent = parseInt(localStorage.getItem("mc_mined") || "0", 10).toLocaleString();
     document.getElementById("bb-best").textContent = parseInt(localStorage.getItem("bb_best") || "0", 10).toLocaleString();
+    document.getElementById("ld-best").textContent = localStorage.getItem("leveldevil_best") || "1";
     document.getElementById("totm-best").textContent = localStorage.getItem("totm_stage") || "1";
+    const bloxdEl = document.getElementById("bloxd-kills");
+    if (bloxdEl) bloxdEl.textContent = localStorage.getItem("bloxd_kills") || "0";
   </script>
 
   <script src="fullscreen.js"></script>
