@@ -527,7 +527,7 @@
     }
 
     /* =====================================================================
-       INTERACTIVE EVENT & CROSS-PLAYER STOCK SELL MODAL
+       INTERACTIVE EVENT & STOCK BUY/SELL MODAL
        ===================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -547,7 +547,7 @@
       border-radius: 16px;
       padding: 20px;
       width: 100%;
-      max-width: 470px;
+      max-width: 490px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -571,6 +571,51 @@
       gap: 8px;
       font-size: 0.8rem;
     }
+    .share-picker-box {
+      background: #0b101d;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .share-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .share-num-input {
+      background: #131b2e;
+      border: 1.5px solid #38bdf8;
+      color: #fff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      border-radius: 8px;
+      padding: 6px 10px;
+      width: 115px;
+      text-align: right;
+    }
+    .quick-qty-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .qty-chip {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .qty-chip:hover {
+      border-color: #38bdf8;
+      color: #fff;
+    }
     .modal-btns {
       display: flex;
       justify-content: flex-end;
@@ -590,6 +635,10 @@
     .action-btn.primary {
       background: #16a34a;
       border-color: #4ade80;
+    }
+    .action-btn.sell {
+      background: #d97706;
+      border-color: #fbbf24;
     }
     .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   </style>
@@ -745,13 +794,14 @@
     </section>
   </main>
 
-  <!-- EVENT / DEAL / CROSS-PLAYER STOCK SELL MODAL -->
+  <!-- EVENT / DEAL / CUSTOM SHARE BUY & SELL MODAL -->
   <div class="modal-backdrop hidden" id="event-modal">
     <div class="modal-box">
       <span class="modal-tag" id="m-tag">OPPORTUNITY</span>
       <h2 id="m-title" style="font-size:1.2rem; font-weight:900;">Deal Card</h2>
       <p id="m-desc" style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;"></p>
       <div class="modal-grid" id="m-grid"></div>
+      <div id="m-extra"></div>
       <div class="modal-btns" id="m-btns"></div>
     </div>
   </div>
@@ -910,7 +960,6 @@
           card.classList.add("flipped");
           document.getElementById(`card-owner-${idx}`).textContent = "★ YOUR PROFESSION";
 
-          // Pick random cards for AI players
           const remaining = shuffledDeck.map((_, i) => i).filter((i) => i !== idx);
           aiPickedIndices = shuffle(remaining).slice(0, selectedPlayerCount - 1);
           aiPickedIndices.forEach((aiCardIdx, aiNum) => {
@@ -969,7 +1018,7 @@
         ccPay: prof.ccPay,
         bankLoan: 0,
         babies: 0,
-        assets: [], // { id, name, kind, cost, mortgage, cashflow }
+        assets: [],
         stocks: {}, // { OK4U: { shares: 100, avgPrice: 10 } }
         pos: 0,
         visualPos: 0,
@@ -1183,7 +1232,6 @@
 
     function boardLoop() {
       if (game) {
-        // Smooth token interpolation
         game.players.forEach((p) => {
           if (!p.onFastTrack) {
             let diff = p.pos - p.visualPos;
@@ -1317,9 +1365,9 @@
     }
 
     // =========================================================================
-    // 7. MODALS, STOCK BUYING & CROSS-PLAYER STOCK SELLING
+    // 7. MODALS + CUSTOM SHARE AMOUNT BUY & SELL DIALOG
     // =========================================================================
-    function openEventModal({ tag, tagBg, title, desc, gridHtml, buttons }) {
+    function openEventModal({ tag, tagBg, title, desc, gridHtml, extraHtml = "", buttons }) {
       const backdrop = document.getElementById("event-modal");
       const tagEl = document.getElementById("m-tag");
       tagEl.textContent = tag;
@@ -1327,12 +1375,14 @@
       document.getElementById("m-title").textContent = title;
       document.getElementById("m-desc").textContent = desc;
       document.getElementById("m-grid").innerHTML = gridHtml;
+      document.getElementById("m-extra").innerHTML = extraHtml;
 
       const btnsEl = document.getElementById("m-btns");
       btnsEl.innerHTML = "";
       buttons.forEach((b) => {
         const el = document.createElement("button");
-        el.className = `action-btn ${b.primary ? "primary" : ""}`;
+        el.id = b.id || "";
+        el.className = `action-btn ${b.sell ? "sell" : b.primary ? "primary" : ""}`;
         el.textContent = b.label;
         el.disabled = !!b.disabled;
         el.onclick = () => {
@@ -1344,45 +1394,135 @@
       backdrop.classList.remove("hidden");
     }
 
-    function promptHumanStockSaleIfOwned(symbol, marketPrice, buyerPlayer, onDone) {
+    /**
+     * Opens a Stock Market dialog where the human player can:
+     * - Choose the exact number of shares to BUY (if allowBuy && cash >= price)
+     * - Choose the exact number of shares to SELL (if they already own shares of this stock)
+     */
+    function openStockTradeModal({ symbol, name, price, allowBuy, triggerText, onDone }) {
       const me = game.players[0];
-      const holding = me.stocks[symbol];
-      if (!holding || holding.shares <= 0) {
-        onDone();
-        return;
+      const existing = me.stocks[symbol] || { shares: 0, avgPrice: 0 };
+      const ownedShares = existing.shares;
+      const maxBuyShares = allowBuy ? Math.floor(me.cash / price) : 0;
+
+      // Default quantity: if selling only, default to ownedShares; if buying, default to min(50, maxBuyShares)
+      let initialQty = allowBuy
+        ? (maxBuyShares > 0 ? Math.min(50, maxBuyShares) : Math.min(50, ownedShares))
+        : ownedShares;
+      if (initialQty <= 0) initialQty = 10;
+
+      const btns = [];
+      if (allowBuy) {
+        btns.push({
+          id: "btn-confirm-buy-stock",
+          label: `Buy ${initialQty} Shares (${fmt(initialQty * price)})`,
+          primary: true,
+          disabled: maxBuyShares <= 0 || initialQty > maxBuyShares,
+          onClick: () => {
+            const qty = Math.max(1, parseInt(document.getElementById("share-qty-input").value || "0", 10));
+            const totalCost = qty * price;
+            if (qty > 0 && me.cash >= totalCost) {
+              addCash(me, -totalCost, `Bought ${qty} ${symbol}`);
+              if (!me.stocks[symbol]) me.stocks[symbol] = { shares: 0, avgPrice: price };
+              const prev = me.stocks[symbol];
+              const newShares = prev.shares + qty;
+              prev.avgPrice = Math.round(((prev.shares * prev.avgPrice) + totalCost) / newShares);
+              prev.shares = newShares;
+              setFeed(`📊 Bought <strong>${qty} shares</strong> of <strong>${symbol}</strong> @ ${fmt(price)}/sh (${fmt(totalCost)})!`);
+              renderAll();
+            }
+            onDone();
+          }
+        });
       }
 
-      const totalPayout = holding.shares * marketPrice;
-      const profit = totalPayout - holding.shares * holding.avgPrice;
+      if (ownedShares > 0) {
+        btns.push({
+          id: "btn-confirm-sell-stock",
+          label: `Sell ${Math.min(initialQty, ownedShares)} Shares (+${fmt(Math.min(initialQty, ownedShares) * price)})`,
+          sell: true,
+          onClick: () => {
+            const rawQty = Math.max(1, parseInt(document.getElementById("share-qty-input").value || "0", 10));
+            const qty = Math.min(ownedShares, rawQty);
+            const payout = qty * price;
+            if (qty > 0) {
+              addCash(me, payout, `Sold ${qty} ${symbol}`);
+              me.stocks[symbol].shares -= qty;
+              if (me.stocks[symbol].shares <= 0) delete me.stocks[symbol];
+              setFeed(`💰 Sold <strong>${qty} shares</strong> of <strong>${symbol}</strong> @ ${fmt(price)}/sh for <strong>+${fmt(payout)}</strong>!`);
+              renderAll();
+            }
+            onDone();
+          }
+        });
+      }
+
+      btns.push({
+        label: "Done / Pass",
+        onClick: () => onDone()
+      });
 
       openEventModal({
-        tag: "📈 STOCK MARKET ALERT",
-        tagBg: "#2563eb",
-        title: `${buyerPlayer.name} triggered ${symbol} @ ${fmt(marketPrice)}/sh!`,
-        desc: `Because ${buyerPlayer.name} drew ${symbol} at ${fmt(marketPrice)}/share, you can sell your ${holding.shares} shares right now for instant cash!`,
+        tag: "📈 STOCK EXCHANGE",
+        tagBg: "#0284c7",
+        title: `${name} (${symbol}) — ${fmt(price)}/share`,
+        desc: triggerText,
         gridHtml: `
-          <div><strong>Your Shares:</strong> ${holding.shares} ${symbol}</div>
-          <div><strong>Avg Buy Price:</strong> ${fmt(holding.avgPrice)}/sh</div>
-          <div><strong>Sale Payout:</strong> <span class="pos">${fmt(totalPayout)}</span></div>
-          <div><strong>Net Profit:</strong> <span class="${profit >= 0 ? "pos" : "neg"}">${profit >= 0 ? "+" : ""}${fmt(profit)}</span></div>
+          <div><strong>Market Price:</strong> ${fmt(price)}/sh</div>
+          <div><strong>Your Cash:</strong> ${fmt(me.cash)}</div>
+          <div><strong>Shares Owned:</strong> ${ownedShares} ${symbol}</div>
+          <div><strong>Avg Cost:</strong> ${ownedShares > 0 ? fmt(existing.avgPrice) + "/sh" : "—"}</div>
         `,
-        buttons: [
-          {
-            label: `Sell All ${holding.shares} Shares (+${fmt(totalPayout)})`,
-            primary: true,
-            onClick: () => {
-              addCash(me, totalPayout, `Sold ${holding.shares} ${symbol}`);
-              delete me.stocks[symbol];
-              setFeed(`💰 Sold ${holding.shares} shares of <strong>${symbol}</strong> at ${fmt(marketPrice)}/sh for <strong>${fmt(totalPayout)}</strong>!`);
-              renderAll();
-              onDone();
-            }
-          },
-          {
-            label: "Hold Shares",
-            onClick: () => onDone()
-          }
-        ]
+        extraHtml: `
+          <div class="share-picker-box">
+            <div class="share-input-row">
+              <label style="font-size:0.78rem; font-weight:800; color:#cbd5e1;">Number of Shares:</label>
+              <input type="number" id="share-qty-input" class="share-num-input" min="1" value="${initialQty}" />
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <div class="quick-qty-btns">
+                <button type="button" class="qty-chip" data-q="10">10</button>
+                <button type="button" class="qty-chip" data-q="50">50</button>
+                <button type="button" class="qty-chip" data-q="100">100</button>
+                <button type="button" class="qty-chip" data-q="MAX_BUY">Max Buy (${maxBuyShares})</button>
+                ${ownedShares > 0 ? `<button type="button" class="qty-chip" data-q="MAX_SELL">Max Sell (${ownedShares})</button>` : ""}
+              </div>
+              <span id="share-total-preview" class="mono gold" style="font-size:0.8rem;">Total: ${fmt(initialQty * price)}</span>
+            </div>
+          </div>
+        `,
+        buttons: btns
+      });
+
+      // Wire live quantity updates
+      const qtyInput = document.getElementById("share-qty-input");
+      const previewEl = document.getElementById("share-total-preview");
+      const buyBtn = document.getElementById("btn-confirm-buy-stock");
+      const sellBtn = document.getElementById("btn-confirm-sell-stock");
+
+      function syncQtyUI() {
+        const q = Math.max(0, parseInt(qtyInput.value || "0", 10));
+        previewEl.textContent = `Total: ${fmt(q * price)}`;
+        if (buyBtn) {
+          buyBtn.textContent = `Buy ${q} Shares (${fmt(q * price)})`;
+          buyBtn.disabled = q <= 0 || q > maxBuyShares;
+        }
+        if (sellBtn) {
+          const sellQ = Math.min(q, ownedShares);
+          sellBtn.textContent = `Sell ${sellQ} Shares (+${fmt(sellQ * price)})`;
+          sellBtn.disabled = sellQ <= 0;
+        }
+      }
+
+      qtyInput.oninput = syncQtyUI;
+      document.querySelectorAll(".qty-chip").forEach((chip) => {
+        chip.onclick = () => {
+          const mode = chip.dataset.q;
+          if (mode === "MAX_BUY") qtyInput.value = Math.max(1, maxBuyShares);
+          else if (mode === "MAX_SELL") qtyInput.value = ownedShares;
+          else qtyInput.value = parseInt(mode, 10);
+          syncQtyUI();
+        };
       });
     }
 
@@ -1399,7 +1539,7 @@
           tag: "OPPORTUNITY",
           tagBg: "#16a34a",
           title: "Small Deal or Big Deal?",
-          desc: "Small Deals include stocks & starter rentals under $6,000 down. Big Deals require $12,000+ down for huge passive cashflow.",
+          desc: "Small Deals include stocks (buy or sell!) & starter rentals under $6,000 down. Big Deals require $12,000+ down for huge passive cashflow.",
           gridHtml: `<div><strong>Your Cash:</strong> ${fmt(me.cash)}</div><div><strong>Passive Income:</strong> ${fmt(getPassiveIncome(me))}/mo</div>`,
           buttons: [
             { label: "Small Deal", primary: true, onClick: () => drawHumanDeal(true) },
@@ -1473,38 +1613,16 @@
 
     function drawHumanDeal(isSmall) {
       const me = game.players[0];
-      // 50% chance of Stock card on Small Deal
-      if (isSmall && Math.random() < 0.5) {
+      if (isSmall && Math.random() < 0.55) {
         const stk = STOCK_POOL[Math.floor(Math.random() * STOCK_POOL.length)];
         const price = stk.prices[Math.floor(Math.random() * stk.prices.length)];
-        const maxShares = Math.floor(me.cash / price);
-        const qty = Math.min(200, Math.max(10, Math.floor(maxShares / 2)));
-        const cost = qty * price;
-
-        openEventModal({
-          tag: "STOCK OPPORTUNITY",
-          tagBg: "#0284c7",
-          title: `${stk.name} (${stk.symbol}) @ ${fmt(price)}/share`,
-          desc: "Buy shares now — your sheet & top HUD update automatically, and if another player draws this stock later you can sell!",
-          gridHtml: `<div><strong>Price/Share:</strong> ${fmt(price)}</div><div><strong>Your Cash:</strong> ${fmt(me.cash)}</div>`,
-          buttons: [
-            {
-              label: `Buy ${qty} Shares (${fmt(cost)})`,
-              primary: true,
-              disabled: me.cash < cost,
-              onClick: () => {
-                addCash(me, -cost, `Bought ${qty} ${stk.symbol}`);
-                if (!me.stocks[stk.symbol]) me.stocks[stk.symbol] = { shares: 0, avgPrice: price };
-                const prev = me.stocks[stk.symbol];
-                const newTotalShares = prev.shares + qty;
-                prev.avgPrice = Math.round(((prev.shares * prev.avgPrice) + cost) / newTotalShares);
-                prev.shares = newTotalShares;
-                setFeed(`📊 Bought ${qty} shares of <strong>${stk.symbol}</strong> @ ${fmt(price)}/sh!`);
-                endHumanTurn();
-              }
-            },
-            { label: "Pass", onClick: () => endHumanTurn() }
-          ]
+        openStockTradeModal({
+          symbol: stk.symbol,
+          name: stk.name,
+          price,
+          allowBuy: true,
+          triggerText: `Choose how many shares of ${stk.symbol} you want to BUY (if you have cash) or SELL (if you already own shares).`,
+          onDone: () => endHumanTurn()
         });
       } else {
         const pool = isSmall ? REAL_ESTATE_SMALL : REAL_ESTATE_BIG;
@@ -1597,7 +1715,7 @@
     }
 
     // =========================================================================
-    // 8. TURN ENGINE & AI TURNS (INCLUDING CROSS-PLAYER STOCK TRIGGERS)
+    // 8. TURN ENGINE & AI TURNS (INCLUDING CROSS-PLAYER STOCK SELL TRIGGERS)
     // =========================================================================
     function endHumanTurn() {
       renderAll();
@@ -1638,8 +1756,7 @@
           renderAll();
           runAITurns(aiIdx + 1);
         } else if (sp.type === "DEAL") {
-          // AI either draws a Stock or Real Estate
-          if (Math.random() < 0.55) {
+          if (Math.random() < 0.6) {
             const stk = STOCK_POOL[Math.floor(Math.random() * STOCK_POOL.length)];
             const price = stk.prices[Math.floor(Math.random() * stk.prices.length)];
             const buyQty = Math.min(100, Math.floor(ai.cash / price));
@@ -1653,10 +1770,21 @@
               setFeed(`🤖 <strong>${ai.name}</strong> drew <strong>${stk.symbol} @ ${fmt(price)}/sh</strong>.`);
             }
             renderAll();
-            // Check if human player owns this stock so they can sell!
-            promptHumanStockSaleIfOwned(stk.symbol, price, ai, () => {
+
+            // If the human player owns this stock, let them choose how many shares to sell!
+            const me = game.players[0];
+            if (me.stocks[stk.symbol] && me.stocks[stk.symbol].shares > 0) {
+              openStockTradeModal({
+                symbol: stk.symbol,
+                name: stk.name,
+                price,
+                allowBuy: false,
+                triggerText: `${ai.name} drew ${stk.symbol} at ${fmt(price)}/share! Choose how many of your ${me.stocks[stk.symbol].shares} shares you want to sell:`,
+                onDone: () => runAITurns(aiIdx + 1)
+              });
+            } else {
               runAITurns(aiIdx + 1);
-            });
+            }
           } else {
             const deal = REAL_ESTATE_SMALL[Math.floor(Math.random() * REAL_ESTATE_SMALL.length)];
             if (ai.cash >= deal.down) {
@@ -1703,13 +1831,11 @@
       const steps = d1 + d2;
       document.getElementById("dice-box").textContent = twoDice ? `🎲 ${d1}+${d2}` : `🎲 ${d1}`;
 
-      // Step-by-step animated pawn hop
       let moved = 0;
       const stepTimer = setInterval(() => {
         moved++;
         if (!me.onFastTrack) {
           me.pos = (me.pos + 1) % RAT_RACE.length;
-          // Passing Payday (if not stopping directly on it)
           if (moved < steps && [0, 6, 12, 18].includes(me.pos)) {
             addCash(me, getPayday(me), "Passed Payday");
             renderDigitalSheet();
@@ -1767,7 +1893,6 @@
       renderAll();
     };
 
-    // Initialize Lobby Deck & Canvas Loop
     buildSetupDeck();
     boardLoop();
   </script>
